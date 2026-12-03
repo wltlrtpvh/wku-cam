@@ -1,0 +1,3374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>원광대 캠퍼스 도우미 (시험판)</title>
+<meta name="description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기와 학교 공지를 한곳에서 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="원광대 캠퍼스 도우미">
+<meta property="og:description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기와 학교 공지를 한곳에서 확인하세요.">
+<meta property="og:image" content="https://wltlrtpvh.github.io/wku-cam/icon-512.png">
+<meta name="theme-color" content="#16171c">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #16171c;
+    --ink-soft: #5c5d63;
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --line: #e7e5e0;
+    --gold: #a9834a;
+    --gold-deep: #6e5427;
+    --gold-tint: #f2e9d8;
+    --sage: #3f5b4d;
+    --sage-tint: #e6ede9;
+    --danger: #8a3a2c;
+    --accent-on-ink: #a9834a;   /* --ink 색 바탕 위의 금색 (라이트: 어두운 바탕) */
+    --shadow-soft: 0 1px 2px rgba(20,20,22,0.04);
+    --shadow-lift: 0 10px 30px rgba(20,20,22,0.10);
+
+    /* ---- semantic design tokens (aliases onto the palette above) ---- */
+    --color-primary: var(--gold);
+    --color-primary-deep: var(--gold-deep);
+    --color-background: var(--bg);
+    --color-surface: var(--surface);
+    --color-text: var(--ink);
+    --color-muted: var(--ink-soft);
+    --color-border: var(--line);
+    --color-danger: var(--danger);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink: #f3f2ee;
+      --ink-soft: #b5b3ac;
+      --bg: #0d0e10;
+      --surface: #17181b;
+      --line: #2a2b2f;
+      --gold: #d2ab6c;
+      --gold-deep: #e7c98d;
+      --gold-tint: #362c1b;
+      --sage: #94b4a1;
+      --sage-tint: #1c2621;
+      --danger: #e59a83;
+      --accent-on-ink: #6e5427;
+      --shadow-soft: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-lift: 0 10px 30px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink: #f3f2ee;
+    --ink-soft: #b5b3ac;
+    --bg: #0d0e10;
+    --surface: #17181b;
+    --line: #2a2b2f;
+    --gold: #d2ab6c;
+    --gold-deep: #e7c98d;
+    --gold-tint: #362c1b;
+    --sage: #94b4a1;
+    --sage-tint: #1c2621;
+    --danger: #e59a83;
+    --accent-on-ink: #6e5427;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-lift: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    justify-content:center;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg);
+    position:relative;
+  }
+
+  /* ---- Side menu (settings / feedback) ---- */
+  .side-menu-backdrop{
+    position:absolute; inset:0;
+    background:rgba(0,0,0,0.42);
+    z-index:60;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.28s ease;
+  }
+  .side-menu-backdrop.open{ opacity:1; pointer-events:auto; }
+  .side-menu-backdrop[hidden]{ display:none; }
+  .side-menu[hidden]{ display:none; }
+  .side-menu{
+    position:absolute; top:0; right:0; bottom:0;
+    width:38%; min-width:220px; max-width:300px;
+    background:var(--surface);
+    z-index:61;
+    display:flex; flex-direction:column;
+    transform:translateX(100%);
+    transition:transform 0.28s ease;
+    box-shadow:-10px 0 28px rgba(0,0,0,0.2);
+  }
+  .side-menu.open{ transform:translateX(0); }
+  .side-menu-header{
+    flex:none;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .side-menu-header h2{
+    font-family:'Gowun Batang', serif; font-size:16px; font-weight:700; margin:0;
+  }
+  .side-menu-close{
+    width:26px; height:26px; border-radius:50%;
+    border:1px solid var(--line); background:transparent;
+    color:var(--ink-soft); font-size:11px; cursor:pointer;
+  }
+  .side-menu-body{ flex:1; overflow-y:auto; padding:18px 16px; }
+  .side-menu-section{ margin-bottom:28px; }
+  .side-menu-section h3{
+    font-size:12px; font-weight:600; color:var(--ink-soft); margin:0 0 10px;
+  }
+  .side-menu-action{
+    display:block; width:100%; text-align:left;
+    padding:11px 12px; margin-bottom:8px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:12.5px; font-family:'Noto Sans KR', sans-serif; cursor:pointer;
+  }
+  .feedback-type-row{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:6px;
+    margin-bottom:10px;
+  }
+  .feedback-type-btn{
+    padding:8px 6px; border-radius:var(--radius-sm);
+    border:1px solid var(--line); background:var(--bg); color:var(--ink-soft);
+    font-size:11.5px; font-weight:600; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .feedback-type-btn.active{
+    background:var(--ink); border-color:var(--ink); color:var(--bg);
+  }
+  .side-menu-feedback-text{
+    width:100%; min-height:100px; box-sizing:border-box;
+    padding:10px 12px; margin-bottom:8px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:12.5px; font-family:'Noto Sans KR', sans-serif; resize:vertical;
+  }
+  .side-menu-feedback-email{
+    width:100%; box-sizing:border-box;
+    padding:10px 12px; margin-bottom:10px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:12.5px; font-family:'Noto Sans KR', sans-serif;
+  }
+  .side-menu-send-btn{
+    width:100%; padding:11px; border-radius:var(--radius-sm);
+    border:none; background:var(--ink); color:var(--bg);
+    font-size:12.5px; font-weight:600; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .side-menu-hint{
+    font-size:11px; color:var(--ink-soft); margin:8px 0 0; text-align:center;
+  }
+
+  /* ---- Custom confirm dialog (replaces native confirm()) ---- */
+  .confirm-dialog-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,0.42);
+    z-index:70; display:flex; align-items:center; justify-content:center;
+  }
+  .confirm-dialog-backdrop[hidden]{ display:none; }
+  .confirm-dialog{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:78%; max-width:280px;
+    background:var(--surface); border-radius:var(--radius-md);
+    padding:20px 18px 16px;
+    z-index:71;
+    box-shadow:0 12px 32px rgba(0,0,0,0.24);
+  }
+  .confirm-dialog[hidden]{ display:none; }
+  .confirm-dialog-text{
+    font-size:13.5px; color:var(--ink); line-height:1.6; margin:0 0 18px; text-align:center;
+  }
+  .confirm-dialog-actions{ display:flex; gap:8px; }
+  .confirm-dialog-btn{
+    flex:1; padding:10px; border-radius:var(--radius-sm);
+    font-size:13px; font-weight:600; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+    border:1px solid var(--line);
+  }
+  .confirm-dialog-btn.cancel{ background:var(--bg); color:var(--ink); }
+  .confirm-dialog-btn.danger{ background:#b8433a; border-color:#b8433a; color:#fff; }
+
+  /* ---- Toast (replaces native alert()) ---- */
+  .toast{
+    position:absolute; left:50%; bottom:26px;
+    transform:translate(-50%, 10px);
+    background:var(--ink); color:var(--bg);
+    padding:10px 18px; border-radius:var(--radius-pill);
+    font-size:12.5px; z-index:80;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.25s ease, transform 0.25s ease;
+    white-space:nowrap; max-width:80%;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .toast[hidden]{ display:none; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  main{
+    flex:1;
+    min-height:0;
+    padding:22px 20px 28px;
+    scroll-padding-top:8px; /* scrollIntoView로 맞춘 상세가 탭바에 딱 붙지 않게 */
+    overflow-y:auto;
+  }
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---- Chips ---- */
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    margin-bottom:20px;
+    scrollbar-width:none;            /* 얇은 가로 스크롤바가 글리치처럼 보이지 않게 숨긴다 */
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+  /* 오른쪽에 더 있다는 걸 끝 그라데이션으로 알려준다(끝까지 스크롤하면 .chips-end로 사라짐) */
+  .chips.scrollable:not(.chips-end){
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 32px));
+            mask-image:linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 32px));
+  }
+  /* 가려진 칩이 하나도 안 보일 수 있어(375px의 "교내소식") 화살표로 넘길 수 있음을 알려준다 */
+  .chips-wrap{ position:relative; }
+  .chips-more{
+    display:none; position:absolute; right:0; top:calc(50% - 2px); transform:translateY(-50%);
+    width:32px; height:32px; padding:0; border-radius:50%;
+    align-items:center; justify-content:center;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:20px; line-height:1; cursor:pointer;
+  }
+  .chips-more::before{ content:""; position:absolute; inset:-7px; }
+  .chips.scrollable:not(.chips-end) + .chips-more{ display:flex; }
+
+  /* ---- 키보드 포커스 표시 (시각 디자인은 그대로, 포커스가 갈 때만 보임) ---- */
+  [role="button"]:focus-visible, button.chip:focus-visible, .notice-open:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+  .notice-open:focus-visible{ outline-offset:4px; }
+
+  /* ---- 작은 닫기 버튼의 터치 영역을 44px 가깝게 (보이는 크기는 그대로) ---- */
+  .detail-close, .side-menu-close, .map-popover-close, .modal-card .close-btn{ position:relative; }
+  .detail-close{ position:absolute; }
+  .detail-close::before, .side-menu-close::before, .map-popover-close::before, .modal-card .close-btn::before{
+    content:""; position:absolute; inset:-11px;
+  }
+  .map-popover-close{ position:absolute; }
+  .chip{
+    flex:none;
+    padding:8px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  button.chip{ font-family:'Noto Sans KR', sans-serif; }
+  .chip.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--accent-on-ink);
+    font-weight:600;
+  }
+
+  /* ---- Notice list (hairline rows, no boxed cards) ---- */
+  .group-label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--gold-deep);
+    margin:26px 0 4px;
+  }
+  .group-label:first-child{ margin-top:0; }
+
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .tag::before{
+    content:"";
+    display:inline-block;
+    width:5px; height:5px; border-radius:50%;
+    background:var(--gold);
+    margin-right:6px;
+    vertical-align:middle;
+  }
+
+  .notice-card{
+    padding:16px 2px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .notice-card:first-of-type{ border-top:1px solid var(--line); }
+  .notice-card .tag{ margin-bottom:7px; }
+  .notice-card h3{
+    font-size:15.5px;
+    line-height:1.55;
+    margin:0 0 8px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .notice-card .meta{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+  }
+  .notice-card h3 .notice-open{
+    all:unset; display:block; width:100%; cursor:pointer; box-sizing:border-box;
+  }
+  .notice-card .meta .notice-origin{
+    color:var(--gold-deep); font-weight:600; text-decoration:none;
+  }
+  .notice-card .meta .d-day{
+    color:var(--danger);
+    font-weight:700;
+  }
+
+  .section-label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin:18px 0 10px;
+  }
+
+  /* ---- Nav tab ---- */
+  .map-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px 8px 8px;
+    margin:0 -12px 16px;
+  }
+  .map-outer{ position:relative; }
+  .map-outer.fullscreen{
+    position:fixed; inset:0; z-index:200;
+    background:var(--bg);
+    padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));
+    display:flex;
+  }
+  /* 전체화면이 아닐 때 지도 위 검색창·카드(z 1000대)가 사이드 메뉴 위로 올라오지 않게 가둔다 */
+  .map-outer:not(.fullscreen){ isolation:isolate; z-index:0; }
+  #view-map.active{ display:flex; flex-direction:column; height:100%; }
+  #view-map .map-card{ flex:1; min-height:320px; display:flex; flex-direction:column; margin:0; padding:6px; }
+  #view-map .map-outer{ flex:1; min-height:0; display:flex; }
+  #view-map .campus-map-wrap{ flex:1; min-width:0; }
+  #view-map .campus-map{ position:absolute; inset:0; aspect-ratio:auto; }
+  #view-map .map-popover{
+    position:absolute; left:8px; right:8px; bottom:22px; z-index:1001; margin:0; padding:12px;
+    flex-wrap:wrap; gap:8px 12px;
+  }
+  #view-map .map-popover-actions{ flex-direction:row; width:100%; margin-top:0; }
+  #view-map .map-popover-btn{ flex:1; }
+  #view-map .map-outer.fullscreen .map-popover{ left:22px; right:22px; bottom:calc(36px + env(safe-area-inset-bottom,0px)); }
+  /* ---- 지도 검색창 ---- */
+  .map-search{ position:absolute; top:8px; left:8px; right:52px; z-index:1002; }
+  .map-outer.fullscreen .map-search{ top:calc(8px + env(safe-area-inset-top,0px)); }
+  .map-search-bar{
+    display:flex; align-items:center; gap:8px; height:44px; padding:0 0 0 12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lift);
+  }
+  .map-search-bar:focus-within{ outline:2px solid var(--gold); }
+  .map-search input{
+    flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--ink);
+    font-size:16px; font-family:'Noto Sans KR', sans-serif;
+  }
+  .map-search input::placeholder{ color:var(--ink-soft); }
+  .map-search-clear{ flex:none; width:44px; height:42px; border:0; background:transparent; color:var(--ink-soft); font-size:13px; cursor:pointer; }
+  .map-search-results{
+    margin-top:4px; max-height:min(300px, 42vh); overflow-y:auto;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lift);
+  }
+  .map-search-item{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:6px 12px;
+    border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink);
+    text-align:left; cursor:pointer; font-family:'Noto Sans KR', sans-serif;
+  }
+  .map-search-item .num{ flex:none; min-width:34px; font-size:12px; font-weight:700; color:var(--gold-deep); }
+  .map-search-item .name{ font-size:14px; font-weight:600; }
+  .map-search-item .sub{ margin-left:auto; font-size:11.5px; color:var(--ink-soft); text-align:right; }
+  .map-search-item:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+  .map-search-msg{ margin:0; padding:10px 12px; font-size:12.5px; line-height:1.6; color:var(--ink-soft); }
+  .map-search-clear[hidden], .map-search-results[hidden], .map-search-msg[hidden]{ display:none; }
+
+  /* ---- 하단 카드 ---- */
+  #view-map .map-popover-btn{ min-height:44px; font-size:13.5px; }
+  #view-map .map-popover-btn.primary{ flex:2; }
+  .map-popover-info{ width:100%; margin:0; font-size:13px; line-height:1.55; }
+  #view-map .map-popover #map-popover-pick{ flex:none; width:100%; }
+  #map-popover .map-app-row{ width:100%; margin:0; }
+  #map-popover [hidden]{ display:none !important; }
+  .map-popover-btn:disabled{ opacity:0.55; cursor:default; }
+
+  /* ---- 건물 상세: 길찾기 우선 ---- */
+  .detail-route-btn{
+    width:100%; min-height:52px; margin-top:14px; border:0; border-radius:var(--radius-md);
+    background:var(--ink); color:var(--bg); font-size:15.5px; font-weight:700; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .detail-route-btn:disabled{ opacity:0.55; cursor:default; }
+  .detail #detail-map-btn{ margin-top:8px; min-height:44px; }
+  .detail .detail-dist-line{ margin:12px 0; }
+  .detail-other{ margin-top:14px; border-top:1px solid var(--line); }
+  .detail-other-title{ margin:0; padding:14px 0 8px; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .detail-other .detail-compare{ margin-top:14px; }
+
+  /* ---- 경로를 그린 뒤의 카드: 지도가 보이게 낮게 ---- */
+  #view-map #map-popover.route-shown{ padding:8px 10px; gap:4px 8px; align-items:center; }
+  #map-popover.route-shown .map-popover-badge{ width:28px; height:28px; }
+  #map-popover.route-shown .map-popover-name{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #map-popover.route-shown .map-popover-sub, #map-popover.route-shown #map-popover-route{ display:none; }
+  #map-popover.route-shown .map-popover-info{ font-size:12.5px; line-height:1.45; }
+  #map-popover.route-shown .map-popover-actions{ width:auto; flex:none; margin:0; }
+  #map-popover.route-shown .map-popover-btn{ flex:none; min-height:32px; padding:0 12px; font-size:12px; position:relative; }
+  #map-popover.route-shown .map-app-row{ flex:1; width:auto; min-width:0; gap:4px; margin:0; }
+  #map-popover.route-shown .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:32px; padding:0 2px; font-size:11.5px; white-space:nowrap; position:relative; }
+  #map-popover.route-shown .map-popover-btn::before, #map-popover.route-shown .map-app-btn::before{ content:""; position:absolute; inset:-6px 0; }
+  /* isolation으로 Leaflet의 큰 z-index가 헤더·모달·메뉴 위로 올라오지 않게 가둔다 */
+  .campus-map-wrap{ position:relative; isolation:isolate; z-index:0; }
+  .campus-map{ width:100%; aspect-ratio:787/730; border-radius:8px; overflow:hidden; background:#e8e6df; }
+  .map-notice{
+    position:absolute; left:8px; right:8px; bottom:26px; z-index:1000; margin:0; padding:8px 10px;
+    border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    font-size:12px; line-height:1.5; text-align:center;
+  }
+  .map-notice[hidden]{ display:none; }
+  .campus-map .leaflet-control-attribution{ font-size:10px; }
+  /* 지도 타일은 항상 밝아서, 덧그리는 색은 테마와 무관한 고정값을 쓴다 */
+  .campus-map path.osm-shape{ fill:#6b6f78; fill-opacity:0.12; stroke:#6b6f78; stroke-width:1; stroke-dasharray:3 3; }
+  .campus-map path.osm-shape.selected{ fill-opacity:0.45; stroke:#16171c; stroke-width:2.5; stroke-dasharray:none; }
+  .campus-map path.osm-shape:focus{ outline:none; }
+  .campus-map path.osm-shape:focus-visible{ stroke:#2f6fd6; stroke-width:3; }
+  .map-popover-badge[hidden], .map-popover-actions[hidden]{ display:none !important; }
+  .campus-map path.bldg-shape{ fill:#a9834a; fill-opacity:0.3; stroke:#6e5427; stroke-width:1.5; }
+  .campus-map path.bldg-shape.matched{ fill:#e0a83e; fill-opacity:0.8; stroke:#16171c; stroke-width:3; }
+  .campus-map path.bldg-shape.selected{ fill:#d7372b; fill-opacity:0.9; stroke:#7a140d; stroke-width:3.5; }
+  .campus-map path.bldg-shape:focus{ outline:none; }
+  .campus-map path.bldg-shape:focus-visible{ stroke:#2f6fd6; stroke-width:4; }
+  .campus-map .bldg-dot::before{
+    content:""; position:absolute; left:9px; top:9px; width:14px; height:14px; box-sizing:border-box;
+    border-radius:50%; background:#fff; border:3px solid #6e5427; box-shadow:0 1px 3px rgba(0,0,0,0.35);
+  }
+  .campus-map.route-active .bldg-dot{ visibility:hidden; } /* 경로를 보는 동안은 길이 잘 보이게 점 마커를 숨긴다 */
+  .campus-map .bldg-dot.matched::before{ background:#e0a83e; border-color:#16171c; transform:scale(1.25); }
+  .campus-map .bldg-dot.selected::before{ background:#b8433a; border-color:#fff; transform:scale(1.35); }
+  .campus-map .bldg-dot:focus-visible{ outline:2px solid #2f6fd6; border-radius:50%; }
+  .campus-map .leaflet-tooltip.bldg-label{
+    display:none; padding:1px 5px; border:0; box-shadow:none; background:rgba(255,255,255,0.9);
+    font-size:11px; font-weight:600; color:#16171c;
+  }
+  .campus-map .leaflet-tooltip.bldg-label::before{ display:none; }
+  .campus-map .bldg-label .full{ display:none; }
+  .campus-map.show-labels .leaflet-tooltip.bldg-label{ display:block; }
+  .campus-map .leaflet-tooltip.bldg-label.show-name{ display:block; font-size:11px; z-index:1; }
+  .campus-map .bldg-label.show-name .num{ display:none; }
+  .campus-map .bldg-label.show-name .full{ display:inline; }
+  .campus-map path.user-acc{ fill:#2f6fd6; fill-opacity:0.12; stroke:#2f6fd6; stroke-width:1; }
+  .campus-map path.user-dot{ fill:#2f6fd6; fill-opacity:1; stroke:#fff; stroke-width:3; }
+  .campus-map path.route-line{ fill:none; stroke:#c0392b; stroke-width:6; stroke-opacity:0.92; }
+  .campus-map path.route-line.estimated{ stroke:#8a3a2c; }
+  .campus-map path.route-start{ fill:#a9834a; fill-opacity:1; stroke:#fff; stroke-width:3; }
+  .campus-map path.route-end{ fill:#8a3a2c; fill-opacity:1; stroke:#fff; stroke-width:3; }
+  .map-locate-status{
+    font-size:11.5px; color:var(--ink-soft); text-align:center;
+    margin-top:3px; min-height:14px;
+  }
+  .map-controls{
+    position:absolute; top:8px; right:8px; z-index:1;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .map-controls button{
+    width:28px; height:28px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    font-size:15px; font-weight:700;
+    cursor:pointer;
+    box-shadow:var(--shadow-soft);
+  }
+  /* 터치 기기: 확대·축소는 핀치로 하니 숨기고, 남는 버튼은 44px. 검색창은 버튼 폭만큼 비켜 준다 */
+  @media (pointer: coarse){
+    .map-controls #zoom-in, .map-controls #zoom-out, .fine-only{ display:none; }
+    .map-controls button{ width:44px; height:44px; font-size:18px; }
+    .map-search{ right:60px; }
+    .map-outer.fullscreen .map-controls{ top:calc(8px + env(safe-area-inset-top,0px)); }
+  }
+  .bldg-search{
+    display:flex; align-items:center; gap:8px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 12px;
+    margin-bottom:14px;
+    background:var(--surface);
+  }
+  .bldg-search .search-ic{ font-size:13px; opacity:0.6; }
+  .bldg-search input{
+    flex:1; border:none; outline:none; background:transparent;
+    font-size:16px; color:var(--ink); font-family:'Noto Sans KR', sans-serif;
+  }
+  .bldg-search input::placeholder{ color:var(--ink-soft); }
+  .hl-match{ color:var(--gold-deep); font-weight:700; }
+
+  /* ---- Home ---- */
+  .home-hero{ padding:4px 0 0; text-align:center; }
+  .home-eyebrow{ font-size:12px; color:var(--gold-deep); letter-spacing:0.06em; margin:0 0 4px; }
+  .home-title{
+    font-family:'Gowun Batang', serif; font-weight:700; font-size:24px;
+    margin:0 0 14px;
+  }
+  .home-search input{ font-size:16px; }
+  .home-action-btn{
+    display:block; width:100%; box-sizing:border-box;
+    padding:13px; margin-top:10px;
+    border-radius:var(--radius-md); border:1px solid var(--line);
+    background:var(--surface); color:var(--ink);
+    font-size:13.5px; font-weight:600; text-align:center; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .home-action-btn.primary{
+    border-color:var(--ink); background:var(--ink); color:var(--accent-on-ink);
+    font-size:14.5px;
+  }
+  .home-directions-btn{ margin-top:16px; }
+  .home-recent{ margin-top:18px; }
+  .home-recent-list{ display:flex; flex-wrap:wrap; gap:8px; }
+  .home-recent-chip{
+    padding:8px 14px; border-radius:var(--radius-pill);
+    border:1px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); font-size:12.5px; font-weight:500; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .home-quick-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px;
+    margin-top:10px;
+  }
+  .home-quick-btn{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:18px 8px; border-radius:var(--radius-md);
+    border:1px solid var(--line); background:var(--surface);
+    color:var(--ink); font-size:13px; font-weight:600; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .home-quick-btn span{ font-size:22px; }
+  .home-locate-status{
+    min-height:16px; text-align:center;
+    font-size:12px; color:var(--ink-soft); margin:8px 0 0;
+  }
+
+  /* ---- Map marker popover ---- */
+  .map-popover{
+    display:flex; align-items:flex-start; gap:12px;
+    margin-top:14px; padding:14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+    box-shadow:var(--shadow-lift);
+    position:relative;
+  }
+  .map-popover[hidden]{ display:none; }
+  .map-popover-close{
+    position:absolute; top:8px; right:8px;
+    width:24px; height:24px; border-radius:50%;
+    border:1px solid var(--line); background:transparent;
+    color:var(--ink-soft); font-size:11px; cursor:pointer;
+  }
+  .map-popover-badge{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    border:1.3px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600;
+  }
+  .map-popover-body{ flex:1; min-width:0; padding-right:20px; }
+  .map-popover-name{ font-size:15px; font-weight:700; }
+  .map-popover-sub{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .map-popover-actions{ display:flex; flex-direction:column; gap:6px; flex:none; margin-top:16px; }
+  .map-popover-btn{
+    padding:7px 12px; border-radius:var(--radius-pill);
+    border:1px solid var(--line); background:transparent; color:var(--ink);
+    font-size:12px; font-weight:600; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif; white-space:nowrap;
+  }
+  .map-popover-btn.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
+
+  .detail-map-btn{
+    width:100%; margin-top:14px; padding:12px;
+    border-radius:var(--radius-md); border:1px solid var(--line);
+    background:transparent; color:var(--ink); font-size:13px; font-weight:600;
+    cursor:pointer; font-family:'Noto Sans KR', sans-serif;
+  }
+
+  .med-back-btn{
+    position:absolute; top:0; left:8px;
+    border:none; background:transparent; color:var(--ink-soft);
+    font-size:13px; font-weight:500; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+
+  .scale-row{
+    font-size:11px; color:var(--ink-soft); margin-top:5px;
+  }
+
+  .bldg-row{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px 2px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .bldg-row:first-of-type{ border-top:1px solid var(--line); }
+  .bldg-row.selected .bldg-badge{
+    background:var(--gold); border-color:var(--gold); color:var(--surface);
+  }
+  .bldg-row.selected .bldg-info .name{ color:var(--gold-deep); }
+  .bldg-badge{
+    flex:none;
+    width:34px;height:34px;
+    border-radius:50%;
+    border:1.3px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600;
+    font-size:12.5px;
+  }
+  .bldg-info{flex:1;}
+  .bldg-info .name{font-size:15px;font-weight:600;}
+  .bldg-info .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .bldg-dist{font-size:13px;font-weight:700;color:var(--sage); text-align:right; min-width:56px;}
+  .bldg-dist-legend{
+    font-size:11.5px; color:var(--ink-soft); line-height:1.6;
+    margin:0 0 12px; text-align:left;
+  }
+
+  .detail{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px;
+    margin:2px 0 18px;
+    box-shadow:var(--shadow-lift);
+  }
+  .detail-close{
+    position:absolute; top:12px; right:12px;
+    width:28px; height:28px; border-radius:50%;
+    border:1px solid var(--line); background:var(--bg);
+    color:var(--ink-soft); font-size:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .detail-name-row{ display:flex; align-items:center; gap:10px; }
+  .detail h2{
+    font-family:'Gowun Batang', serif;
+    font-size:19px;
+    margin:0;
+    padding-right:34px;
+    font-weight:700;
+  }
+  .detail-dist-line{
+    display:block; width:100%; text-align:left;
+    border:none; background:transparent; padding:0;
+    margin:5px 0 12px;
+    font-size:12.5px; color:var(--ink-soft);
+    font-family:'Noto Sans KR', sans-serif;
+    cursor:default;
+  }
+  .detail-dist-line.clickable{ color:var(--gold-deep); font-weight:600; cursor:pointer; }
+  .detail-info{
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    margin:0 0 16px;
+  }
+  .detail-compare{
+    margin-top:18px; padding-top:16px; border-top:1px solid var(--line);
+  }
+  .detail-compare-label{ font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:8px; }
+  .detail-compare-select{
+    width:100%; padding:10px 12px; border-radius:var(--radius-sm);
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:13px; font-family:'Noto Sans KR', sans-serif;
+  }
+  .detail-compare-result{
+    font-size:12.5px; color:var(--ink-soft); line-height:1.6;
+    margin:10px 0 0;
+  }
+  .compare-search{ margin-bottom:0; }
+  .compare-search-results{ max-height:220px; overflow-y:auto; }
+  .compare-search-results .bldg-row{ padding:10px 2px; }
+  .compare-search-results .bldg-row:first-of-type{ border-top:none; }
+
+  .empty-note{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    padding:16px 6px 4px;
+    line-height:1.6;
+  }
+
+  /* ---- Building-to-building directions ---- */
+  .directions-card{ position:relative; padding-top:30px; }
+  .directions-title{
+    font-family:'Gowun Batang', serif; font-size:20px; font-weight:700;
+    margin:0 0 8px; text-align:center;
+  }
+  .directions-hint{
+    font-size:12.5px; color:var(--ink-soft); text-align:center;
+    line-height:1.6; margin:0 0 26px;
+  }
+  .directions-form{ display:flex; flex-direction:column; gap:6px; }
+  .directions-form label{ font-size:12px; font-weight:600; color:var(--ink-soft); margin-top:12px; }
+  .directions-preview{ margin:14px 0 0; }
+  .directions-preview-wrap{ max-width:240px; margin:0 auto; }
+  .directions-preview-loading[hidden]{ display:none; }
+  .directions-preview-loading{
+    position:absolute; inset:0; z-index:1000; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; color:var(--ink-soft); background:var(--bg); text-align:center;
+  }
+  .directions-result{
+    margin:22px 0 0; padding:16px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+    font-size:13.5px; color:var(--ink); line-height:1.7; text-align:center;
+    min-height:80px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .directions-result:empty{ display:none; }
+  .directions-map-actions{ margin-top:14px; transition:opacity 0.2s ease; }
+  .directions-map-actions .map-app-row{ margin-top:10px; }
+  .directions-map-actions.pending{ opacity:0; pointer-events:none; }
+
+  /* ---- Meditation nap ---- */
+  .med-card{
+    position:relative;
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 8px 8px;
+    text-align:center;
+  }
+  .med-settings-btn{
+    position:absolute; top:0; right:8px;
+    width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .med-settings-panel{
+    width:100%; max-width:280px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:0 0 22px;
+    text-align:left;
+  }
+  .med-settings-panel label{
+    display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:10px; line-height:1.5;
+  }
+  .med-settings-panel input[type="range"]{ width:100%; accent-color:var(--gold); }
+  .med-breathe{
+    position:relative;
+    width:180px; height:180px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:26px;
+  }
+  .med-ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    border:1px solid var(--sage);
+    opacity:0.3;
+  }
+  .med-ring.r2{ inset:20px; opacity:0.45; }
+  .med-orb{
+    position:absolute; inset:40px;
+    border-radius:50%;
+    background:radial-gradient(circle at 34% 28%, var(--sage-tint), var(--sage) 145%);
+    transition:transform 0.6s ease;
+  }
+  .med-breathe.active .med-ring{ animation:medPulse 8s ease-in-out infinite; }
+  .med-breathe.active .med-ring.r2{ animation-delay:0.25s; }
+  .med-breathe.active .med-orb{ animation:medOrb 8s ease-in-out infinite; }
+  @keyframes medPulse{
+    0%,100%{ transform:scale(1); opacity:0.25; }
+    50%{ transform:scale(1.16); opacity:0.55; }
+  }
+  @keyframes medOrb{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.12); }
+  }
+  .med-time{
+    font-family:'Gowun Batang', serif;
+    font-size:32px;
+    font-weight:700;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .med-phase{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+  .med-endtime{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    opacity:0.75;
+    margin-top:3px;
+    min-height:15px;
+  }
+  .med-outputs{
+    display:flex; justify-content:center; gap:22px;
+    margin:26px 0 4px;
+  }
+  .med-output{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    background:transparent; border:none; cursor:pointer;
+    font-size:11px; color:var(--ink-soft);
+    font-family:'Noto Sans KR', sans-serif;
+    padding:2px;
+  }
+  .med-output-ic{
+    width:44px; height:44px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    border:1.3px solid var(--line);
+    background:var(--surface);
+  }
+  .med-output.active{ color:var(--gold-deep); font-weight:600; }
+  .med-output.active .med-output-ic{
+    border-color:var(--gold); background:var(--gold-tint);
+  }
+  .med-presets{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin:24px 0 22px;
+  }
+  .med-chip{
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:13px; font-weight:500;
+    cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .med-chip.active{
+    background:var(--ink); border-color:var(--ink);
+    color:var(--accent-on-ink); font-weight:600;
+  }
+  .med-main-btn{
+    width:100%; max-width:280px;
+    padding:15px; border-radius:999px;
+    border:1px solid var(--ink);
+    background:var(--ink); color:var(--bg);
+    font-size:14.5px; font-weight:600;
+    cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+  }
+  .med-main-btn.stop{
+    background:transparent; color:var(--danger); border-color:var(--danger);
+  }
+  .med-main-btn.ringing{
+    background:var(--gold); border-color:var(--gold); color:var(--ink);
+    font-size:16px; font-weight:700;
+    animation:medRingPulse 1s ease-in-out infinite;
+  }
+  @keyframes medRingPulse{
+    0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(169,131,74,0.4); }
+    50%{ transform:scale(1.03); box-shadow:0 0 0 10px rgba(169,131,74,0); }
+  }
+  .med-hint{
+    max-width:280px;
+    margin:20px 0 0;
+    font-size:12px; color:var(--ink-soft); line-height:1.6;
+  }
+
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,10,12,0.55);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.2s ease;
+    z-index:50;
+  }
+  .modal-overlay.show{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    width:100%; max-width:480px;
+    background:var(--surface);
+    border-radius:20px 20px 0 0;
+    padding:24px 22px calc(30px + env(safe-area-inset-bottom));
+    max-height:78vh;
+    overflow-y:auto;
+    transform:translateY(12px);
+    transition:transform 0.2s ease;
+  }
+  .modal-overlay.show .modal-card{ transform:translateY(0); }
+  .modal-card .modal-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+  .modal-card .close-btn{
+    border:1px solid var(--line); background:transparent; color:var(--ink-soft);
+    width:26px;height:26px;border-radius:50%;
+    font-size:12px; cursor:pointer; flex:none;
+  }
+  .modal-card h2{
+    font-family:'Gowun Batang', serif;
+    font-size:19px; line-height:1.45; margin:12px 0 8px;
+    font-weight:700;
+  }
+  .modal-card .modal-date{ font-size:12px; color:var(--ink-soft); margin-bottom:18px; }
+  .modal-card .modal-body{
+    font-size:14.5px; line-height:1.85; color:var(--ink);
+    white-space:pre-line;
+    border-top:1px solid var(--line);
+    padding-top:18px;
+  }
+
+  .bldg-illust{
+    width:100%; height:150px;
+    border-radius:10px;
+    margin-bottom:16px;
+    background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+  .bldg-illust svg{ height:80%; width:auto; }
+  .bldg-illust img{ width:100%; height:100%; object-fit:cover; }
+
+  .photo-actions{
+    display:flex; gap:14px; margin:10px 0 4px;
+    font-size:12px;
+  }
+  .photo-actions label, .photo-actions span{
+    color:var(--gold-deep); font-weight:600; cursor:pointer;
+  }
+  .photo-actions .remove{ color:var(--ink-soft); font-weight:500; display:none; }
+  .photo-actions.has-photo .remove{ display:inline; }
+
+  .map-app-row{ display:flex; gap:8px; margin-top:4px; }
+  .map-app-btn{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    font-size:12.5px; font-weight:700;
+    padding:10px 6px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    color:var(--ink);
+    background:transparent;
+  }
+  .map-app-btn.google{ background:#1a66d9; border-color:#1a66d9; color:#fff; }
+  .map-app-btn.kakao{ background:#FEE500; border-color:#FEE500; color:#3c1e1e; }
+  .map-app-btn.naver{ background:#03C75A; border-color:#03C75A; color:#06240f; }
+
+  nav.tabbar{
+    flex:none;
+    display:flex;
+    background:var(--surface);
+    border-bottom:1px solid var(--line);
+    padding:env(safe-area-inset-top,0px) 4px 0 8px;
+  }
+  nav.tabbar button{
+    flex:1;
+    background:transparent;
+    border:none;
+    border-bottom:2px solid transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    color:var(--ink-soft);
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    padding:13px 0;
+  }
+  nav.tabbar button .ic{font-size:15px; opacity:0.7;}
+  nav.tabbar button.active{color:var(--gold-deep); font-weight:600; border-bottom-color:var(--gold);}
+  nav.tabbar button.active .ic{opacity:1;}
+
+  /* ============ 시험판: 지도 앱형 구성 ============ */
+  main{ padding:calc(22px + env(safe-area-inset-top,0px)) 20px 28px; }
+  #app[data-view="map"] main{ padding:0; overflow:hidden; }
+  #view-map .map-card{ min-height:0; padding:0; border:0; border-radius:0; }
+  #view-map .map-outer{ overflow:hidden; }
+  #view-map .campus-map{ border-radius:0; }
+
+  /* 아래 메뉴: 지도 · 공지 */
+  nav.tabbar{ position:relative; border-bottom:0; border-top:1px solid var(--line); padding:0 8px env(safe-area-inset-bottom,0px); }
+  nav.tabbar button{ min-height:52px; padding:8px 0; border-bottom:0; border-top:2px solid transparent; }
+  nav.tabbar button.active{ border-top-color:var(--gold); }
+  .beta-badge{ position:absolute; top:4px; right:6px; padding:1px 6px; border-radius:var(--radius-pill); border:1px solid var(--line); color:var(--ink-soft); font-size:10px; pointer-events:none; }
+  #app[data-view="search"] nav.tabbar{ display:none; }
+  .toast{ bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
+
+  /* 떠 있는 검색창 + 메뉴 */
+  #view-map .map-search{ top:calc(8px + env(safe-area-inset-top,0px)); left:8px; right:8px; display:flex; gap:8px; }
+  #view-map button.map-search-bar{
+    flex:1; min-width:0; height:48px; padding:0 12px; cursor:pointer; text-align:left;
+    color:var(--ink-soft); font-size:15px; font-family:'Noto Sans KR', sans-serif;
+  }
+  .map-search-bar .ph{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #view-map .map-search .menu-btn{
+    flex:none; width:48px; height:48px; padding:0; cursor:pointer; font-size:19px; color:var(--ink);
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lift);
+  }
+  #view-map .map-locate-status{
+    position:absolute; top:calc(64px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); z-index:1000;
+    width:max-content; max-width:calc(100% - 16px); min-height:0; margin:0; padding:6px 12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); color:var(--ink); font-size:12px;
+  }
+  #view-map .map-locate-status:empty{ display:none; }
+  #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); bottom:auto; }
+
+  /* 오른쪽 아래 버튼: 정보창 높이(--sheet-h)만큼 함께 올라간다 */
+  #view-map .map-controls{
+    top:auto; bottom:24px; right:8px; z-index:1001; gap:8px; align-items:center;
+    transform:translateY(calc(-1 * var(--sheet-h, 0px))); transition:transform 0.25s ease;
+  }
+  #view-map .map-controls button{ width:52px; height:52px; font-size:14px; line-height:1.15; padding:0; box-shadow:var(--shadow-lift); }
+  #view-map .map-controls #zoom-in, #view-map .map-controls #zoom-out{ width:36px; height:36px; font-size:16px; }
+  .map-controls .ctl-label{ display:block; font-size:9.5px; font-weight:600; white-space:nowrap; }
+  .map-outer.sheet-expanded .map-controls{ visibility:hidden; }
+  .campus-map .leaflet-bottom{ bottom:var(--sheet-h, 0px); } /* 저작권 표시는 정보창 위에 */
+
+  /* 하단 정보창: 접힘(머리만 보임) · 펼침(최대 75%) */
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:1001; display:flex; flex-direction:column;
+    max-height:min(75dvh, calc(100% - 80px)); background:var(--surface);
+    border-top:1px solid var(--line); border-radius:16px 16px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,0.16);
+    transform:translateY(calc(100% - var(--peek, 0px))); transition:transform 0.25s ease;
+  }
+  .sheet[hidden]{ display:none; }
+  .sheet.expanded{ transform:translateY(0); }
+  .sheet.dragging{ transition:none; }
+  .sheet-grip{ flex:none; position:relative; width:100%; height:24px; padding:0; border:0; background:transparent; cursor:pointer; touch-action:none; }
+  .sheet-grip::before{ content:""; position:absolute; left:0; right:0; top:-20px; bottom:0; } /* 누르는 높이 44px */
+  .sheet-grip span{ display:block; width:40px; height:5px; margin:0 auto; border-radius:3px; background:var(--ink-soft); opacity:0.45; }
+  .sheet.info-only .sheet-grip{ visibility:hidden; height:10px; }
+  .sheet.info-only .sheet-grip::before{ display:none; }
+  #view-map .sheet .map-popover{
+    flex:none; position:relative; left:auto; right:auto; bottom:auto; margin:0; padding:2px 12px 12px;
+    background:transparent; border:0; border-radius:0; box-shadow:none;
+  }
+  #view-map .sheet #map-popover.route-shown{ padding:0 10px 8px; }
+  #view-map .sheet .map-popover-close{ top:0; }
+  #view-map #map-popover:not(.route-shown) #map-popover-detail{ display:none; }
+  .sheet-more{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
+  .sheet.info-only .sheet-more{ display:none; }
+  .sheet .detail{ margin:0; padding:4px 16px 20px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+  .sheet .detail-name-row{ display:none; }
+  #view-map .sheet.expanded #map-popover-detail{ display:none; } /* 이미 펼쳐져 있다 */
+  .sheet #map-popover.route-shown ~ .sheet-more #detail-dist-line{ display:none; } /* 거리·시간은 위에 이미 있다 */
+  #search-intro .home-locate-status:empty{ display:none; }
+
+  /* 검색 화면 */
+  #app[data-view="search"] main{ padding:0 16px calc(20px + env(safe-area-inset-bottom,0px)); scroll-padding-top:calc(72px + env(safe-area-inset-top,0px)); }
+  .search-top{
+    position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:4px;
+    margin:0 -16px 12px; padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 4px;
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .search-top .bldg-search{ flex:1; min-width:0; margin:0; }
+  .search-top .bldg-search input{ font-size:16px; }
+  .search-back{ flex:none; width:44px; height:44px; border:0; background:transparent; color:var(--ink); font-size:20px; cursor:pointer; }
+  #search-intro{ margin-bottom:6px; }
+  #search-intro[hidden]{ display:none; }
+  #search-intro .home-nearby, #search-intro .home-recent{ margin-top:14px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .sheet, #view-map .map-controls{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app" data-view="map">
+
+  <div class="side-menu-backdrop" id="side-menu-backdrop" hidden></div>
+  <aside class="side-menu" id="side-menu" hidden aria-label="메뉴" role="dialog" aria-modal="true">
+    <div class="side-menu-header">
+      <h2>메뉴</h2>
+      <button class="side-menu-close" id="side-menu-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="side-menu-body">
+      <section class="side-menu-section">
+        <h3>더보기</h3>
+        <button class="side-menu-action" id="menu-meditation-btn">🌙 명상냅</button>
+      </section>
+      <section class="side-menu-section">
+        <h3>설정</h3>
+        <button class="side-menu-action" id="clear-recent-btn">최근 검색 기록 삭제</button>
+        <button class="side-menu-action" id="clear-photos-btn">저장된 건물 사진 전체 삭제</button>
+      </section>
+      <section class="side-menu-section">
+        <h3>피드백 보내기</h3>
+        <div class="feedback-type-row" id="feedback-type-row">
+          <button type="button" class="feedback-type-btn active" data-type="버그 신고">버그 신고</button>
+          <button type="button" class="feedback-type-btn" data-type="기능 제안">기능 제안</button>
+          <button type="button" class="feedback-type-btn" data-type="개선 의견">개선 의견</button>
+          <button type="button" class="feedback-type-btn" data-type="기타">기타</button>
+        </div>
+        <textarea class="side-menu-feedback-text" id="feedback-text" aria-label="피드백 내용" placeholder="불편한 점이나 추가했으면 하는 기능을 자유롭게 적어주세요."></textarea>
+        <input type="email" class="side-menu-feedback-email" id="feedback-email" aria-label="답장받을 이메일 (선택)" placeholder="답장받을 이메일 (선택)">
+        <button class="side-menu-send-btn" id="feedback-send-btn">보내기</button>
+        <p class="side-menu-hint">위치 정보 등 다른 개인정보는 포함되지 않아요.</p>
+      </section>
+    </div>
+  </aside>
+
+  <div class="confirm-dialog-backdrop" id="confirm-dialog-backdrop" hidden></div>
+  <div class="confirm-dialog" id="confirm-dialog" hidden role="alertdialog" aria-modal="true">
+    <p class="confirm-dialog-text" id="confirm-dialog-text"></p>
+    <div class="confirm-dialog-actions">
+      <button class="confirm-dialog-btn cancel" id="confirm-dialog-cancel">취소</button>
+      <button class="confirm-dialog-btn danger" id="confirm-dialog-ok">삭제</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <main>
+    <!-- ============ NOTICE VIEW ============ -->
+    <section id="view-notice" class="view">
+      <div class="chips-wrap">
+        <div class="chips" id="chips"></div>
+        <button type="button" class="chips-more" id="chips-more" aria-label="가려진 필터 더 보기">›</button>
+      </div>
+      <div id="notice-list"></div>
+    </section>
+
+    <!-- ============ MAP VIEW ============ -->
+    <section id="view-map" class="view active">
+      <div class="map-card">
+        <div class="map-outer">
+        <div class="campus-map-wrap">
+          <div class="campus-map" id="campus-leaflet" aria-label="원광대학교 캠퍼스 지도"></div>
+          <p class="map-notice" id="map-notice" role="status" hidden></p>
+        </div>
+        <div class="map-search" id="map-search">
+          <button type="button" class="map-search-bar" id="search-open" aria-label="건물 검색 열기">
+            <span aria-hidden="true">🔍</span><span class="ph">건물 검색 (예: 공학관, 59)</span>
+          </button>
+          <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기">☰</button>
+        </div>
+        <p class="map-locate-status" id="map-locate-status" role="status"></p>
+        <div class="map-controls">
+          <button id="zoom-in" class="fine-only" aria-label="확대">+</button>
+          <button id="zoom-out" class="fine-only" aria-label="축소">−</button>
+          <button id="map-locate-btn" aria-label="내 위치로 이동"><span aria-hidden="true">📍</span><span class="ctl-label">내 위치</span></button>
+          <button id="zoom-reset" aria-label="전체 보기"><span aria-hidden="true">⟲</span><span class="ctl-label">전체 보기</span></button>
+        </div>
+        <div class="sheet" id="sheet" hidden>
+        <button type="button" class="sheet-grip" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-more" aria-label="상세 펼치기"><span aria-hidden="true"></span></button>
+        <div class="map-popover" id="map-popover" hidden>
+          <button class="map-popover-close" id="map-popover-close" aria-label="닫기">✕</button>
+          <div class="map-popover-badge" id="map-popover-badge"></div>
+          <div class="map-popover-body">
+            <div class="map-popover-name" id="map-popover-name"></div>
+            <div class="map-popover-sub" id="map-popover-sub"></div>
+          </div>
+          <p class="map-popover-info" id="map-popover-info" role="status" hidden></p>
+          <div class="map-popover-actions">
+            <button class="map-popover-btn primary" id="map-popover-route">여기까지 길찾기</button>
+            <button class="map-popover-btn" id="map-popover-detail">상세</button>
+          </div>
+          <button class="map-popover-btn" id="map-popover-pick" hidden>출발 건물 골라서 길찾기</button>
+          <div class="map-app-row" id="map-popover-apps" hidden>
+            <a id="card-open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
+            <a id="card-open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
+            <a id="card-open-naver" class="map-app-btn naver" target="_blank" rel="noopener">네이버지도</a>
+          </div>
+        </div>
+        <div class="sheet-more" id="sheet-more">
+      <div class="detail" id="detail" hidden>
+        <div class="detail-name-row">
+          <div class="bldg-badge" id="detail-badge"></div>
+          <h2 id="detail-name">건물명</h2>
+        </div>
+        <button class="detail-dist-line" id="detail-dist-line">
+          <span id="detail-dist-text">내 위치를 확인하면 거리를 알 수 있어요</span>
+        </button>
+        <p class="detail-info" id="detail-info"></p>
+        <p class="detail-info" id="detail-dept"></p>
+
+        <div class="bldg-illust" id="bldg-illust"></div>
+        <div class="photo-actions" id="photo-actions">
+          <label for="photo-input">📷 사진 추가</label>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none">
+          <span class="remove" id="photo-remove">사진 삭제</span>
+        </div>
+
+        <div class="detail-other" id="detail-other">
+        <h3 class="detail-other-title">다른 방법 (지도 앱 · 다른 건물까지)</h3>
+        <div class="map-app-row">
+          <a id="open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
+          <a id="open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
+          <a id="open-naver" class="map-app-btn naver" target="_blank" rel="noopener">네이버지도</a>
+        </div>
+
+        <div class="detail-compare">
+          <div class="detail-compare-label">다른 건물까지 거리</div>
+          <div class="bldg-search compare-search">
+            <span class="search-ic" aria-hidden="true">🔍</span>
+            <input id="compare-search-input" type="text" inputmode="search" placeholder="비교할 건물 검색 (예: 공학관, 59)" aria-label="비교할 건물 검색">
+          </div>
+          <div id="compare-search-results" class="compare-search-results"></div>
+          <p class="detail-compare-result" id="detail-compare-result"></p>
+          <div id="compare-map-actions" hidden>
+            <div class="map-app-row">
+              <a id="compare-open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
+              <a id="compare-open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
+              <a id="compare-open-naver" class="map-app-btn naver" target="_blank" rel="noopener">네이버지도</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="detail-map-btn" id="detail-directions-btn" hidden>🚶 다른 건물까지 경로</button>
+        </div>
+      </div>
+        </div><!-- /sheet-more -->
+        </div><!-- /sheet -->
+        </div><!-- /map-outer -->
+      </div><!-- /map-card -->
+    </section>
+
+    <!-- ============ SEARCH VIEW (전체 화면 검색) ============ -->
+    <section id="view-search" class="view">
+      <div class="search-top">
+        <button type="button" class="search-back" id="search-back" aria-label="뒤로">←</button>
+        <div class="bldg-search">
+          <span class="search-ic" aria-hidden="true">🔍</span>
+          <input id="bldg-search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="건물 이름·번호 (예: 공학관, 59)" aria-label="건물 검색">
+        </div>
+      </div>
+
+      <div id="search-intro">
+        <button class="home-action-btn" id="home-locate-btn">📍 가까운 건물 보기</button>
+        <p class="home-locate-status" id="home-locate-status" role="status"></p>
+        <div class="home-recent" id="home-recent" hidden>
+          <div class="section-label">최근 검색</div>
+          <div class="home-recent-list" id="home-recent-list"></div>
+        </div>
+        <div class="home-nearby" id="home-nearby" hidden>
+          <div class="section-label">가까운 건물</div>
+          <div id="home-nearby-list"></div>
+          <p class="bldg-dist-legend">≈ 표시는 직선거리 기준 추정치예요. (위치 정보가 확인된 건물만 보여요)</p>
+        </div>
+        <div class="section-label">전체 건물</div>
+      </div>
+
+      <div id="bldg-sort-row" hidden>
+        <div class="chips" role="group" aria-label="정렬">
+          <button type="button" class="chip active" data-sort="id">번호순</button>
+          <button type="button" class="chip" data-sort="near">가까운 순</button>
+        </div>
+      </div>
+      <p class="bldg-dist-legend" id="bldg-dist-legend" hidden>≈ 표시는 직선거리 기준 추정치예요. 건물을 선택하면 실제 도보 경로 거리를 볼 수 있어요.</p>
+      <div id="bldg-list"></div>
+      <div class="empty-note" id="bldg-empty">건물을 누르면 지도에서 보여줘요.</div>
+    </section>
+
+    <!-- ============ BUILDING-TO-BUILDING DIRECTIONS VIEW ============ -->
+    <section id="view-directions" class="view">
+      <div class="directions-card">
+        <button class="med-back-btn" onclick="goBack()" aria-label="뒤로 가기">← 뒤로</button>
+        <h2 class="directions-title">건물 간 경로</h2>
+        <p class="directions-hint">위치 정보가 있는 건물끼리 실제 도보 경로로 거리와 시간을 계산해요.</p>
+
+        <div class="directions-form">
+          <label for="dir-from-select">출발 건물</label>
+          <select id="dir-from-select" class="detail-compare-select"><option value="">건물을 선택하세요</option></select>
+
+          <label for="dir-to-select">도착 건물</label>
+          <select id="dir-to-select" class="detail-compare-select"><option value="">건물을 선택하세요</option></select>
+        </div>
+
+        <p class="directions-result" id="directions-result"></p>
+
+        <div class="directions-preview" id="directions-preview" hidden>
+          <div class="campus-map-wrap directions-preview-wrap">
+            <div class="campus-map" id="directions-preview-map" role="img" aria-label="경로 미리보기"></div>
+            <div class="directions-preview-loading" id="directions-preview-loading" hidden>경로 계산 중...</div>
+          </div>
+        </div>
+
+        <div class="directions-map-actions" id="directions-map-actions" hidden>
+          <button class="detail-map-btn" id="directions-show-on-map">🗺️ 지도에서 경로 보기</button>
+          <div class="map-app-row">
+            <a id="dir-open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
+            <a id="dir-open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
+            <a id="dir-open-naver" class="map-app-btn naver" target="_blank" rel="noopener">네이버지도</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MEDITATION NAP VIEW ============ -->
+    <section id="view-meditation" class="view">
+      <div class="med-card">
+        <button class="med-back-btn" onclick="goBack()" aria-label="뒤로 가기">← 뒤로</button>
+        <button class="med-settings-btn" id="med-settings-btn" aria-label="설정">⚙️</button>
+
+        <div class="med-breathe" id="med-breathe">
+          <div class="med-ring r1"></div>
+          <div class="med-ring r2"></div>
+          <div class="med-orb"></div>
+        </div>
+
+        <div class="med-core">
+          <div class="med-time" id="med-time">10:00</div>
+          <div class="med-phase" id="med-phase">시간을 선택하세요</div>
+          <div class="med-endtime" id="med-endtime"></div>
+        </div>
+
+        <div class="med-settings-panel" id="med-settings-panel" hidden>
+          <label for="med-volume-slider">알람 볼륨 (처음엔 작게 시작해서 점점 커져요)</label>
+          <input type="range" id="med-volume-slider" min="0" max="100" value="70">
+        </div>
+
+        <div class="med-outputs" id="med-outputs">
+          <button class="med-output active" data-mode="earphone" aria-label="이어폰">
+            <span class="med-output-ic">🎧</span>이어폰
+          </button>
+          <button class="med-output" data-mode="vibrate" aria-label="진동">
+            <span class="med-output-ic">📳</span>진동
+          </button>
+          <button class="med-output" data-mode="speaker" aria-label="스피커">
+            <span class="med-output-ic">🔊</span>스피커
+          </button>
+        </div>
+
+        <div class="med-presets" id="med-presets">
+          <button class="med-chip active" data-min="1">1분</button>
+          <button class="med-chip" data-min="5">5분</button>
+          <button class="med-chip" data-min="10">10분</button>
+          <button class="med-chip" data-min="30">30분</button>
+          <button class="med-chip" data-min="60">1시간</button>
+        </div>
+
+        <button class="med-main-btn" id="med-start-btn">명상 냅 시작</button>
+        <p class="med-hint" id="med-hint">숨을 들이쉬고 내쉬는 원의 움직임에 맞춰 천천히 호흡하며 눈을 감아보세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-view="map" aria-label="캠퍼스 지도"><span class="ic" aria-hidden="true">🗺️</span>지도</button>
+    <button class="tab-btn" data-view="notice" aria-label="공지사항"><span class="ic" aria-hidden="true">📋</span>공지</button>
+    <span class="beta-badge">시험판</span>
+  </nav>
+
+</div>
+
+<div class="modal-overlay" id="notice-modal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <span id="modal-tag" class="tag">학사공지</span>
+      <button class="close-btn" onclick="closeNoticeModal()">✕</button>
+    </div>
+    <h2 id="modal-title">제목</h2>
+    <div class="modal-date" id="modal-date">날짜</div>
+    <div class="modal-body" id="modal-body">본문</div>
+    <a id="modal-link" href="#" target="_blank" rel="noopener" style="display:none; margin-top:16px; font-size:13px; font-weight:600; color:var(--gold-deep);">원문에서 보기 ↗</a>
+  </div>
+</div>
+
+<script>
+/* ---------------- 실제 공지 데이터 (Supabase에서 불러옴) ---------------- */
+const SUPABASE_URL = "https://aopfvqjllmzulxbtalmo.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvcGZ2cWpsbG16dWx4YnRhbG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDIwMzMsImV4cCI6MjEwNTExODAzM30.iKC5CfqUM3qy6uJbZSGbOwQyrM9bkLWosScKdieDUkM";
+
+let NOTICES = [];
+const CAT_LABEL = {academic:"학사공지", scholarship:"장학공지", job:"채용공고", campus:"교내소식"};
+const CAT_ORDER = ["academic","scholarship","job","campus"];
+let activeCat = "all";
+
+async function loadNotices(){
+  const list = document.getElementById('notice-list');
+  list.innerHTML = `<div class="empty-note">공지사항을 불러오는 중...</div>`;
+  try{
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/notices?select=*&order=posted_date.desc&limit=100`,
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+    );
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    NOTICES = rows.map(row=>({
+      cat: row.category,
+      title: row.title,
+      date: row.posted_date || "날짜 미기재",
+      ddays: null,
+      body: row.body || "",
+      url: row.url || null,
+    }));
+  } catch(e){
+    console.error("공지 불러오기 실패:", e);
+    list.innerHTML = `<div class="empty-note">공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>`;
+    return;
+  }
+  renderNotices();
+}
+
+function renderChips(){
+  const wrap = document.getElementById('chips');
+  const cats = ["all", ...CAT_ORDER];
+  wrap.innerHTML = cats.map(c=>{
+    const label = c==="all" ? "전체" : CAT_LABEL[c];
+    return `<button type="button" class="chip ${c===activeCat?'active':''}" data-cat="${c}" aria-pressed="${c===activeCat}">${label}</button>`;
+  }).join('');
+  wrap.querySelectorAll('.chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      activeCat = el.dataset.cat; renderChips(); renderNotices();
+      const again = document.querySelector(`#chips .chip[data-cat="${activeCat}"]`);
+      if(again) again.focus({preventScroll:true}); // 다시 그려져도 키보드 포커스 유지
+    });
+  });
+  if(window.updateChipsFade) window.updateChipsFade();
+}
+
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// 화면에 보일 때만 제목 맨 끝의 "[원광대학교]"를 뺀다(저장된 제목·원문 링크는 그대로)
+function noticeTitle(n){
+  return String(n.title).replace(/\s*\[원광대학교\]\s*$/, '');
+}
+
+function noticeCardHtml(n){
+  const idx = NOTICES.indexOf(n);
+  const ddayHtml = n.ddays!=null ? `<span class="d-day">D-${n.ddays}</span>` : '';
+  // 본문이 없는 글은 모달을 열어도 볼 게 없으니, 카드에서 바로 원문으로 갈 수 있게 링크를 보여준다.
+  const originHtml = (!n.body && n.url) ? `<a class="notice-origin" href="${escHtml(n.url)}" target="_blank" rel="noopener">원문 보기 ↗</a>` : '';
+  return `
+    <div class="notice-card" data-idx="${idx}">
+      <span class="tag">${CAT_LABEL[n.cat] || ''}</span>
+      <h3><button type="button" class="notice-open">${escHtml(noticeTitle(n))}</button></h3>
+      <div class="meta"><span>${escHtml(n.date)}</span>${originHtml}${ddayHtml}</div>
+    </div>`;
+}
+
+function renderNotices(){
+  const list = document.getElementById('notice-list');
+
+  if(activeCat === "all"){
+    // 카테고리별 묶음이 아니라 날짜 최신순 단일 목록(카드의 카테고리 태그는 유지). 날짜 없는 글은 맨 뒤.
+    const dateKey = n => /^\d/.test(n.date) ? n.date : "";
+    const items = NOTICES.slice().sort((a,b)=> dateKey(b).localeCompare(dateKey(a)));
+    list.innerHTML = items.map(noticeCardHtml).join('') || `<div class="empty-note">등록된 공지가 없어요.</div>`;
+  } else {
+    const items = NOTICES.filter(n => n.cat===activeCat);
+    list.innerHTML = items.map(noticeCardHtml).join('') || `<div class="empty-note">해당 카테고리의 공지가 없어요.</div>`;
+  }
+
+  list.querySelectorAll('.notice-card').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      if(e.target.closest('.notice-origin')) return; // 원문 링크는 모달 없이 그대로 이동
+      openNoticeModal(Number(el.dataset.idx));
+    });
+  });
+}
+
+function openNoticeModal(idx){
+  const n = NOTICES[idx];
+  document.getElementById('modal-tag').textContent = CAT_LABEL[n.cat];
+  document.getElementById('modal-title').textContent = noticeTitle(n);
+  document.getElementById('modal-date').textContent = n.date;
+  document.getElementById('modal-body').textContent = n.body || "상세 내용이 준비되지 않았어요.";
+  const linkEl = document.getElementById('modal-link');
+  if(n.url){
+    linkEl.href = n.url;
+    linkEl.style.display = 'inline-block';
+  } else {
+    linkEl.style.display = 'none';
+  }
+  document.getElementById('notice-modal').classList.add('show');
+  navPush('modal', idx);
+}
+function hideNoticeModal(){
+  document.getElementById('notice-modal').classList.remove('show');
+}
+function closeNoticeModal(){
+  navCloseOverlay('modal', hideNoticeModal);
+}
+
+/* ---------------- Campus buildings (lat/lng: campus-osm.geojson 외곽선 중심 또는 확인된 GPS, 모르면 null) ---------------- */
+/* 지도 이미지 원본 크기 */
+/* lat/lng이 있는 건물은 실측 GPS 기준 거리·방향 안내 가능, null인 건물은 지도 위치만 정확하고 GPS 거리는 준비중 */
+const BUILDINGS = [
+  {id:"1", name:"정문", sub:"캠퍼스 출입구", info:"원광대학교 캠퍼스의 정문이에요. 통학버스도 주로 이 문으로 드나들어요.", lat:35.9667907, lng:126.9532425, illust:"gate", rooms:null},
+  {id:"2", name:"서문", sub:"캠퍼스 출입구", info:"캠퍼스 서쪽 출입구예요.", lat:null, lng:null, illust:"gate", rooms:null},
+  {id:"3", name:"남문", sub:"캠퍼스 출입구", info:"캠퍼스 남쪽 출입구로, 의과대학·병원 방면과 가까워요.", lat:35.96443, lng:126.9577, illust:"gate", rooms:null},
+  {id:"4", name:"동문", sub:"캠퍼스 출입구", info:"캠퍼스 동쪽 출입구예요.", lat:35.9714668, lng:126.9643265, illust:"gate", rooms:null},
+  {id:"5", name:"대운동장", sub:"육상트랙·축구장", info:"육상 트랙과 축구장을 갖춘 메인 운동장으로, 체육대회 등 각종 행사가 열려요.", lat:35.9703391, lng:126.9600979, illust:"stadium", rooms:null},
+  {id:"6", name:"소운동장", sub:"보조 운동장", info:"가볍게 운동하거나 쉬어갈 수 있는 보조 운동장이에요.", lat:null, lng:null, illust:"stadium", rooms:null},
+  {id:"7", name:"자연식물원", sub:"자연 식물원", info:"다양한 식물을 관찰할 수 있는 교내 식물원이에요.", lat:35.9705000868921, lng:126.96333369676853, illust:"museum", rooms:null},
+  {id:"11", name:"산학협력2관", sub:"산학협력2관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"office", rooms:null},
+  {id:"12", name:"대학본관", sub:"행정·민원 업무", info:"학적·증명서 발급 등 학교 행정 업무를 처리하는 중심 행정관이에요.", lat:35.969068, lng:126.953694, illust:"office", rooms:null},
+  {id:"12-1", name:"본관물품보관소", sub:"교내 창고", info:"대학본관 옆에 있는 교내 창고예요.", lat:null, lng:null, illust:"office", rooms:null},
+  {id:"13", name:"생활과학관", sub:"평생능력개발원", info:"평생능력개발원이 있는 건물이에요.", lat:35.970164, lng:126.953927, illust:"humanities", rooms:null},
+  {id:"14", name:"학생지원관", sub:"학생 상담·지원", info:"학생 상담, 취업 지원 등 학생 지원 업무를 담당하는 건물이에요.", lat:35.969664, lng:126.954576, illust:"office", rooms:null},
+  {id:"14-1", name:"중앙도서관", sub:"자료실·열람실", info:"책과 학습 자료를 열람하고 공부할 수 있는 중앙도서관이에요.", lat:35.970337, lng:126.955374, illust:"library", rooms:null},
+  {id:"15", name:"노천극장", sub:"노천극장", info:"야외 행사나 공연이 열리는 노천극장이에요.", lat:35.967584, lng:126.9546, illust:"hall", rooms:null},
+  {id:"16", name:"60주년기념관", sub:"WON웰니스센터", info:"개교 60주년을 기념해 지어진 건물로, WON웰니스센터가 있어요.", lat:35.965953, lng:126.954479, illust:"hall", rooms:null},
+  {id:"17", name:"숭산기념관", sub:"대학교당·교직원식당", info:"대학교당과 교직원 식당이 있는 건물이에요.", lat:35.96683, lng:126.95476, illust:"hall", rooms:null},
+  {id:"18", name:"원체육관", sub:"실내 체육시설", info:"농구·배구 등 실내 체육 수업과 행사가 열리는 체육관이에요.", lat:35.968254, lng:126.954932, illust:"sports", rooms:null},
+  {id:"19", name:"스포츠과학관", sub:"스포츠과학관", info:"스포츠과학 관련 강의와 실습이 이뤄지는 건물이에요.", lat:35.968102, lng:126.955298, illust:"sports", rooms:null},
+  {id:"20", name:"교학관", sub:"교학관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.970841, lng:126.9552, illust:"humanities", dept:"교학대학", deptFloor:"1층", rooms:null},
+  {id:"21", name:"수덕호", sub:"봉황각", info:"캠퍼스 중심에 있는 연못으로, 봉황각과 함께 산책하기 좋아요.", lat:null, lng:null, illust:"museum", rooms:null},
+  {id:"22", name:"공공정책관", sub:"공공정책관", info:"공공정책 관련 강의실이 있는 건물이에요.", lat:35.968826, lng:126.956255, illust:"humanities", rooms:null},
+  {id:"22-1", name:"공공정책관별관", sub:"공공정책관별관", info:"공공정책관의 별관 건물이에요.", lat:35.968646, lng:126.956426, illust:"humanities", rooms:null},
+  {id:"24", name:"학생회관", sub:"학생식당", info:"학생식당이 있어 끼니를 해결할 수 있는 건물이에요.", lat:35.967914, lng:126.956143, illust:"office", alias:["학식"], rooms:null},
+  {id:"25", name:"원광디지털대학교", sub:"원광디지털대학교", info:"원광디지털대학교 관련 시설이 있는 건물이에요.", lat:35.971306, lng:126.956223, illust:"office", rooms:null},
+  {id:"26", name:"법학전문대학원", sub:"법학전문대학원", info:"법학전문대학원 강의실과 연구실이 있는 건물이에요.", lat:35.970349, lng:126.956387, illust:"humanities", rooms:null},
+  {id:"30", name:"용화관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972164, lng:126.956954, illust:"student", rooms:null},
+  {id:"31", name:"개벽관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972932, lng:126.95709, illust:"student", rooms:null},
+  {id:"32", name:"삼학관", sub:"삼학관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.973603, lng:126.956868, illust:"office", rooms:null},
+  {id:"33", name:"삼동관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972402, lng:126.956986, illust:"student", rooms:null},
+  {id:"34", name:"사은관", sub:"사은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.973467, lng:126.957662, illust:"student", rooms:null},
+  {id:"35", name:"보은관", sub:"보은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.97239, lng:126.957694, illust:"student", rooms:null},
+  {id:"36", name:"어학관", sub:"어학관", info:"외국어 강의와 어학 실습이 이뤄지는 건물이에요.", lat:35.973823, lng:126.957507, illust:"humanities", rooms:null},
+  {id:"37", name:"청운관", sub:"청운관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.973096, lng:126.957832, illust:"office", rooms:null},
+  {id:"38", name:"익산글로벌교류센터", sub:"익산글로벌교류센터", info:"외국인 유학생 지원과 국제 교류 업무를 담당하는 곳이에요.", lat:35.972061, lng:126.957642, illust:"office", rooms:null},
+  {id:"51", name:"사회관", sub:"사회관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971433, lng:126.957066, illust:"humanities", dept:"사회과학대학", deptFloor:"1층", alias:["사회대"], rooms:null},
+  {id:"51-1", name:"제2사회관", sub:"제2사회관", info:"사회관의 별관 건물이에요.", lat:35.971383, lng:126.957694, illust:"humanities", rooms:null},
+  {id:"51-2", name:"소방행정관", sub:"소방행정관", info:"소방행정학과 관련 강의실이 있는 건물이에요.", lat:35.971838, lng:126.957147, illust:"office", rooms:null},
+  {id:"52", name:"미술관", sub:"미술관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.970361, lng:126.957423, illust:"humanities", rooms:null},
+  {id:"53", name:"경상관", sub:"경상관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971013, lng:126.957604, illust:"humanities", alias:["경영대"], rooms:null},
+  {id:"53-1", name:"경상신관", sub:"경상신관", info:"경상관의 신관 건물이에요.", lat:35.970739, lng:126.957838, illust:"humanities", rooms:null},
+  {id:"55", name:"학군단", sub:"학군단", info:"학군단(ROTC) 관련 시설이 있는 건물이에요.", lat:35.971981, lng:126.958794, illust:"office", rooms:null},
+  {id:"56", name:"인문관", sub:"인문관", info:"국어국문학과 등 인문 계열 강의실이 있는 건물이에요.", lat:35.9713, lng:126.958667, illust:"humanities", dept:"인문대학", deptFloor:"2층", alias:["인문대"], rooms:null},
+  {id:"57", name:"새천년관", sub:"새천년관", info:"각종 강의와 행사가 열리는 건물이에요.", lat:35.970554, lng:126.958577, illust:"hall", dept:"경영대학", deptFloor:"2층", alias:["경영대"], rooms:null},
+  {id:"58", name:"물품보관창고", sub:"물품보관창고", info:"교내 물품을 보관하는 창고예요.", lat:null, lng:null, illust:"office", rooms:null},
+  {id:"59", name:"공학관", sub:"공학관", info:"공학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.967885, lng:126.958142, illust:"engineering", dept:"창의공과대학", deptFloor:"2층", alias:["공대"], rooms:null},
+  {id:"59-1", name:"공학교육혁신관", sub:"공학교육혁신관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"engineering", rooms:null},
+  {id:"59-2", name:"글로벌창업지원관", sub:"글로벌창업지원관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"engineering", rooms:null},
+  {id:"59-3", name:"자동차공학실습관", sub:"자동차공학실습관", info:"자동차공학 관련 실습이 이뤄지는 건물이에요.", lat:35.968231, lng:126.960128, illust:"engineering", rooms:null},
+  {id:"60", name:"박물관", sub:"대학 박물관·전시", info:"학교와 지역의 역사, 유물을 전시하는 박물관이에요.", lat:35.966266, lng:126.956645, illust:"museum", rooms:null},
+  {id:"61", name:"도예관", sub:"도예관", info:"도예 실습이 이뤄지는 건물이에요.", lat:35.971948, lng:126.959678, illust:"engineering", rooms:null},
+  {id:"62", name:"반려산업1관", sub:"반려산업1관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.971559, lng:126.959843, illust:"engineering", rooms:null},
+  {id:"62-1", name:"조소별관", sub:"조소별관", info:"조소 실습이 이뤄지는 건물이에요.", lat:35.971758, lng:126.960246, illust:"engineering", rooms:null},
+  {id:"63", name:"자연과학관", sub:"자연과학관", info:"자연과학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.967858, lng:126.959486, illust:"medical", rooms:null},
+  {id:"64", name:"승리관", sub:"승리관", info:"체육 관련 시설이 있는 건물이에요.", lat:35.971342, lng:126.960839, illust:"office", rooms:null},
+  {id:"65", name:"문화체육관", sub:"대형 체육·행사시설", info:"각종 체육 행사와 큰 모임이 열리는 대형 체육시설이에요.", lat:35.96519, lng:126.957274, illust:"sports", rooms:null},
+  {id:"65-1", name:"문화체육관 별관", sub:"문화체육관 별관", info:"문화체육관의 별관 건물이에요.", lat:35.965576, lng:126.957782, illust:"sports", rooms:null},
+  {id:"66", name:"생명자원과학관", sub:"생명자원과학관", info:"생명자원과학 계열 강의실과 실습실이 있는 건물이에요.", lat:null, lng:null, illust:"engineering", rooms:null},
+  {id:"67", name:"무빙테크노관", sub:"창업보육센터", info:"창업보육센터가 있어 학생 창업을 지원하는 건물이에요.", lat:35.969901, lng:126.961412, illust:"office", rooms:null},
+  {id:"68", name:"약학관", sub:"약학관", info:"약학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.966956, lng:126.959565, illust:"pharmacy", dept:"약학대학", deptFloor:"1층", alias:["약대"], rooms:null},
+  {id:"69", name:"의학관", sub:"의학관", info:"의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.965784, lng:126.959364, illust:"medical", alias:["의대","의과대학"], rooms:null},
+  {id:"69-1", name:"제생의세관", sub:"제생의세관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.966274, lng:126.959726, illust:"medical", rooms:null},
+  {id:"69-2", name:"산학협력1관", sub:"산학협력1관", info:"산학협력 관련 연구와 사업이 이뤄지는 건물이에요.", lat:35.966384, lng:126.959292, illust:"office", rooms:null},
+  {id:"70", name:"한의전문관", sub:"한의전문관", info:"한의학전문대학원 강의실과 연구실이 있는 건물이에요.", lat:35.965289, lng:126.958692, illust:"medical", alias:["한의대","한의학전문대학원"], rooms:null},
+  {id:"71", name:"한의관", sub:"한의관", info:"한의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.964952, lng:126.95867, illust:"medical", alias:["한의대","한의과대학"], rooms:null},
+  {id:"72", name:"사범관", sub:"사범관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.967352, lng:126.960842, illust:"humanities", dept:"사범대학", deptFloor:"1층", alias:["사범대"], rooms:null},
+  {id:"72-1", name:"사범대학 부속유치원", sub:"부속유치원", info:"사범대학이 운영하는 부속 유치원이에요.", lat:35.96721916288131, lng:126.96199598239336, illust:"humanities", rooms:null},
+  {id:"73", name:"간호과학관", sub:"간호과학관", info:"간호 계열 강의실과 실습실이 있는 건물이에요.", lat:35.966726, lng:126.961123, illust:"medical", rooms:null},
+  {id:"74", name:"치의관", sub:"치의학과", info:"치의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.965058, lng:126.960639, illust:"medical", alias:["치대","치과대학"], rooms:null},
+  {id:"74-1", name:"제2치학관", sub:"제2치학관", info:"치의학과의 제2 강의동이에요.", lat:35.964848, lng:126.961921, illust:"medical", rooms:null},
+  {id:"80", name:"원광문화복지센터", sub:"원광문화복지센터", info:"각종 문화 행사와 모임이 열리는 공간이에요.", lat:35.964267, lng:126.958065, illust:"hall", rooms:null},
+  {id:"81", name:"원광대학교 한방병원", sub:"한방병원", info:"한방 진료를 받을 수 있는 원광대학교 한방병원이에요.", lat:35.964633, lng:126.958714, illust:"medical", rooms:null},
+  {id:"82", name:"원광대학교병원", sub:"대학병원", info:"종합 진료를 받을 수 있는 원광대학교병원이에요.", lat:35.9647966, lng:126.9608518, illust:"medical", rooms:null},
+  {id:"83", name:"원광대학교 치과병원", sub:"치과병원", info:"치과 진료를 받을 수 있는 원광대학교 치과병원이에요.", lat:35.964404, lng:126.9617, illust:"medical", rooms:null},
+  {id:"84", name:"원광대학교병원 응급의료센터", sub:"제2의학관", info:"응급 환자를 진료하는 응급의료센터예요.", lat:35.965911, lng:126.960597, illust:"medical", rooms:null},
+  {id:"85", name:"원광대학교병원 장례문화원", sub:"장례문화원", info:"장례 절차를 지원하는 장례문화원이에요.", lat:35.964656, lng:126.963167, illust:"hall", rooms:null},
+  {id:"86", name:"프라임관", sub:"컨퍼런스홀 외", info:"컨퍼런스홀 등 각종 행사가 열리는 건물이에요.", lat:35.968443, lng:126.958244, illust:"office", rooms:null},
+  {id:"101", name:"유일학림관", sub:"유일학림관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"office", rooms:null},
+  {id:"102", name:"WM관", sub:"WM관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.970438, lng:126.954687, illust:"office", rooms:null},
+  {id:"103", name:"보건도서관", sub:"보건계열 도서관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.970916, lng:126.954719, illust:"library", rooms:null},
+  {id:"104", name:"미래관", sub:"미래관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.971269, lng:126.9547, illust:"office", rooms:null},
+  {id:"105", name:"학생성공관", sub:"학생성공관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"office", rooms:null},
+  {id:"106", name:"멀티미디어센터", sub:"멀티미디어센터", info:"정확한 용도 정보는 준비 중이에요.", lat:35.972498, lng:126.954466, illust:"office", rooms:null},
+  {id:"107", name:"보건관", sub:"보건관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97198, lng:126.955525, illust:"medical", rooms:null},
+  {id:"108", name:"문화관", sub:"문화관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97189, lng:126.956459, illust:"hall", rooms:null},
+  {id:"109", name:"행복기숙사", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972824, lng:126.954883, illust:"student", rooms:null},
+  {id:"110", name:"학림관", sub:"학림관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.972748, lng:126.956226, illust:"office", rooms:null},
+  {id:"111", name:"정진관", sub:"정진관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97121, lng:126.956686, illust:"office", rooms:null},
+  {id:"112", name:"창업관", sub:"창업관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.971674, lng:126.956684, illust:"office", rooms:null},
+  {id:"113", name:"예능관", sub:"예능관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.972301, lng:126.956327, illust:"hall", rooms:null},
+];
+
+const ILLUSTRATIONS = {
+  office: `<svg viewBox="0 0 160 110"><rect x="30" y="20" width="100" height="80" rx="3" fill="#17284a"/><rect x="30" y="20" width="100" height="10" fill="#b8912f"/>${Array.from({length:4}).map((_,r)=>Array.from({length:5}).map((__,c)=>`<rect x="${42+c*17}" y="${40+r*15}" width="9" height="9" fill="#f6f4ef" opacity="0.85"/>`).join('')).join('')}<rect x="70" y="82" width="20" height="18" fill="#e8dcb8"/><polygon points="20,100 140,100 130,90 30,90" fill="#0f1c33"/></svg>`,
+  library: `<svg viewBox="0 0 160 110"><rect x="20" y="45" width="120" height="55" fill="#17284a"/><rect x="20" y="40" width="120" height="8" fill="#b8912f"/>${[28,50,72,94,116].map(x=>`<rect x="${x}" y="50" width="10" height="48" fill="#f6f4ef" opacity="0.9"/>`).join('')}<polygon points="10,45 150,45 130,22 30,22" fill="#0f1c33"/><rect x="70" y="80" width="20" height="20" fill="#e8dcb8"/></svg>`,
+  humanities: `<svg viewBox="0 0 160 110"><rect x="35" y="35" width="90" height="65" fill="#24365e"/><rect x="35" y="30" width="90" height="8" fill="#b8912f"/>${[45,65,85,105].map(x=>`<rect x="${x}" y="46" width="8" height="42" fill="#f6f4ef" opacity="0.85"/>`).join('')}<circle cx="80" cy="16" r="9" fill="#e8dcb8"/></svg>`,
+  engineering: `<svg viewBox="0 0 160 110"><rect x="25" y="30" width="110" height="70" fill="#17284a"/><rect x="25" y="26" width="110" height="7" fill="#b8912f"/>${Array.from({length:3}).map((_,r)=>Array.from({length:6}).map((__,c)=>`<rect x="${35+c*16}" y="${42+r*17}" width="10" height="10" fill="#f6f4ef" opacity="0.8"/>`).join('')).join('')}<circle cx="128" cy="20" r="10" fill="none" stroke="#e8dcb8" stroke-width="3"/></svg>`,
+  student: `<svg viewBox="0 0 160 110"><rect x="30" y="25" width="45" height="75" fill="#24365e"/><rect x="82" y="40" width="45" height="60" fill="#17284a"/>${[38,52,66].flatMap(x=>[30,45,60,75].map(y=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#f6f4ef" opacity="0.85"/>`)).join('')}${[90,104,118].flatMap(x=>[50,65,80].map(y=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#f6f4ef" opacity="0.85"/>`)).join('')}</svg>`,
+  museum: `<svg viewBox="0 0 160 110"><rect x="25" y="50" width="110" height="48" fill="#17284a"/><polygon points="15,50 145,50 80,15" fill="#0f1c33"/>${[38,60,82,104,120].map(x=>`<rect x="${x}" y="58" width="8" height="40" fill="#f6f4ef" opacity="0.9"/>`).join('')}<rect x="70" y="78" width="20" height="20" fill="#e8dcb8"/></svg>`,
+  pharmacy: `<svg viewBox="0 0 160 110"><rect x="30" y="28" width="100" height="72" fill="#24365e"/><rect x="30" y="24" width="100" height="8" fill="#b8912f"/>${Array.from({length:4}).map((_,r)=>Array.from({length:4}).map((__,c)=>`<rect x="${44+c*20}" y="${42+r*14}" width="12" height="9" fill="#f6f4ef" opacity="0.85"/>`).join('')).join('')}<rect x="72" y="46" width="16" height="4" fill="#e8dcb8"/><rect x="78" y="40" width="4" height="16" fill="#e8dcb8"/></svg>`,
+  hall: `<svg viewBox="0 0 160 110"><rect x="30" y="42" width="100" height="58" fill="#17284a"/><polygon points="20,42 140,42 80,12" fill="#0f1c33"/><rect x="70" y="76" width="20" height="24" fill="#e8dcb8"/>${[42,60,100,118].map(x=>`<rect x="${x}" y="55" width="10" height="18" fill="#f6f4ef" opacity="0.85"/>`).join('')}<circle cx="80" cy="27" r="6" fill="#b8912f"/></svg>`,
+  sports: `<svg viewBox="0 0 160 110"><rect x="25" y="30" width="110" height="65" fill="#24365e"/><rect x="25" y="26" width="110" height="7" fill="#b8912f"/><circle cx="80" cy="63" r="18" fill="none" stroke="#f6f4ef" stroke-width="3" opacity="0.85"/><path d="M62 63h36M80 45v36" stroke="#f6f4ef" stroke-width="2" opacity="0.6"/></svg>`,
+  medical: `<svg viewBox="0 0 160 110"><rect x="30" y="28" width="100" height="72" fill="#17284a"/><rect x="30" y="24" width="100" height="8" fill="#b8912f"/><rect x="72" y="44" width="16" height="40" fill="#e8dcb8"/><rect x="60" y="56" width="40" height="16" fill="#e8dcb8"/></svg>`,
+  stadium: `<svg viewBox="0 0 160 110"><ellipse cx="80" cy="60" rx="65" ry="35" fill="none" stroke="#17284a" stroke-width="10"/><ellipse cx="80" cy="60" rx="65" ry="35" fill="none" stroke="#b8912f" stroke-width="2"/><ellipse cx="80" cy="60" rx="38" ry="18" fill="#24365e" opacity="0.5"/></svg>`,
+  gate: `<svg viewBox="0 0 160 110"><rect x="30" y="20" width="14" height="70" fill="#17284a"/><rect x="116" y="20" width="14" height="70" fill="#17284a"/><rect x="24" y="14" width="112" height="14" fill="#b8912f"/><rect x="70" y="40" width="20" height="50" fill="#e8dcb8" opacity="0.6"/></svg>`
+};
+
+let userPos = null;
+let selectedBuilding = null;
+
+function toRad(d){ return d*Math.PI/180; }
+
+function haversine(lat1,lon1,lat2,lon2){
+  const R = 6371000;
+  const dLat = toRad(lat2-lat1);
+  const dLon = toRad(lon2-lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+/* ---------------- Real walking-route lookup (OpenRouteService) ----------------
+   무료 공개 API 키(읽기 전용, 요청 제한 있음)이며 클라이언트에서 직접 호출하도록
+   OpenRouteService 공식 문서가 안내하는 사용 방식이라 코드에 그대로 둔다.
+   실패하면(오프라인/한도초과/경로없음) 직선거리 추정으로 조용히 대체하되,
+   결과에는 반드시 "추정"이라고 표시해서 실제 경로처럼 속이지 않는다. */
+const ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjY0YzU1ODQ5ODM4YTQ5OWZiNTJiYzU5ZDlhNmQwN2E5IiwiaCI6Im11cm11cjY0In0=';
+const routeCache = {};
+
+async function getWalkingRoute(from, to){
+  const key = `${from.lat.toFixed(5)},${from.lng.toFixed(5)}_${to.lat.toFixed(5)},${to.lng.toFixed(5)}`;
+  if(routeCache[key]) return routeCache[key];
+  try{
+    const url = `https://api.heigit.org/openrouteservice/v2/directions/foot-walking?api_key=${ORS_API_KEY}&start=${from.lng},${from.lat}&end=${to.lng},${to.lat}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('ORS request failed: ' + res.status);
+    const data = await res.json();
+    const feature = data.features[0];
+    const summary = feature.properties.summary;
+    const result = {
+      distance: summary.distance,
+      walkMinutes: estimateWalkMinutes(summary.distance), // 서비스의 duration 대신 거리로 계산(같은 속도 기준)
+      isReal: true,
+      geometry: feature.geometry.coordinates // [[lng,lat], ...] 실제 경로 좌표
+    };
+    routeCache[key] = result;
+    return result;
+  }catch(e){
+    console.warn('실제 도보 경로를 가져오지 못해 직선거리로 추정합니다.', e);
+    const straight = haversine(from.lat, from.lng, to.lat, to.lng);
+    return {
+      distance: straight,
+      walkMinutes: estimateWalkMinutes(straight),
+      isReal: false,
+      geometry: null
+    };
+  }
+}
+
+/* ---------------- 캠퍼스 지도 (Leaflet + OpenStreetMap) ----------------
+   배경은 tile.openstreetmap.org, 건물 외곽선은 campus-osm.geojson(OSM, ODbL, 정적 파일).
+   Leaflet·타일·외곽선을 못 불러와도 검색·상세·공지는 계속 동작해야 해서, 지도 함수는 지도가 없으면 조용히 지나간다. */
+const LEAFLET_CSS = {href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='};
+const LEAFLET_JS = {src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
+const CAMPUS_BBOX = [[35.9630,126.9510],[35.9760,126.9665]];
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+const LABEL_ZOOM = 17; // 이 배율 이상에서만 건물 이름을 보여줘서 겹침을 줄인다
+
+let campusMap = null, previewMap = null;
+const campusLayers = {};            // 건물 id -> 폴리곤 또는 마커
+let userLayer = null, mapRouteLayer = null, previewRouteLayer = null;
+let pendingRoute = null, pendingFocusId = null, previewData = null;
+let routeNeedsFit = false;
+let leafletPromise = null;
+const mapNotices = {};
+
+function loadLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(leafletPromise) return leafletPromise;
+  leafletPromise = new Promise((resolve, reject)=>{
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.integrity = LEAFLET_CSS.integrity; css.crossOrigin = ''; css.href = LEAFLET_CSS.href;
+    const js = document.createElement('script');
+    js.integrity = LEAFLET_JS.integrity; js.crossOrigin = ''; js.src = LEAFLET_JS.src;
+    const fail = ()=>{ clearTimeout(timer); css.remove(); js.remove(); leafletPromise = null; reject(new Error('leaflet load failed')); };
+    const timer = setTimeout(fail, 12000);
+    let loaded = 0;
+    const ok = ()=>{ if(++loaded === 2){ clearTimeout(timer); resolve(); } };
+    css.onload = ok; js.onload = ok; css.onerror = fail; js.onerror = fail;
+    document.head.append(css, js);
+  });
+  return leafletPromise;
+}
+
+function setMapNotice(key, msg){
+  mapNotices[key] = msg || '';
+  const el = document.getElementById('map-notice');
+  const text = Object.values(mapNotices).filter(Boolean).join(' ');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function createBaseMap(el, options){
+  const map = L.map(el, Object.assign({
+    zoomControl:false, minZoom:15, maxZoom:19,
+    maxBounds:L.latLngBounds(CAMPUS_BBOX).pad(0.15), maxBoundsViscosity:0.9
+  }, options));
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:OSM_ATTR}).addTo(map);
+  // 내 위치·출발·도착 점은 건물 번호 라벨(z 650)에 가려지지 않게 그 위에 그린다
+  map.createPane('points').style.zIndex = 660;
+  return {map, tiles};
+}
+
+function fitCampus(){
+  if(!campusMap) return;
+  campusMap.options.zoomSnap = 1; // 캠퍼스 전체 보기는 타일이 선명한 정수 배율로
+  const pts = BUILDINGS.filter(b=>b.lat!=null).map(b=>[b.lat, b.lng]);
+  // 위의 검색창과 아래 정보창이 덮는 만큼은 비워 둔다
+  const card = document.getElementById('map-popover');
+  const sheetH = card.hidden ? 0 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight;
+  campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6,60], paddingBottomRight:[6, sheetH + 18], animate:false});
+}
+
+function ensureCampusMap(){
+  if(campusMap) return true;
+  const el = document.getElementById('campus-leaflet');
+  if(!window.L || !el.clientWidth) return false; // 숨겨진 상태에선 크기를 못 재므로 지도 화면이 보일 때 만든다
+  const {map, tiles} = createBaseMap(el);
+  campusMap = map;
+  // Leaflet이 지도에 포커스를 줄 때 main이 스크롤돼 헤더가 접히지 않게 한다
+  map.getContainer().focus = function(){ HTMLElement.prototype.focus.call(this, {preventScroll:true}); };
+  fitCampus();
+  if(window.ResizeObserver){
+    // 지도나 하단 카드의 크기가 바뀌면 경로 범위를 다시 맞춘다
+    const sizeObserver = new ResizeObserver(()=>{ if(el.clientWidth){ map.invalidateSize(); refitRouteIfResized(); } });
+    sizeObserver.observe(el);
+    sizeObserver.observe(document.getElementById('map-popover'));
+  }
+
+  let tileLoaded = false;
+  tiles.on('tileload', ()=>{ tileLoaded = true; setMapNotice('tiles', ''); });
+  tiles.on('tileerror', ()=>{ if(!tileLoaded) setMapNotice('tiles', '배경 지도를 불러오지 못했어요. 건물 표시와 검색은 계속 쓸 수 있어요.'); });
+
+  const syncLabels = ()=>{ el.classList.toggle('show-labels', map.getZoom() >= LABEL_ZOOM); refreshLabels(); };
+  map.on('zoomend', syncLabels); syncLabels();
+
+  // 작은 건물도 손가락으로 누를 수 있게: 빈 곳을 눌러도 22px 안에 건물 중심이 있으면 그 건물로 본다
+  map.on('click', (e)=>{
+    let best = null, bestDist = 22;
+    for(const id in campusLayers){
+      const b = BUILDINGS.find(x=>x.id===id);
+      const d = map.latLngToContainerPoint([b.lat, b.lng]).distanceTo(e.containerPoint);
+      if(d < bestDist){ bestDist = d; best = id; }
+    }
+    if(best) onPinTap(best);
+  });
+
+  fetch('campus-osm.geojson')
+    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .catch(err=>{
+      console.warn('건물 외곽선 불러오기 실패', err);
+      setMapNotice('geo', '건물 외곽선을 불러오지 못해 점으로 표시해요.');
+      return {features:[]};
+    })
+    .then(data=>{ addBuildingLayers(data); renderMap(); });
+
+  drawMapRoute();
+  if(pendingRoute) pendingFocusId = null; // 경로가 있으면 경로 범위를 우선한다
+  if(pendingFocusId) focusBuilding(pendingFocusId);
+  return true;
+}
+
+/* 라벨의 보이는 내용이 바뀌면 크기가 달라지므로 위치를 다시 잡는다 */
+function refreshLabels(){
+  for(const id in campusLayers) campusLayers[id].getTooltip().update();
+}
+
+function addBuildingLayers(data){
+  // 한 건물 id에 외곽선이 여러 개일 수 있어(예: 병원) id별로 모아 레이어 하나로 그린다
+  const shapes = {};
+  data.features.forEach(f=>{
+    const rings = f.geometry.coordinates.map(r=>r.map(([lng, lat])=>[lat, lng]));
+    const id = f.properties.id;
+    if(!id){ addOsmInfoLayer(rings, f.properties.osmName); return; }
+    (shapes[id] = shapes[id] || []).push(rings);
+  });
+  for(const id in shapes){
+    const b = BUILDINGS.find(x=>x.id === id);
+    if(!b) continue;
+    const polys = shapes[id];
+    const layer = L.polygon(polys.length > 1 ? polys : polys[0], {className:'bldg-shape', bubblingMouseEvents:false}).addTo(campusMap);
+    setupBuildingLayer(layer, b, 'center');
+  }
+  // 외곽선이 없는 건물(좌표만 확인된 곳)은 점 마커. 좌표가 없는 건물은 아무것도 그리지 않는다.
+  BUILDINGS.filter(b=>b.lat!=null && !shapes[b.id]).forEach(b=>{
+    const layer = L.marker([b.lat, b.lng], {icon:L.divIcon({className:'bldg-dot', iconSize:[32,32]}), bubblingMouseEvents:false}).addTo(campusMap);
+    setupBuildingLayer(layer, b, 'bottom');
+  });
+}
+
+/* 앱 건물 목록에는 없지만 OSM에 이름이 적힌 학교 구역 건물: 이름만 알려주고 검색·길찾기에는 넣지 않는다 */
+function addOsmInfoLayer(rings, name){
+  const layer = L.polygon(rings, {className:'osm-shape', bubblingMouseEvents:false}).addTo(campusMap);
+  layer.on('click', ()=>{
+    showOsmPopover(layer.getElement());
+    const h = document.getElementById('map-popover').offsetHeight;
+    campusMap.panInside(layer.getBounds().getCenter(), {paddingTopLeft:[30,70], paddingBottomRight:[30, h + 44], animate:false});
+  });
+  const el = layer.getElement();
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', `${name} (정보 준비 중)`);
+  el.dataset.osmName = name;
+}
+
+function setupBuildingLayer(layer, b, labelDirection){
+  campusLayers[b.id] = layer;
+  layer.on('click', ()=> onPinTap(b.id));
+  layer.bindTooltip(`<span class="num">${b.id}</span><span class="full">${b.name}</span>`, {permanent:true, direction:labelDirection, className:'bldg-label'});
+  const el = layer.getElement();
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', `${b.id}. ${b.name}`);
+  el.dataset.mapId = b.id; // Enter/Space는 아래 공통 keydown 핸들러가 처리
+  // 키보드로 이동하다 화면 밖 건물에 포커스가 가면 지도를 따라 옮긴다
+  el.addEventListener('focus', ()=>{ if(el.matches(':focus-visible')) campusMap.panInside([b.lat, b.lng], {padding:[40,40]}); });
+}
+
+/* 선택/검색 일치 강조와 내 위치 표시를 현재 상태에 맞춘다(레이어는 다시 만들지 않아 키보드 포커스가 유지된다). */
+function renderMap(){
+  if(!campusMap) return;
+  for(const id in campusLayers){
+    const el = campusLayers[id].getElement();
+    if(!el) continue;
+    el.classList.toggle('selected', id === selectedBuilding);
+    const tipEl = campusLayers[id].getTooltip().getElement();
+    if(tipEl) tipEl.classList.toggle('show-name', id === selectedBuilding);
+    el.setAttribute('aria-pressed', String(id === selectedBuilding));
+  }
+  refreshLabels();
+  if(userLayer){ userLayer.remove(); userLayer = null; }
+  if(userPos){
+    const here = [userPos.lat, userPos.lng];
+    userLayer = L.layerGroup([
+      L.circle(here, {radius:userPos.acc || 0, className:'user-acc', interactive:false}), // GPS 오차 범위
+      L.circleMarker(here, {radius:7, className:'user-dot', interactive:false, pane:'points'})
+    ]).addTo(campusMap);
+  }
+}
+
+function showCampusMap(){
+  if(!window.L){
+    setMapNotice('lib', '지도를 불러오는 중이에요...');
+    loadLeaflet()
+      .then(()=>{ setMapNotice('lib', ''); if(currentView === 'map') showCampusMap(); })
+      .catch(()=> setMapNotice('lib', '지도를 불러오지 못했어요. 검색·상세·공지는 계속 사용할 수 있어요.'));
+    return;
+  }
+  setMapNotice('lib', '');
+  if(!ensureCampusMap()) return;
+  campusMap.invalidateSize();
+  renderMap();
+  if(routeNeedsFit) drawMapRoute();
+}
+
+function focusBuilding(id){
+  const b = BUILDINGS.find(x=>x.id === id);
+  if(!b || b.lat == null) return;
+  if(!campusMap){ pendingFocusId = id; return; }
+  pendingFocusId = null;
+  campusMap.setView([b.lat, b.lng], 18, {animate:false});
+}
+
+function focusUser(){
+  if(!campusMap || !userPos) return;
+  const here = L.latLng(userPos.lat, userPos.lng);
+  if(!L.latLngBounds(CAMPUS_BBOX).pad(0.15).contains(here)){
+    document.getElementById('map-locate-status').textContent += ' · 캠퍼스 밖이라 지도는 이동하지 않았어요.';
+    return;
+  }
+  campusMap.setView(here, Math.max(campusMap.getZoom(), 17), {animate:false});
+}
+
+/* ---------------- 경로 표시 (지도 탭·미리보기 공용) ----------------
+   실제 도보 경로는 실선, 직선거리 추정은 점선. 출발(gold)/도착(danger) 마커. */
+function createRouteGroup(result, from, to){
+  const real = !!(result.geometry && result.geometry.length);
+  const latlngs = real ? result.geometry.map(([lng, lat])=>[lat, lng]) : [[from.lat, from.lng], [to.lat, to.lng]];
+  const line = L.polyline(latlngs, {className: result.isReal ? 'route-line' : 'route-line estimated', dashArray: result.isReal ? null : '10 10', interactive:false});
+  const dot = (p, cls)=> L.circleMarker([p.lat, p.lng], {radius:8, className:cls, interactive:false, pane:'points'});
+  return L.featureGroup([line, dot(from, 'route-start'), dot(to, 'route-end')]);
+}
+
+function drawMapRoute(){
+  if(!campusMap) return;
+  if(mapRouteLayer){ mapRouteLayer.remove(); mapRouteLayer = null; }
+  // 경로를 보여주는 동안은 캠퍼스 이동 제한·최소 배율을 풀어야 작은 화면에서도 전체가 가려지지 않게 들어간다
+  campusMap.options.maxBounds = L.latLngBounds(CAMPUS_BBOX).pad(pendingRoute ? 3 : 0.15);
+  // 되돌릴 때 현재 배율보다 높이면 Leaflet이 확대 애니메이션을 예약해 다음 범위 맞춤이 무시되므로 현재 배율까지만 올린다
+  campusMap.options.minZoom = pendingRoute ? 13 : Math.min(15, campusMap.getZoom());
+  campusMap.getContainer().classList.toggle('route-active', !!pendingRoute);
+  // 경로 맞춤에 쓴 소수 배율이 남아 있을 때 바로 1로 되돌리면 위와 같은 이유로 확대가 예약되므로 정수 배율일 때만 되돌린다
+  if(!pendingRoute && Number.isInteger(campusMap.getZoom())) campusMap.options.zoomSnap = 1;
+  if(!pendingRoute) return;
+  if(currentView !== 'map'){ routeNeedsFit = true; return; } // 숨겨진 지도에서는 범위를 맞출 수 없다
+  routeNeedsFit = false;
+  mapRouteLayer = createRouteGroup(pendingRoute.result, pendingRoute.from, pendingRoute.to).addTo(campusMap);
+  fitMapRoute();
+}
+let routeFitKey = '';
+function mapSizeKey(){
+  const el = campusMap.getContainer(), card = document.getElementById('map-popover');
+  return `${el.clientWidth}x${el.clientHeight}x${card.hidden ? 0 : card.offsetHeight}`;
+}
+/* 검색창(위)·지도 버튼(오른쪽)·하단 카드(아래)가 실제로 차지한 만큼 비워 두고 경로 범위를 맞춘다 */
+function fitMapRoute(){
+  campusMap.invalidateSize({animate:false});
+  const box = campusMap.getContainer().getBoundingClientRect();
+  if(!box.width) return;
+  const GAP = 14; // 출발·도착 점의 반지름 + 여유
+  const search = document.querySelector('#map-search .map-search-bar').getBoundingClientRect();
+  const controls = document.querySelector('.map-controls').getBoundingClientRect();
+  const card = document.getElementById('map-popover');
+  const top = Math.max(30, search.bottom - box.top + GAP);
+  const right = Math.max(30, box.right - controls.left + GAP);
+  // 정보창은 접힌 높이로 계산한다(펼침·이동 애니메이션과 무관). 그 위의 저작권 표시 높이까지 비운다
+  const bottom = card.hidden ? 36 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight + 28;
+  campusMap.options.zoomSnap = 0.25; // 정수 배율로 내림하면 경로가 빈 공간의 절반도 못 채울 수 있다
+  campusMap.fitBounds(mapRouteLayer.getBounds(), {paddingTopLeft:[24, top], paddingBottomRight:[right, bottom], maxZoom:18, animate:false});
+  routeFitKey = mapSizeKey();
+}
+function refitRouteIfResized(){
+  if(mapRouteLayer && currentView === 'map' && mapSizeKey() !== routeFitKey) fitMapRoute();
+}
+function renderRouteOnMap(result, fromPoint, toPoint){
+  pendingRoute = result ? {result, from:fromPoint, to:toPoint} : null;
+  drawMapRoute();
+}
+function clearRouteOnMap(){
+  renderRouteOnMap(null);
+}
+
+/* 건물 간 경로 화면의 작은 미리보기 지도(드래그·확대 없음). 로딩 중에도 컨테이너를 미리 펼쳐
+   지도 비율만큼 자리를 확보해서, 결과가 도착했을 때 화면이 튀지 않게 한다. */
+function clearPreviewRoute(){
+  if(previewRouteLayer){ previewRouteLayer.remove(); previewRouteLayer = null; }
+}
+function setPreviewMessage(msg){
+  const el = document.getElementById('directions-preview-loading');
+  el.textContent = msg || '';
+  el.hidden = !msg;
+}
+function setDirectionsPreviewLoading(){
+  document.getElementById('directions-preview').hidden = false;
+  previewData = null;
+  clearPreviewRoute();
+  setPreviewMessage('경로 계산 중...');
+}
+function hideDirectionsPreview(){
+  document.getElementById('directions-preview').hidden = true;
+  previewData = null;
+  clearPreviewRoute();
+  setPreviewMessage('');
+}
+function renderDirectionsPreview(result, fromPoint, toPoint){
+  if(!result){ hideDirectionsPreview(); return; }
+  document.getElementById('directions-preview').hidden = false;
+  previewData = {result, from:fromPoint, to:toPoint};
+  drawPreview();
+}
+function drawPreview(){
+  if(!previewData) return;
+  if(!window.L){
+    setPreviewMessage('지도를 불러오는 중...');
+    loadLeaflet().then(drawPreview).catch(()=> setPreviewMessage('미리보기 지도를 불러오지 못했어요.'));
+    return;
+  }
+  const el = document.getElementById('directions-preview-map');
+  if(!el.clientWidth) return; // 다른 화면에 있으면 돌아올 때 다시 그린다
+  if(!previewMap){
+    previewMap = createBaseMap(el, {dragging:false, touchZoom:false, scrollWheelZoom:false, doubleClickZoom:false,
+      boxZoom:false, keyboard:false, minZoom:13, zoomSnap:0.25}).map;
+  }
+  previewMap.invalidateSize();
+  clearPreviewRoute();
+  const group = createRouteGroup(previewData.result, previewData.from, previewData.to);
+  previewMap.fitBounds(group.getBounds(), {padding:[18,18], animate:false});
+  previewRouteLayer = group.addTo(previewMap);
+  setPreviewMessage('');
+}
+
+function formatRouteText(result){
+  const distTxt = result.distance<1000 ? `${Math.round(result.distance)}m` : `${(result.distance/1000).toFixed(2)}km`;
+  const distTag = result.isReal ? '' : ' (직선거리 추정)';
+  return `약 ${distTxt}${distTag} · 도보 약 ${result.walkMinutes}분`;
+}
+
+let bldgQuery = "";
+
+function highlightMatch(text, q){
+  if(!q) return text;
+  const idx = text.indexOf(q);
+  if(idx === -1) return text;
+  return text.slice(0,idx) + `<span class="hl-match">${text.slice(idx, idx+q.length)}</span>` + text.slice(idx+q.length);
+}
+
+function looksLikeRoomQuery(q){
+  // 강의실 번호처럼 보이는 검색어(예: 401, 401호, B101)인지 판별한다.
+  // 순수 3~4자리 숫자는 건물번호(대부분 1~3자리)와 겹치지 않으므로 강의실 검색 의도로 본다.
+  const t = q.trim();
+  if(!t) return false;
+  if(/[a-z]/i.test(t) && /\d/.test(t) && t.length <= 8) return true; // B101 같은 형태
+  if(/^\d{3,4}\s*호?$/.test(t)) return true; // 401, 401호
+  return false;
+}
+
+/* ---------------- 검색 매칭: 이름·번호·부가설명·학과·별칭, 공백/하이픈 무시 ---------------- */
+function normQ(s){ return String(s).toLowerCase().replace(/[\s\-_·.]/g,''); }
+
+/* 시설 키워드는 검증된 시설 위치 데이터가 아직 없어서 안내만 한다(위치를 지어내지 않음). */
+const FACILITY_WORDS = ['화장실','편의점','카페','atm','프린터','프린트','주차장','엘리베이터','승강기'];
+function facilityWordIn(q){
+  const n = normQ(q);
+  return FACILITY_WORDS.find(w=> n.includes(w)) || null;
+}
+
+function buildingMatches(b, rawQ){
+  const q = rawQ.trim().toLowerCase();
+  const nq = normQ(q);
+  if(!nq) return true;
+  if(b.id.toLowerCase().includes(q.replace(/\s/g,''))) return true; // 건물번호는 하이픈 유지(59-1)
+  return [b.name, b.sub, b.dept || '', ...(b.alias || [])].some(t=> normQ(t).includes(nq));
+}
+
+/* "공학관 401", "59 401", "60-401", "203호 강의실" 같은 건물+강의실 조합을 (건물 부분, 호수)로 나눈다.
+   건물번호 하이픈(59-1 등)은 호수가 3~4자리일 때만 조합으로 보므로 충돌하지 않는다. */
+function parseRoomQuery(raw){
+  const t = raw.trim();
+  if(!t) return null;
+  const tail = '(\\d{3,4})\\s*호?(?:\\s*강의실)?';
+  let m;
+  if((m = t.match(/^(\d{1,3})-(\d{3,4})$/))) return {bld:m[1], room:m[2]};
+  if((m = t.match(new RegExp('^(.*\\S)\\s+' + tail + '$')))) return {bld:m[1], room:m[2]};
+  if((m = t.match(new RegExp('^([^\\d\\s][^\\d]*?)\\s*' + tail + '$')))) return {bld:m[1].trim(), room:m[2]};
+  if((m = t.match(new RegExp('^' + tail + '$')))) return {bld:'', room:m[1]};
+  return null;
+}
+
+/* 검색 결과: {list, matchText(하이라이트용 건물 부분), note(결과 아래 안내), empty(결과 없음일 때 문구)} */
+function searchBuildings(rawQ){
+  const raw = rawQ.trim();
+  let list = BUILDINGS.filter(b=> buildingMatches(b, raw));
+  let matchText = raw, note = '';
+  const room = raw ? parseRoomQuery(raw) : null;
+  if(list.length === 0 && raw){
+    if(room && room.bld){
+      let byBld = BUILDINGS.filter(b=> buildingMatches(b, room.bld));
+      // 건물 부분이 정확한 건물번호(59, 60 등)면 그 건물만 보여준다(60주년기념관 같은 부분일치 제외).
+      const exact = BUILDINGS.find(b=> b.id.toLowerCase() === room.bld.toLowerCase());
+      if(exact) byBld = [exact];
+      if(byBld.length){
+        list = byBld; matchText = room.bld;
+        // 건물에 해당 강의실이 "있다"고 단정하지 않는다.
+        note = `'${room.room}호' 강의실 정보는 준비 중이에요. 건물 상세에서 위치와 경로를 먼저 확인해보세요.`;
+      }
+    }
+  }
+  let empty = '';
+  if(list.length === 0){
+    if(facilityWordIn(raw)){
+      empty = `'${raw}'는 시설 검색이라 아직 준비 중이에요. 확인된 시설 위치 정보가 생기면 건물과 함께 찾을 수 있게 할게요. 지금은 건물명이나 건물번호로 검색해보세요.`;
+    } else if(looksLikeRoomQuery(raw) || (room && !room.bld)){
+      empty = `강의실 번호(${raw})로 검색하신 것 같아요. 강의실 상세 검색은 아직 준비 중이에요. 건물명이나 건물번호로 먼저 검색해보세요.`;
+    } else {
+      empty = `'${raw}'와 일치하는 건물이 없어요. 건물명이나 건물번호를 다시 확인해주세요.`;
+    }
+  }
+  return {list, matchText, note, empty};
+}
+
+let bldgSort = 'id'; // 'id'(번호순, 기본) | 'near'(가까운 순, 내 위치를 알 때만)
+
+function renderBuildings(){
+  const list = document.getElementById('bldg-list');
+  const emptyNote = document.getElementById('bldg-empty');
+  const legend = document.getElementById('bldg-dist-legend');
+  const result = searchBuildings(bldgQuery);
+  let filtered = result.list;
+  const q = normQ(result.matchText);                                  // 이름 하이라이트용
+  const qId = result.matchText.trim().toLowerCase().replace(/\s/g,''); // 번호 하이라이트용(하이픈 유지)
+
+  document.getElementById('search-intro').hidden = !!bldgQuery.trim(); // 입력 전에만 최근·가까운 건물
+  document.getElementById('bldg-sort-row').hidden = !userPos;
+  if(userPos && bldgSort === 'near'){
+    // 위치가 확인된 건물은 가까운 순, GPS 없는 건물은 뒤에 번호순으로 둔다(없는 거리를 만들지 않음).
+    const dist = b => b.lat!=null ? haversine(userPos.lat,userPos.lng,b.lat,b.lng) : Infinity;
+    filtered = filtered.map(b=>({b,d:dist(b)})).sort((x,y)=> x.d===y.d ? 0 : (x.d<y.d ? -1 : 1)).map(x=>x.b);
+  }
+
+  if(filtered.length === 0){
+    list.innerHTML = '';
+    legend.hidden = true;
+    emptyNote.textContent = result.empty;
+    return;
+  }
+  emptyNote.textContent = result.note || "건물을 누르면 지도에서 보여줘요.";
+  legend.hidden = !(userPos && filtered.some(b=>b.lat!=null));
+
+  list.innerHTML = filtered.map(b=>{
+    let distTxt = userPos ? "--" : "";
+    if(userPos && b.lat!=null){
+      const d = haversine(userPos.lat,userPos.lng,b.lat,b.lng);
+      distTxt = d<1000 ? `≈${Math.round(d)}m` : `≈${(d/1000).toFixed(1)}km`;
+    }
+    // 이름/번호/부가설명/학과로는 안 걸리고 별칭으로만 걸린 경우, 왜 나왔는지 보이도록 별칭을 같이 보여준다.
+    const direct = [b.name, b.sub, b.dept || ''].some(t=> normQ(t).includes(q)) || b.id.toLowerCase().includes(qId);
+    const aliasHit = (!direct && q) ? (b.alias || []).find(a=> normQ(a).includes(q)) : null;
+    return `
+      <div class="bldg-row ${selectedBuilding===b.id?'selected':''}" data-id="${b.id}" role="button" tabindex="0">
+        <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${highlightMatch(b.id, qId)}</div>
+        <div class="bldg-info">
+          <div class="name">${highlightMatch(b.name, q)}</div>
+          <div class="sub">${b.sub}${aliasHit ? ` · ${aliasHit}` : ''}</div>
+        </div>
+        <div class="bldg-dist">${distTxt}</div>
+      </div>`;
+  }).join('');
+  list.querySelectorAll('.bldg-row').forEach(el=>{
+    el.addEventListener('click', ()=> openBuilding(el.dataset.id));
+  });
+}
+
+document.querySelectorAll('#bldg-sort-row .chip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    bldgSort = btn.dataset.sort;
+    document.querySelectorAll('#bldg-sort-row .chip').forEach(b=>b.classList.toggle('active', b===btn));
+    renderBuildings();
+  });
+});
+
+/* 내 위치를 알게 되면 홈에 가까운 건물 5개(GPS 확인된 건물만)를 바로 보여준다. */
+function formatStraightDistance(meters){
+  return `약 ${meters<1000 ? Math.round(meters)+'m' : (meters/1000).toFixed(1)+'km'}`;
+}
+function renderHomeNearby(){
+  const wrap = document.getElementById('home-nearby');
+  if(!userPos){ wrap.hidden = true; return; }
+  const near = BUILDINGS.filter(b=>b.lat!=null)
+    .map(b=>({b, d:haversine(userPos.lat,userPos.lng,b.lat,b.lng)}))
+    .sort((x,y)=>x.d-y.d).slice(0,5);
+  document.getElementById('home-nearby-list').innerHTML = near.map(({b,d})=>`
+    <div class="bldg-row" data-id="${b.id}" role="button" tabindex="0">
+      <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${b.id}</div>
+      <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${b.sub}</div></div>
+      <div class="bldg-dist">${formatStraightDistance(d).replace('약 ','≈')}</div>
+    </div>`).join('');
+  document.querySelectorAll('#home-nearby-list .bldg-row').forEach(el=>{
+    el.addEventListener('click', ()=> openBuilding(el.dataset.id));
+  });
+  wrap.hidden = false;
+}
+
+document.getElementById('bldg-search-input').addEventListener('input', (e)=>{
+  bldgQuery = e.target.value;
+  renderBuildings();
+});
+document.getElementById('bldg-search-input').addEventListener('keydown', (e)=>{
+  if(e.isComposing) return;
+  if(e.key === 'Escape'){ e.preventDefault(); goBack(); return; }
+  if(e.key !== 'Enter' || !bldgQuery.trim()) return;
+  e.preventDefault();
+  const first = document.querySelector('#bldg-list .bldg-row');
+  if(first) openBuilding(first.dataset.id);
+});
+document.getElementById('search-back').addEventListener('click', goBack);
+document.getElementById('search-open').addEventListener('click', ()=>{
+  const input = document.getElementById('bldg-search-input');
+  input.value = '';
+  bldgQuery = '';
+  renderBuildings();
+  switchView('search');
+  input.focus();
+});
+
+function getSavedPhoto(id){
+  try{ return localStorage.getItem(`wku_photo_${id}`); }catch(e){ return null; }
+}
+
+function renderIllust(b){
+  const photo = getSavedPhoto(b.id);
+  const box = document.getElementById('bldg-illust');
+  const actions = document.getElementById('photo-actions');
+  if(photo){
+    box.innerHTML = `<img src="${photo}" alt="${b.name}">`;
+    actions.classList.add('has-photo');
+    document.querySelector('#photo-actions label').textContent = "📷 사진 변경";
+  } else {
+    box.innerHTML = ILLUSTRATIONS[b.illust] || '';
+    actions.classList.remove('has-photo');
+    document.querySelector('#photo-actions label').textContent = "📷 사진 추가";
+  }
+}
+
+const WALK_SPEED_M_PER_HOUR = 3500; // 사용자 결정: 시속 3.5km
+function estimateWalkMinutes(meters){ return Math.max(1, Math.ceil(meters*60/WALK_SPEED_M_PER_HOUR)); }
+
+async function updateDetailDistLine(b){
+  const wrap = document.getElementById('detail-dist-line');
+  const el = document.getElementById('detail-dist-text');
+  if(b.lat == null){
+    el.textContent = '정확한 위치 정보 준비중이에요';
+    wrap.classList.remove('clickable');
+    wrap.onclick = null;
+    return;
+  }
+  if(!userPos){
+    el.textContent = '내 위치를 확인하면 거리를 알 수 있어요 →';
+    wrap.classList.add('clickable');
+    wrap.onclick = requestUserLocation;
+    return;
+  }
+  wrap.classList.remove('clickable');
+  wrap.onclick = requestUserLocation;
+  el.textContent = '실제 도보 경로를 확인하고 있어요...';
+  const myId = b.id;
+  const result = await getWalkingRoute(userPos, {lat:b.lat, lng:b.lng});
+  if(selectedBuilding !== myId) return; // 그 사이 다른 건물을 선택했으면 결과를 버린다
+  el.textContent = `내 위치에서 ${formatRouteText(result)}`;
+}
+
+/* 두 지점 간 지도 앱 길찾기 링크 생성. "건물 간 경로" 화면과 여기(건물 비교)
+   양쪽에서 재사용하는 공용 함수 — URL 형식을 한 곳에서만 관리한다. */
+function buildRouteMapLinks(a, b){
+  return {
+    google: `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=walking`,
+    kakao: `https://map.kakao.com/link/from/${encodeURIComponent(a.name)},${a.lat},${a.lng}/to/${encodeURIComponent(b.name)},${b.lat},${b.lng}`,
+    naver: `https://map.naver.com/p/directions/${a.lng},${a.lat},${encodeURIComponent(a.name)}/${b.lng},${b.lat},${encodeURIComponent(b.name)}/-/walk`
+  };
+}
+
+let compareQuery = "";
+let compareSelectedId = null;
+
+function setupCompare(a){
+  const input = document.getElementById('compare-search-input');
+  const resultsEl = document.getElementById('compare-search-results');
+  const resultEl = document.getElementById('detail-compare-result');
+  compareQuery = "";
+  compareSelectedId = null;
+  input.value = '';
+  resultsEl.innerHTML = '';
+  resultEl.textContent = '';
+  document.getElementById('compare-map-actions').hidden = true;
+  if(a.lat == null){
+    input.disabled = true;
+    resultEl.textContent = '이 건물은 정확한 위치 정보가 없어 다른 건물과의 거리를 비교할 수 없어요.';
+    return;
+  }
+  input.disabled = false;
+}
+
+function renderCompareResults(){
+  const resultsEl = document.getElementById('compare-search-results');
+  const a = BUILDINGS.find(x=>x.id===selectedBuilding);
+  const q = compareQuery.trim().toLowerCase();
+  if(!a || a.lat==null || !q){ resultsEl.innerHTML = ''; return; }
+  // 메인 건물 검색(renderBuildings)과 같은 이름/id/sub 부분일치 필터 + highlightMatch를 그대로 재사용
+  const matches = BUILDINGS.filter(b => b.id!==a.id && b.lat!=null && (
+    b.name.toLowerCase().includes(q) || b.id.toLowerCase().includes(q) || b.sub.toLowerCase().includes(q)
+  ));
+  if(matches.length === 0){
+    resultsEl.innerHTML = `<div class="empty-note">'${compareQuery.trim()}'와 일치하는 건물이 없어요.</div>`;
+    return;
+  }
+  resultsEl.innerHTML = matches.map(b=>`
+    <div class="bldg-row compare-row" data-id="${b.id}" role="button" tabindex="0">
+      <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${highlightMatch(b.id, q)}</div>
+      <div class="bldg-info">
+        <div class="name">${highlightMatch(b.name, q)}</div>
+        <div class="sub">${b.sub}</div>
+      </div>
+    </div>`).join('');
+  resultsEl.querySelectorAll('.compare-row').forEach(el=>{
+    el.addEventListener('click', ()=> selectCompareBuilding(el.dataset.id));
+  });
+}
+
+document.getElementById('compare-search-input').addEventListener('input', (e)=>{
+  compareQuery = e.target.value;
+  renderCompareResults();
+});
+
+async function selectCompareBuilding(otherId){
+  const input = document.getElementById('compare-search-input');
+  const resultsEl = document.getElementById('compare-search-results');
+  const resultEl = document.getElementById('detail-compare-result');
+  const mapActions = document.getElementById('compare-map-actions');
+  const a = BUILDINGS.find(x=>x.id===selectedBuilding);
+  const b = BUILDINGS.find(x=>x.id===otherId);
+  if(!a || !b || a.lat==null || b.lat==null){
+    resultEl.textContent = '두 건물 중 위치 정보가 없는 곳이 있어 거리를 계산할 수 없어요.';
+    return;
+  }
+  compareSelectedId = otherId;
+  input.value = b.name;
+  resultsEl.innerHTML = '';
+  mapActions.hidden = true;
+  resultEl.textContent = '실제 도보 경로를 확인하고 있어요...';
+  const result = await getWalkingRoute({lat:a.lat,lng:a.lng}, {lat:b.lat,lng:b.lng});
+  if(compareSelectedId !== otherId || selectedBuilding !== a.id) return;
+  resultEl.textContent = `${a.name} → ${b.name}: ${formatRouteText(result)}`;
+  const links = buildRouteMapLinks(a, b);
+  document.getElementById('compare-open-google').href = links.google;
+  document.getElementById('compare-open-kakao').href = links.kakao;
+  document.getElementById('compare-open-naver').href = links.naver;
+  mapActions.hidden = false;
+}
+
+function destinationLinks(b){
+  // 네이버 웹 길찾기 URL 형식은 검증하지 못해서 이름 검색 링크를 그대로 둔다.
+  const query = encodeURIComponent(`원광대학교 ${b.name}`);
+  const naver = `https://map.naver.com/p/search/${query}`;
+  if(b.lat == null) return {google:`https://www.google.com/maps/search/?api=1&query=${query}`, kakao:`https://map.kakao.com/link/search/${query}`, naver};
+  return {
+    google:`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}&travelmode=walking`,
+    kakao:`https://map.kakao.com/link/to/${encodeURIComponent(b.name)},${b.lat},${b.lng}`,
+    naver
+  };
+}
+
+function updateDetail(){
+  const detailEl = document.getElementById('detail');
+  if(selectedBuilding==null){ detailEl.hidden = true; return; }
+  const b = BUILDINGS.find(x=>x.id===selectedBuilding);
+  if(!b){ detailEl.hidden = true; return; }
+  detailEl.hidden = false;
+  const badgeEl = document.getElementById('detail-badge');
+  badgeEl.textContent = b.id;
+  badgeEl.style.fontSize = b.id.length>2 ? '10px' : '12.5px';
+  document.getElementById('detail-name').textContent = b.name;
+  document.getElementById('detail-info').textContent = b.info || b.sub;
+  document.getElementById('detail-dept').textContent = b.dept
+    ? `관련 학과: ${b.dept}${b.deptFloor ? ` (행정실 ${b.deptFloor})` : ''}`
+    : '관련 학과 정보는 준비 중이에요.';
+  renderIllust(b);
+  updateDetailDistLine(b);
+  setupCompare(b);
+
+  // GPS가 확인된 건물은 이름 검색이 아니라 "내 위치 → 이 건물 좌표" 도보 길찾기로 연결한다.
+  const links = destinationLinks(b);
+  const gEl = document.getElementById('open-google'), kEl = document.getElementById('open-kakao');
+  gEl.href = links.google; kEl.href = links.kakao;
+  gEl.textContent = b.lat != null ? '구글 길찾기' : '구글지도';
+  kEl.textContent = b.lat != null ? '카카오 길찾기' : '카카오맵';
+  document.getElementById('open-naver').href = links.naver;
+  document.getElementById('detail-directions-btn').hidden = (b.lat == null);
+}
+
+/* 이 건물을 출발지로 채운 채 "건물 간 경로" 화면으로 이동 (검색 상세·지도 팝오버 공용) */
+function openDirectionsFrom(id){
+  const b = BUILDINGS.find(x=>x.id===id);
+  if(!b || b.lat == null) return;
+  switchView('directions');
+  document.getElementById('dir-from-select').value = id;
+  document.getElementById('dir-to-select').value = '';
+  document.getElementById('dir-from-select').dispatchEvent(new Event('change'));
+}
+
+document.getElementById('photo-input').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file || selectedBuilding==null) return;
+  const img = new Image();
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    img.onload = ()=>{
+      const maxW = 640;
+      const scale = Math.min(1, maxW/img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width*scale;
+      canvas.height = img.height*scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      try{
+        localStorage.setItem(`wku_photo_${selectedBuilding}`, dataUrl);
+        renderIllust(BUILDINGS.find(x=>x.id===selectedBuilding));
+      }catch(err){
+        alert("사진 저장에 실패했어요. 용량이 너무 클 수 있어요.");
+      }
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+
+document.getElementById('photo-remove').addEventListener('click', ()=>{
+  if(selectedBuilding==null) return;
+  try{ localStorage.removeItem(`wku_photo_${selectedBuilding}`); }catch(e){}
+  renderIllust(BUILDINGS.find(x=>x.id===selectedBuilding));
+});
+
+function selectBuilding(id){
+  selectedBuilding = (selectedBuilding === id) ? null : id;
+  renderBuildings();
+  updateDetail();
+  renderMap();
+  if(selectedBuilding){
+    const b = BUILDINGS.find(x=>x.id===selectedBuilding);
+    if(b) pushRecentSearch(b);
+  }
+  navPush();
+}
+
+/* 검색 화면·최근·가까운 건물에서 고르면: 지도로 돌아가 정보창을 연다 */
+function openBuilding(id){
+  const b = BUILDINGS.find(x=>x.id===id);
+  if(!b) return;
+  if(document.activeElement) document.activeElement.blur(); // 화면 키보드를 먼저 내린다
+  clearRouteOnMap();
+  selectedBuilding = id;
+  switchView('map');
+  navPush(); // 이미 지도 화면이었던 경우
+  renderBuildings();
+  updateDetail();
+  pushRecentSearch(b);
+  showMapPopoverContent(id);
+  focusBuilding(id);
+  renderMap();
+  document.getElementById('map-popover-route').focus({preventScroll:true}); // 키보드로 골랐을 때 초점이 길찾기에 오게
+}
+
+document.getElementById('detail-directions-btn').addEventListener('click', ()=>{
+  if(selectedBuilding != null) openDirectionsFrom(selectedBuilding);
+});
+
+/* ---------------- 하단 정보창: 접힘·펼침 두 상태 (머리 = #map-popover, 펼치면 #detail) ---------------- */
+const infoSheet = document.getElementById('sheet');
+const sheetGrip = document.getElementById('sheet-toggle');
+const sheetMore = document.getElementById('sheet-more');
+let sheetExpanded = false;
+
+function syncSheet(){
+  const card = document.getElementById('map-popover');
+  const outer = document.querySelector('.map-outer');
+  const infoOnly = !card.dataset.id; // 이름만 있는 OSM 건물은 펼칠 내용이 없다
+  infoSheet.hidden = card.hidden;
+  if(card.hidden || infoOnly) sheetExpanded = false;
+  infoSheet.classList.toggle('info-only', infoOnly);
+  infoSheet.classList.toggle('expanded', sheetExpanded);
+  outer.classList.toggle('sheet-expanded', sheetExpanded);
+  sheetGrip.setAttribute('aria-expanded', String(sheetExpanded));
+  sheetGrip.setAttribute('aria-label', sheetExpanded ? '상세 접기' : '상세 펼치기');
+  sheetMore.inert = !sheetExpanded; // 접힌 동안 화면 밖 내용에 초점이 가지 않게
+  if(card.hidden){ outer.style.setProperty('--sheet-h', '0px'); return; }
+  if(!card.offsetHeight) return; // 지도 화면이 숨겨져 있으면 돌아올 때 다시 잰다
+  const peek = sheetGrip.offsetHeight + card.offsetHeight;
+  infoSheet.style.setProperty('--peek', peek + 'px');
+  outer.style.setProperty('--sheet-h', (sheetExpanded ? infoSheet.offsetHeight : peek) + 'px');
+}
+function setSheet(on){
+  if(on && !sheetExpanded) sheetMore.scrollTop = 0;
+  sheetExpanded = on;
+  syncSheet();
+}
+function expandSheet(){
+  const card = document.getElementById('map-popover');
+  if(sheetExpanded || card.hidden || !card.dataset.id) return;
+  setSheet(true);
+  navPush('sheet'); // 뒤로가기로 접힌다
+}
+function collapseSheet(after){
+  if(!sheetExpanded){ if(after) after(); return; }
+  navCloseOverlay('sheet', ()=> setSheet(false), after);
+}
+(function setupSheetGrip(){
+  let drag = null, swiped = false;
+  sheetGrip.addEventListener('pointerdown', (e)=>{
+    swiped = false;
+    if(infoSheet.classList.contains('info-only')) return;
+    const closed = infoSheet.offsetHeight - sheetGrip.offsetHeight - document.getElementById('map-popover').offsetHeight;
+    drag = {y:e.clientY, dy:0, base: sheetExpanded ? 0 : closed, max:closed};
+    try{ sheetGrip.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  sheetGrip.addEventListener('pointermove', (e)=>{
+    if(!drag) return;
+    drag.dy = e.clientY - drag.y;
+    if(Math.abs(drag.dy) < 8) return;
+    swiped = true;
+    infoSheet.classList.add('dragging');
+    infoSheet.style.transform = `translateY(${Math.min(drag.max, Math.max(0, drag.base + drag.dy))}px)`;
+  });
+  const end = (e)=>{
+    if(!drag) return;
+    const dy = e.type === 'pointercancel' ? 0 : drag.dy;
+    drag = null;
+    infoSheet.classList.remove('dragging');
+    infoSheet.style.transform = '';
+    if(dy < -30) expandSheet();
+    else if(dy > 30) collapseSheet();
+  };
+  sheetGrip.addEventListener('pointerup', end);
+  sheetGrip.addEventListener('pointercancel', end);
+  sheetGrip.addEventListener('click', ()=>{
+    if(swiped){ swiped = false; return; } // 쓸기 뒤에 따라오는 클릭은 무시
+    if(sheetExpanded) collapseSheet(); else expandSheet();
+  });
+})();
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && sheetExpanded && currentView === 'map' && document.getElementById('side-menu').hidden) collapseSheet();
+});
+if(window.ResizeObserver){
+  const sheetObserver = new ResizeObserver(syncSheet);
+  sheetObserver.observe(infoSheet);
+  sheetObserver.observe(document.getElementById('map-popover'));
+}
+
+/* ---------------- Map popover (marker tap info card) ---------------- */
+function onPinTap(id){
+  const wasSelected = selectedBuilding === id;
+  clearRouteOnMap();
+  selectBuilding(id);
+  if(wasSelected){ hideMapPopover(); } else { showMapPopoverContent(id); }
+}
+/* ---------------- 하단 카드의 "여기까지 길찾기" ---------------- */
+const CAMPUS_CENTER = {lat:35.9695, lng:126.9585};
+const FAR_FROM_CAMPUS_M = 1500; // 이보다 멀면 캠퍼스 도보 안내 대신 출발 건물을 고르게 한다
+let cardRouteSeq = 0;           // 카드가 바뀌면 진행 중이던 위치/경로 결과는 버린다
+
+function setCardInfo(msg){
+  const el = document.getElementById('map-popover-info');
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+function resetCardRoute(){
+  cardRouteSeq++;
+  setCardInfo('');
+  document.getElementById('map-popover').classList.remove('route-shown');
+  document.getElementById('map-popover-pick').hidden = true;
+  document.getElementById('map-popover-apps').hidden = true;
+  const btn = document.getElementById('map-popover-route');
+  btn.disabled = false;
+  btn.textContent = '여기까지 길찾기';
+  document.getElementById('map-locate-status').textContent = '';
+}
+function failCardRoute(reason){
+  document.getElementById('map-popover-route').disabled = false;
+  setCardInfo(`${reason} 출발 건물을 직접 골라 길을 찾을 수 있어요.`);
+  document.getElementById('map-popover-pick').hidden = false;
+}
+function getPosition(){
+  return new Promise((resolve, reject)=>{
+    if(!navigator.geolocation){ reject({code:0}); return; }
+    navigator.geolocation.getCurrentPosition(resolve, reject, {enableHighAccuracy:true, timeout:10000});
+  });
+}
+function refreshAfterLocation(){
+  renderBuildings();
+  renderHomeNearby();
+  updateDetail();
+  renderMap();
+}
+async function startRouteTo(id){
+  const b = BUILDINGS.find(x=>x.id===id);
+  if(!b || b.lat == null) return;
+  clearRouteOnMap();
+  resetCardRoute();
+  const seq = cardRouteSeq;
+  const btn = document.getElementById('map-popover-route');
+  btn.disabled = true;
+  setCardInfo('현재 위치를 확인하고 있어요...');
+  let pos;
+  try{ pos = await getPosition(); }
+  catch(err){
+    if(seq !== cardRouteSeq) return;
+    failCardRoute(err.code === 0 ? '이 브라우저는 위치 확인을 지원하지 않아요.'
+      : err.code === 1 ? '위치 권한이 꺼져 있어 현재 위치를 알 수 없어요.'
+      : err.code === 3 ? '위치 확인 시간이 초과됐어요.'
+      : '현재 위치를 확인하지 못했어요.');
+    return;
+  }
+  if(seq !== cardRouteSeq) return;
+  userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
+  const far = haversine(userPos.lat, userPos.lng, CAMPUS_CENTER.lat, CAMPUS_CENTER.lng);
+  if(far > FAR_FROM_CAMPUS_M){
+    refreshAfterLocation();
+    failCardRoute(`캠퍼스에서 약 ${(far/1000).toFixed(1)}km 떨어져 있어 길을 그리지 않았어요.`);
+    return;
+  }
+  setCardInfo('도보 경로를 확인하고 있어요...');
+  const from = {lat:userPos.lat, lng:userPos.lng}, to = {lat:b.lat, lng:b.lng};
+  const accNote = userPos.acc > 100 ? ` · 위치 오차 약 ${Math.round(userPos.acc)}m` : '';
+  const result = await getWalkingRoute(from, to);
+  refreshAfterLocation();
+  if(seq !== cardRouteSeq) return;
+  btn.disabled = false;
+  setCardInfo(`내 위치에서 ${formatRouteText(result)}${accNote}`);
+  const links = destinationLinks(b);
+  for(const key of ['google','kakao','naver']) document.getElementById('card-open-' + key).href = links[key];
+  document.getElementById('map-popover-apps').hidden = false;
+  document.getElementById('map-popover').classList.add('route-shown'); // 카드 크기를 먼저 확정한 뒤 경로 범위를 맞춘다
+  syncSheet();
+  renderRouteOnMap(result, from, to);
+}
+/* 도착 건물을 채운 채 "건물 간 경로" 화면으로 이동 */
+function openDirectionsTo(id){
+  switchView('directions');
+  document.getElementById('dir-from-select').value = '';
+  document.getElementById('dir-to-select').value = id;
+  document.getElementById('dir-to-select').dispatchEvent(new Event('change'));
+}
+
+function setPopoverMode(infoOnly){
+  resetCardRoute();
+  document.getElementById('map-popover-badge').hidden = infoOnly;
+  document.querySelector('#map-popover .map-popover-actions').hidden = infoOnly;
+}
+function clearOsmHighlight(){
+  document.querySelectorAll('#campus-leaflet path.osm-shape.selected').forEach(el=> el.classList.remove('selected'));
+}
+function showOsmPopover(el){
+  clearRouteOnMap();
+  if(selectedBuilding != null) selectBuilding(selectedBuilding); // 앱 건물 선택은 해제
+  clearOsmHighlight();
+  el.classList.add('selected');
+  setPopoverMode(true);
+  document.getElementById('map-popover-name').textContent = el.dataset.osmName; // OSM 데이터는 textContent로만 넣는다
+  document.getElementById('map-popover-sub').textContent = '정보 준비 중 (OpenStreetMap)';
+  const popover = document.getElementById('map-popover');
+  delete popover.dataset.id;
+  popover.hidden = false;
+  syncSheet();
+}
+function showMapPopoverContent(id){
+  const b = BUILDINGS.find(x=>x.id===id);
+  if(!b) return;
+  clearOsmHighlight();
+  setPopoverMode(false);
+  document.getElementById('map-popover-badge').textContent = b.id;
+  document.getElementById('map-popover-name').textContent = b.name;
+  document.getElementById('map-popover-sub').textContent = b.sub;
+  if(b.lat == null){
+    const btn = document.getElementById('map-popover-route');
+    btn.disabled = true;
+    btn.textContent = '위치 준비 중';
+  }
+  document.getElementById('map-popover').hidden = false;
+  document.getElementById('map-popover').dataset.id = id;
+  setSheet(false); // 새 건물은 접힌 상태로
+  if(campusMap && currentView === 'map' && b.lat != null){
+    const h = sheetGrip.offsetHeight + document.getElementById('map-popover').offsetHeight;
+    campusMap.panInside([b.lat, b.lng], {paddingTopLeft:[30,70], paddingBottomRight:[30, h + 44], animate:false});
+  }
+}
+function hideMapPopover(){
+  cardRouteSeq++;
+  clearOsmHighlight();
+  document.getElementById('map-popover').hidden = true;
+  syncSheet();
+}
+document.getElementById('map-popover-close').addEventListener('click', ()=>{
+  hideMapPopover();
+  clearRouteOnMap();
+  selectedBuilding = null;
+  renderBuildings();
+  updateDetail();
+  renderMap();
+  // 닫은 선택이 주소(#/building/…)에 남지 않게 현재 항목만 고친다
+  if(history.state && history.state.b){
+    const st = Object.assign({}, history.state, {b:null});
+    history.replaceState(st, '', navHash(st));
+  }
+});
+document.getElementById('map-popover-route').addEventListener('click', ()=>{
+  const id = document.getElementById('map-popover').dataset.id;
+  collapseSheet(()=> startRouteTo(id)); // 펼친 상태에서 누르면 접고 나서 경로를 그린다
+});
+document.getElementById('map-popover-pick').addEventListener('click', ()=>{
+  openDirectionsTo(document.getElementById('map-popover').dataset.id);
+});
+document.getElementById('map-popover-detail').addEventListener('click', ()=>{
+  const id = document.getElementById('map-popover').dataset.id;
+  if(selectedBuilding !== id) selectBuilding(id);
+  expandSheet();
+});
+/* ---------------- Recent searches (local only, never sent to a server) ---------------- */
+function pushRecentSearch(b){
+  try{
+    let list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]');
+    list = list.filter(x=>x.id !== b.id);
+    list.unshift({id:b.id, name:b.name});
+    list = list.slice(0,5);
+    localStorage.setItem('wku_recent_searches', JSON.stringify(list));
+  }catch(e){}
+  renderRecentSearches();
+}
+function renderRecentSearches(){
+  let list = [];
+  try{ list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]'); }catch(e){}
+  const wrap = document.getElementById('home-recent');
+  const listEl = document.getElementById('home-recent-list');
+  if(!list.length){ wrap.hidden = true; return; }
+  wrap.hidden = false;
+  listEl.innerHTML = list.map(b=>`<button class="home-recent-chip" data-id="${b.id}">${b.name}</button>`).join('');
+  listEl.querySelectorAll('.home-recent-chip').forEach(el=>{
+    el.addEventListener('click', ()=> openBuilding(el.dataset.id));
+  });
+}
+
+/* ---------------- 지도 컨트롤 (확대/축소/전체 보기) ---------------- */
+(function setupMapControls(){
+  document.getElementById('zoom-in').addEventListener('click', ()=>{ if(campusMap) campusMap.zoomIn(); });
+  document.getElementById('zoom-out').addEventListener('click', ()=>{ if(campusMap) campusMap.zoomOut(); });
+  document.getElementById('zoom-reset').addEventListener('click', fitCampus);
+})();
+
+let mapStatusTimer = null; // 지도 위 위치 안내는 잠시 뒤 지운다
+function requestUserLocation(){
+  const homeStatus = document.getElementById('home-locate-status');
+  const distText = document.getElementById('detail-dist-text');
+  const mapStatus = document.getElementById('map-locate-status');
+  const setStatus = (msg)=>{
+    if(homeStatus) homeStatus.textContent = msg;
+    if(distText && selectedBuilding != null) distText.textContent = msg;
+    if(mapStatus) mapStatus.textContent = msg;
+    clearTimeout(mapStatusTimer);
+    mapStatusTimer = setTimeout(()=>{ mapStatus.textContent = ''; }, 6000);
+  };
+  if(!navigator.geolocation){
+    setStatus('이 브라우저는 위치 확인을 지원하지 않아요.');
+    return;
+  }
+  setStatus('현재 위치를 확인하고 있어요...');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
+      const acc = Math.round(pos.coords.accuracy);
+      const accNote = acc > 100 ? ' (정확도가 낮을 수 있어요)' : '';
+      setStatus(`현재 위치 확인 완료 (오차 약 ${acc}m)${accNote}`);
+      renderBuildings();
+      renderHomeNearby();
+      updateDetail();
+      renderMap(); // userPos가 채워졌으니 지도 위 내 위치 마커도 다시 그려진다
+      if(currentView === 'map') focusUser();
+    },
+    err=>{
+      setStatus('현재 위치를 확인할 수 없어요. 브라우저의 위치 권한을 허용해주세요.');
+    },
+    {enableHighAccuracy:true, timeout:10000}
+  );
+}
+document.getElementById('home-locate-btn').addEventListener('click', requestUserLocation);
+document.getElementById('map-locate-btn').addEventListener('click', requestUserLocation);
+
+/* ---------------- Building-to-building directions screen ---------------- */
+function populateDirectionsSelects(){
+  const from = document.getElementById('dir-from-select');
+  const to = document.getElementById('dir-to-select');
+  const options = BUILDINGS.filter(b=>b.lat!=null)
+    .map(b=>`<option value="${b.id}">${b.id}. ${b.name}</option>`).join('');
+  from.innerHTML = '<option value="">건물을 선택하세요</option>' + options;
+  to.innerHTML = '<option value="">건물을 선택하세요</option>' + options;
+}
+populateDirectionsSelects();
+
+let currentDirectionsResult = null;
+let currentDirectionsPair = null;
+
+async function updateDirectionsResult(){
+  const resultEl = document.getElementById('directions-result');
+  const actionsEl = document.getElementById('directions-map-actions');
+  const fromId = document.getElementById('dir-from-select').value;
+  const toId = document.getElementById('dir-to-select').value;
+  currentDirectionsResult = null;
+  currentDirectionsPair = null;
+  clearRouteOnMap();
+  hideDirectionsPreview();
+  actionsEl.hidden = true;
+  actionsEl.classList.remove('pending');
+  if(!fromId || !toId){ resultEl.textContent = ''; return; }
+  if(fromId === toId){ resultEl.textContent = '서로 다른 두 건물을 선택해주세요.'; return; }
+  const a = BUILDINGS.find(x=>x.id===fromId);
+  const b = BUILDINGS.find(x=>x.id===toId);
+  resultEl.textContent = '실제 도보 경로를 확인하고 있어요...';
+  setDirectionsPreviewLoading();
+  // 버튼 영역도 로딩 중에 미리 자리를 잡아둔다(투명하게, 클릭은 막음) — 결과가 와서
+  // hidden을 늦게 풀면 그만큼 화면 높이가 갑자기 늘어나는 CLS가 생기기 때문.
+  actionsEl.hidden = false;
+  actionsEl.classList.add('pending');
+  const result = await getWalkingRoute({lat:a.lat,lng:a.lng}, {lat:b.lat,lng:b.lng});
+  if(document.getElementById('dir-from-select').value !== fromId || document.getElementById('dir-to-select').value !== toId) return;
+  resultEl.textContent = `${a.name} → ${b.name}: ${formatRouteText(result)}`;
+  currentDirectionsResult = result;
+  currentDirectionsPair = {a, b};
+  renderDirectionsPreview(result, {lat:a.lat,lng:a.lng}, {lat:b.lat,lng:b.lng});
+
+  const links = buildRouteMapLinks(a, b);
+  document.getElementById('dir-open-google').href = links.google;
+  document.getElementById('dir-open-kakao').href = links.kakao;
+  document.getElementById('dir-open-naver').href = links.naver;
+  actionsEl.classList.remove('pending');
+}
+document.getElementById('dir-from-select').addEventListener('change', updateDirectionsResult);
+document.getElementById('dir-to-select').addEventListener('change', updateDirectionsResult);
+
+document.getElementById('directions-show-on-map').addEventListener('click', ()=>{
+  if(!currentDirectionsResult || !currentDirectionsPair) return;
+  const {a, b} = currentDirectionsPair;
+  selectedBuilding = null; // 정보창 없이 두 건물 사이 경로만 보여준다
+  updateDetail();
+  renderBuildings();
+  hideMapPopover();
+  switchView('map');
+  renderRouteOnMap(currentDirectionsResult, {lat:a.lat,lng:a.lng}, {lat:b.lat,lng:b.lng});
+});
+
+/* ---------------- View switching (tabs + programmatic navigation) ---------------- */
+let noticeScrollTop = 0;
+let currentView = 'map';
+
+function switchView(v){
+  if(v === currentView) return;
+  const mainEl = document.querySelector('main');
+  if(currentView === 'notice'){ noticeScrollTop = mainEl.scrollTop; }
+
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(sec=>sec.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+
+  mainEl.scrollTop = (v === 'notice') ? noticeScrollTop : 0;
+  currentView = v;
+  document.getElementById('app').dataset.view = v;
+  if(v === 'map'){ setSheet(false); showCampusMap(); }
+  if(v === 'directions') drawPreview();
+  if(v === 'notice' && window.updateChipsFade) window.updateChipsFade(); // 숨겨져 있을 땐 폭을 못 재서 보일 때 다시 계산
+  navPush();
+}
+
+/* 화면의 "← 뒤로": 우리가 쌓은 기록이 있으면 뒤로가기, 링크로 바로 들어왔으면 지도로 */
+function goBack(){
+  if(history.state && history.state.n > 0) history.back();
+  else switchView('map');
+}
+
+/* ---------------- 뒤로가기/링크: History API로 화면 상태를 연결 (해시: #/search, #/building/59 ...) ----------------
+   상태 = {v: 화면, b: 선택한 건물 id, o: 열린 오버레이('modal'|'menu'|'sheet'), m: 공지 모달 번호, n: 우리가 쌓은 깊이}
+   n === 0 인 첫 항목에서 뒤로가기를 누르면 평소처럼 앱(사이트)을 벗어난다. */
+let navApplying = false; // popstate 복원 중에는 새 히스토리를 쌓지 않는다
+let navAfter = null;     // 오버레이를 뒤로가기로 닫은 직후 이어서 실행할 동작
+const NAV_VIEWS = ['map','search','notice','directions','meditation'];
+
+function navHash(s){
+  const base = s.b ? `#/building/${encodeURIComponent(s.b)}` : `#/${s.v}`;
+  return s.o ? `${base}/${s.o}` : base;
+}
+function navPush(o, m){
+  if(navApplying) return;
+  const cur = history.state || {};
+  // 검색 화면은 건물 선택이 남아 있어도 주소를 #/search로 둔다
+  const next = {v: currentView, b: currentView === 'search' ? null : selectedBuilding, o: o || null, m: (m == null ? null : m)};
+  if(cur.v === next.v && (cur.b || null) === (next.b || null) && (cur.o || null) === next.o) return;
+  next.n = (cur.n || 0) + 1;
+  try{ history.pushState(next, '', navHash(next)); }catch(e){}
+}
+/* 오버레이를 닫을 때: 우리가 쌓은 항목이면 뒤로가기로 닫고(popstate가 UI를 정리), 아니면 직접 닫는다. */
+function navCloseOverlay(o, fallback, after){
+  if(!navApplying && history.state && history.state.o === o){
+    navAfter = after || null;
+    history.back();
+  } else {
+    fallback();
+    if(after) after();
+  }
+}
+function navFromHash(){
+  const parts = (location.hash || '').replace(/^#\/?/, '').split('/');
+  if(parts[0] === 'building' && parts[1]){
+    const id = decodeURIComponent(parts[1]);
+    if(BUILDINGS.some(b=>b.id === id)) return {v:'map', b:id, n:0};
+  }
+  if(NAV_VIEWS.includes(parts[0])) return {v:parts[0], b:null, n:0};
+  return {v:'map', b:null, n:0};
+}
+function applyNav(st){
+  navApplying = true;
+  try{
+    const o = st.o || null;
+    if(o !== 'modal') hideNoticeModal();
+    if(o !== 'menu' && !sideMenu.hidden) hideSideMenu();
+    if(st.v && st.v !== currentView) switchView(st.v);
+    const wantB = st.b || null;
+    const card = document.getElementById('map-popover');
+    if(wantB !== selectedBuilding){
+      if(wantB){ selectedBuilding = null; selectBuilding(wantB); }
+      else if(selectedBuilding != null){ selectBuilding(selectedBuilding); }
+      // 지도 카드도 선택과 맞춘다
+      clearRouteOnMap();
+      if(!wantB) hideMapPopover();
+    }
+    // 지도 화면의 건물 선택에는 항상 정보창이 따라온다
+    if(wantB && st.v === 'map' && (card.hidden || card.dataset.id !== wantB)){
+      showMapPopoverContent(wantB);
+      focusBuilding(wantB);
+    }
+    setSheet(o === 'sheet');
+    if(o === 'modal' && st.m != null && NOTICES[st.m]) openNoticeModal(st.m);
+    if(o === 'menu' && sideMenu.hidden) openSideMenu();
+  } finally {
+    navApplying = false;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchView(btn.dataset.view));
+});
+
+/* ---------------- Toast (lightweight, non-blocking status message) ---------------- */
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.hidden = false;
+  requestAnimationFrame(()=> t.classList.add('show'));
+  toastTimer = setTimeout(()=>{
+    t.classList.remove('show');
+    setTimeout(()=>{ t.hidden = true; }, 250);
+  }, 2200);
+}
+
+/* ---------------- Custom confirm dialog (replaces native confirm()) ---------------- */
+let confirmDialogResolve = null;
+function showConfirmDialog(text){
+  const backdrop = document.getElementById('confirm-dialog-backdrop');
+  const dialog = document.getElementById('confirm-dialog');
+  document.getElementById('confirm-dialog-text').textContent = text;
+  backdrop.hidden = false;
+  dialog.hidden = false;
+  return new Promise(resolve=>{ confirmDialogResolve = resolve; });
+}
+function hideConfirmDialog(result){
+  document.getElementById('confirm-dialog-backdrop').hidden = true;
+  document.getElementById('confirm-dialog').hidden = true;
+  if(confirmDialogResolve){ confirmDialogResolve(result); confirmDialogResolve = null; }
+}
+document.getElementById('confirm-dialog-cancel').addEventListener('click', ()=> hideConfirmDialog(false));
+document.getElementById('confirm-dialog-ok').addEventListener('click', ()=> hideConfirmDialog(true));
+document.getElementById('confirm-dialog-backdrop').addEventListener('click', ()=> hideConfirmDialog(false));
+
+/* ---------------- Side menu (더보기 / 설정 / 피드백) ---------------- */
+const sideMenu = document.getElementById('side-menu');
+const sideMenuBackdrop = document.getElementById('side-menu-backdrop');
+
+function openSideMenu(){
+  sideMenu.hidden = false;
+  sideMenuBackdrop.hidden = false;
+  document.querySelector('main').style.overflow = 'hidden';
+  requestAnimationFrame(()=>{
+    sideMenu.classList.add('open');
+    sideMenuBackdrop.classList.add('open');
+  });
+  document.getElementById('side-menu-close').focus();
+  navPush('menu');
+}
+function closeSideMenu(){
+  navCloseOverlay('menu', hideSideMenu);
+}
+function hideSideMenu(){
+  sideMenu.classList.remove('open');
+  sideMenuBackdrop.classList.remove('open');
+  document.querySelector('main').style.overflow = '';
+  setTimeout(()=>{
+    sideMenu.hidden = true;
+    sideMenuBackdrop.hidden = true;
+  }, 280);
+  document.getElementById('menu-btn').focus();
+}
+document.getElementById('menu-btn').addEventListener('click', openSideMenu);
+document.getElementById('side-menu-close').addEventListener('click', closeSideMenu);
+sideMenuBackdrop.addEventListener('click', closeSideMenu);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && !sideMenu.hidden) closeSideMenu();
+});
+
+document.getElementById('menu-meditation-btn').addEventListener('click', ()=>{
+  // 메뉴 항목을 쌓은 히스토리를 먼저 되돌린 뒤에 화면을 이동해야 뒤로가기가 꼬이지 않는다.
+  navCloseOverlay('menu', hideSideMenu, ()=> switchView('meditation'));
+});
+
+document.getElementById('clear-recent-btn').addEventListener('click', async ()=>{
+  const ok = await showConfirmDialog('최근 검색 기록을 모두 삭제할까요?');
+  if(!ok) return;
+  try{ localStorage.removeItem('wku_recent_searches'); }catch(e){}
+  renderRecentSearches();
+  showToast('최근 검색 기록을 삭제했어요.');
+});
+
+document.getElementById('clear-photos-btn').addEventListener('click', async ()=>{
+  const ok = await showConfirmDialog('저장된 건물 사진을 모두 삭제할까요? 되돌릴 수 없어요.');
+  if(!ok) return;
+  try{
+    Object.keys(localStorage).filter(k=>k.startsWith('wku_photo_')).forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  if(selectedBuilding != null){ renderIllust(BUILDINGS.find(x=>x.id===selectedBuilding)); }
+  showToast('저장된 사진을 모두 삭제했어요.');
+});
+
+/* Formspree: 공개 제출용 폼 엔드포인트라 프론트엔드에 그대로 둬도 안전함(비밀키 아님) */
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xbgljgqq';
+let feedbackType = '버그 신고';
+document.querySelectorAll('.feedback-type-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.feedback-type-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    feedbackType = btn.dataset.type;
+  });
+});
+
+document.getElementById('feedback-send-btn').addEventListener('click', async ()=>{
+  const textEl = document.getElementById('feedback-text');
+  const emailEl = document.getElementById('feedback-email');
+  const text = textEl.value.trim();
+  if(!text){ showToast('내용을 입력해주세요.'); return; }
+  const btn = document.getElementById('feedback-send-btn');
+  btn.disabled = true;
+  btn.textContent = '보내는 중...';
+  try{
+    const payload = { type: feedbackType, message: text };
+    const emailVal = emailEl.value.trim();
+    if(emailVal) payload.email = emailVal;
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error('전송 실패: ' + res.status);
+    showToast('피드백을 보냈어요. 감사합니다!');
+    textEl.value = '';
+    emailEl.value = '';
+  }catch(e){
+    console.warn('피드백 전송 실패', e);
+    showToast('전송에 실패했어요. 잠시 후 다시 시도해주세요.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '보내기';
+  }
+});
+
+
+/* ---------------- Meditation nap ---------------- */
+let medDurationSec = 1*60;
+let medRemainingSec = medDurationSec;
+let medEndAt = null;
+let medTimerId = null;
+let medBreathTimerId = null;
+let medFeedbackTimerId = null;
+let medRunning = false;
+let medRinging = false;
+let medOutputMode = 'earphone';
+let medAudioCtx = null;
+let medRingTimerId = null;
+let medRingStartAt = 0;
+const MED_RING_FADE_MS = 20000;
+const MED_RING_INTERVAL_MS = 2200;
+
+let medAlarmVolume = 0.7;
+try{
+  const savedVol = localStorage.getItem('wku_med_volume');
+  if(savedVol != null) medAlarmVolume = Math.max(0, Math.min(1, parseFloat(savedVol)));
+}catch(e){}
+
+function medFormat(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function medUpdateDisplay(){
+  document.getElementById('med-time').textContent = medFormat(Math.max(0, medRemainingSec));
+  const endEl = document.getElementById('med-endtime');
+  if(medRunning && medEndAt){
+    const d = new Date(medEndAt);
+    endEl.textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}에 끝나요`;
+  } else {
+    endEl.textContent = '';
+  }
+}
+
+document.querySelectorAll('.med-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    const min = Number(chip.dataset.min);
+    if(medRunning){
+      medEndAt += min*60*1000;
+      medRemainingSec += min*60;
+      medUpdateDisplay();
+      medFlashPhase(`${min}분 추가됐어요`);
+    } else {
+      document.querySelectorAll('.med-chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      medDurationSec = min*60;
+      medRemainingSec = medDurationSec;
+      medUpdateDisplay();
+    }
+  });
+});
+
+document.querySelectorAll('.med-output').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.med-output').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    medOutputMode = btn.dataset.mode;
+  });
+});
+
+const medVolumeSlider = document.getElementById('med-volume-slider');
+medVolumeSlider.value = Math.round(medAlarmVolume*100);
+medVolumeSlider.addEventListener('input', (e)=>{
+  medAlarmVolume = Number(e.target.value)/100;
+  try{ localStorage.setItem('wku_med_volume', String(medAlarmVolume)); }catch(err){}
+});
+
+document.getElementById('med-settings-btn').addEventListener('click', ()=>{
+  const panel = document.getElementById('med-settings-panel');
+  panel.hidden = !panel.hidden;
+});
+
+function medUnlockAudio(){
+  try{
+    if(!medAudioCtx){
+      medAudioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    }
+    if(medAudioCtx.state === 'suspended'){ medAudioCtx.resume(); }
+    const osc = medAudioCtx.createOscillator();
+    const gain = medAudioCtx.createGain();
+    gain.gain.value = 0.0001;
+    osc.connect(gain).connect(medAudioCtx.destination);
+    osc.start();
+    osc.stop(medAudioCtx.currentTime + 0.05);
+  }catch(e){}
+}
+
+function medPlayTone(ctx, startOffset, freq, len, vol){
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, now+startOffset);
+  gain.gain.linearRampToValueAtTime(vol, now+startOffset+0.06);
+  gain.gain.exponentialRampToValueAtTime(0.001, now+startOffset+len);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now+startOffset);
+  osc.stop(now+startOffset+len+0.05);
+}
+
+function medPlayChime(volOverride){
+  const baseVol = (typeof volOverride === 'number') ? volOverride : medAlarmVolume;
+  const vol = medOutputMode === 'speaker' ? Math.min(1, baseVol*1.3) : baseVol;
+  if(medOutputMode !== 'vibrate' && vol > 0.01){
+    try{
+      if(!medAudioCtx){ medAudioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+      if(medAudioCtx.state === 'suspended'){ medAudioCtx.resume(); }
+      medPlayTone(medAudioCtx, 0, 660, 0.55, vol);
+      medPlayTone(medAudioCtx, 0.55, 600, 0.55, vol);
+    }catch(e){}
+  }
+  if(navigator.vibrate){
+    navigator.vibrate(medOutputMode === 'earphone' ? [150,80,150] : [200,100,200,100,300]);
+  }
+}
+
+function medRingTick(){
+  const elapsed = Date.now() - medRingStartAt;
+  const fade = Math.min(1, elapsed / MED_RING_FADE_MS);
+  const vol = medAlarmVolume * (0.12 + 0.88*fade);
+  medPlayChime(vol);
+}
+
+function medFlashPhase(text){
+  const phaseEl = document.getElementById('med-phase');
+  clearTimeout(medFeedbackTimerId);
+  const prev = medRunning ? (document.getElementById('med-breathe').dataset.inhale === '1' ? '천천히 들이쉬세요' : '천천히 내쉬세요') : phaseEl.textContent;
+  phaseEl.textContent = text;
+  medFeedbackTimerId = setTimeout(()=>{ phaseEl.textContent = prev; }, 1400);
+}
+
+function medStartBreathing(){
+  const phaseEl = document.getElementById('med-phase');
+  const breatheEl = document.getElementById('med-breathe');
+  breatheEl.classList.add('active');
+  let inhale = true;
+  breatheEl.dataset.inhale = '1';
+  phaseEl.textContent = '천천히 들이쉬세요';
+  medBreathTimerId = setInterval(()=>{
+    inhale = !inhale;
+    breatheEl.dataset.inhale = inhale ? '1' : '0';
+    phaseEl.textContent = inhale ? '천천히 들이쉬세요' : '천천히 내쉬세요';
+  }, 4000);
+}
+function medStopBreathing(){
+  clearInterval(medBreathTimerId);
+  document.getElementById('med-breathe').classList.remove('active');
+}
+
+function medSetIdleUI(){
+  const btn = document.getElementById('med-start-btn');
+  btn.textContent = '명상 냅 시작';
+  btn.classList.remove('stop');
+  btn.classList.remove('ringing');
+}
+
+function medTick(){
+  if(!medRunning) return;
+  medRemainingSec = Math.round((medEndAt - Date.now())/1000);
+  medUpdateDisplay();
+  if(medRemainingSec<=0) medFinish();
+}
+
+function medStart(){
+  medRunning = true;
+  medUnlockAudio();
+  medEndAt = Date.now() + medRemainingSec*1000;
+  const btn = document.getElementById('med-start-btn');
+  btn.textContent = '중지하기';
+  btn.classList.add('stop');
+  medStartBreathing();
+  medUpdateDisplay();
+  clearInterval(medTimerId);
+  medTimerId = setInterval(medTick, 250);
+}
+
+function medFinish(){
+  clearInterval(medTimerId);
+  medStopBreathing();
+  medRunning = false;
+  medRinging = true;
+  document.getElementById('med-phase').textContent = '일어날 시간이에요';
+  document.getElementById('med-endtime').textContent = '';
+  document.getElementById('med-outputs').style.visibility = 'hidden';
+  document.getElementById('med-presets').style.visibility = 'hidden';
+  const btn = document.getElementById('med-start-btn');
+  btn.textContent = '🔔 알람 중지하기';
+  btn.classList.remove('stop');
+  btn.classList.add('ringing');
+
+  medRingStartAt = Date.now();
+  medRingTick();
+  clearInterval(medRingTimerId);
+  medRingTimerId = setInterval(medRingTick, MED_RING_INTERVAL_MS);
+}
+
+function medDismissAlarm(){
+  clearInterval(medRingTimerId);
+  medRinging = false;
+  medRemainingSec = medDurationSec;
+  medUpdateDisplay();
+  document.getElementById('med-phase').textContent = '시간을 선택하세요';
+  document.getElementById('med-outputs').style.visibility = 'visible';
+  document.getElementById('med-presets').style.visibility = 'visible';
+  medSetIdleUI();
+}
+
+function medStop(){
+  clearInterval(medTimerId);
+  medStopBreathing();
+  medRunning = false;
+  medRemainingSec = medDurationSec;
+  medUpdateDisplay();
+  document.getElementById('med-phase').textContent = '시간을 선택하세요';
+  medSetIdleUI();
+}
+
+document.getElementById('med-start-btn').addEventListener('click', ()=>{
+  if(medRinging){ medDismissAlarm(); }
+  else if(medRunning){ medStop(); }
+  else { medStart(); }
+});
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible'){
+    if(medRunning){ medUnlockAudio(); medTick(); }
+    if(medRinging){ medUnlockAudio(); }
+  }
+});
+
+medUpdateDisplay();
+
+/* ---------------- Init ---------------- */
+document.getElementById('notice-modal').addEventListener('click', (e)=>{
+  if(e.target.id === 'notice-modal') closeNoticeModal();
+});
+renderChips();
+loadNotices();
+renderBuildings();
+renderMap();
+renderRecentSearches();
+
+/* ---------------- 접근성: role="button"인 div(건물 행·지도 핀)를 키보드로 조작 ---------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target;
+  if(!el || !el.matches || !el.matches('[role="button"]')) return;
+  e.preventDefault();
+  const id = el.dataset.id;
+  if(el.dataset.osmName){
+    showOsmPopover(el);
+  } else if(el.dataset.mapId){
+    onPinTap(el.dataset.mapId);
+  } else {
+    const inList = !!el.closest('#bldg-list');
+    el.click();
+    if(inList){
+      const nr = document.querySelector(`#bldg-list .bldg-row[data-id="${id}"]`);
+      if(nr) nr.focus({preventScroll:true});
+    }
+  }
+});
+
+/* ---------------- 공지 칩 줄: 스크롤 가능하면 끝 그라데이션으로 알려주기 ---------------- */
+(function chipsFade(){
+  const el = document.getElementById('chips');
+  function upd(){
+    el.classList.toggle('scrollable', el.scrollWidth > el.clientWidth + 2);
+    el.classList.toggle('chips-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+  }
+  el.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  document.getElementById('chips-more').addEventListener('click', ()=> el.scrollTo({left:el.scrollWidth, behavior:'smooth'}));
+  window.updateChipsFade = upd;
+  upd();
+})();
+
+/* ---------------- History 연결 시작 (뒤로가기·링크 진입) ---------------- */
+window.addEventListener('popstate', (e)=>{
+  applyNav(e.state || navFromHash());
+  if(navAfter){ const f = navAfter; navAfter = null; f(); }
+});
+(function navInit(){
+  const st = navFromHash();
+  const hasHash = !!location.hash;
+  if(st.v !== 'map' || st.b) applyNav(st); // 링크(#/building/59 등)로 바로 들어온 경우 해당 화면을 연다
+  try{ history.replaceState(st, '', hasHash ? navHash(st) : undefined); }catch(e){}
+  if(currentView === 'map') showCampusMap(); // 첫 화면이 지도
+})();
+</script>
+</body>
+</html>
