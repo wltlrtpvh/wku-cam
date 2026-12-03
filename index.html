@@ -109,55 +109,6 @@
     position:relative;
   }
 
-  header.top{
-    padding:16px 20px;
-    background:var(--ink);
-    color:var(--bg);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex:none;
-    transform:translateY(0);
-    opacity:1;
-    transition:transform 0.28s ease, opacity 0.2s ease;
-  }
-  header.top.collapsed{
-    transform:translateY(-100%);
-    opacity:0;
-    pointer-events:none;
-  }
-  header.top.hidden-space{
-    display:none;
-  }
-  header.top h1{
-    font-family:'Gowun Batang', serif;
-    font-weight:700;
-    font-size:21px;
-    margin:0;
-    letter-spacing:0.01em;
-    display:flex;
-    align-items:baseline;
-    gap:7px;
-  }
-  header.top h1 .hanja{
-    font-size:13px;
-    font-weight:400;
-    color:var(--accent-on-ink);
-    letter-spacing:0.08em;
-  }
-  header.top .menu-btn{
-    width:32px; height:32px;
-    border:1px solid var(--accent-on-ink);
-    border-radius:50%;
-    flex:none;
-    position:relative;
-    background:transparent;
-    color:var(--accent-on-ink);
-    font-size:14px;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-
   /* ---- Side menu (settings / feedback) ---- */
   .side-menu-backdrop{
     position:absolute; inset:0;
@@ -288,7 +239,9 @@
 
   main{
     flex:1;
+    min-height:0;
     padding:22px 20px 28px;
+    scroll-padding-top:8px; /* scrollIntoView로 맞춘 상세가 탭바에 딱 붙지 않게 */
     overflow-y:auto;
   }
 
@@ -334,7 +287,6 @@
   .detail-close::before, .side-menu-close::before, .map-popover-close::before, .modal-card .close-btn::before{
     content:""; position:absolute; inset:-11px;
   }
-  header.top .menu-btn::before{ content:""; position:absolute; inset:-7px; }
   .map-popover-close{ position:absolute; }
   .chip{
     flex:none;
@@ -433,8 +385,10 @@
     padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));
     display:flex;
   }
-  /* 지도 탭: 헤더/탭바 아래를 지도로 채우고, 팝오버는 지도 하단에 겹친다 */
+  /* 지도 탭: 탭바 아래를 지도로 채우고, 팝오버는 지도 하단에 겹친다 */
   main:has(#view-map.active){ padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px)); }
+  /* 전체화면이 아닐 때 지도 위 검색창·카드(z 1000대)가 사이드 메뉴 위로 올라오지 않게 가둔다 */
+  .map-outer:not(.fullscreen){ isolation:isolate; z-index:0; }
   #view-map.active{ display:flex; flex-direction:column; height:100%; }
   #view-map .map-card{ flex:1; min-height:320px; display:flex; flex-direction:column; margin:0; padding:6px; }
   #view-map .map-outer{ flex:1; min-height:0; display:flex; }
@@ -1044,8 +998,7 @@
     display:flex;
     background:var(--surface);
     border-bottom:1px solid var(--line);
-    padding:0 20px;
-    transition:transform 0.28s ease;
+    padding:env(safe-area-inset-top,0px) 4px 0 8px;
   }
   nav.tabbar button{
     flex:1;
@@ -1066,15 +1019,19 @@
   nav.tabbar button .ic{font-size:15px; opacity:0.7;}
   nav.tabbar button.active{color:var(--gold-deep); font-weight:600; border-bottom-color:var(--gold);}
   nav.tabbar button.active .ic{opacity:1;}
+  nav.tabbar .menu-btn{ flex:none; width:48px; min-height:48px; padding:0; color:var(--ink); font-size:19px; }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <header class="top">
-    <h1>원광<span class="hanja">圓光</span></h1>
-    <button class="menu-btn" id="menu-btn" aria-label="메뉴 열기">☰</button>
-  </header>
+  <nav class="tabbar">
+    <button class="tab-btn active" data-view="home" aria-label="홈"><span class="ic" aria-hidden="true">🏠</span>홈</button>
+    <button class="tab-btn" data-view="map" aria-label="캠퍼스 지도"><span class="ic" aria-hidden="true">🗺️</span>지도</button>
+    <button class="tab-btn" data-view="search" aria-label="건물 검색"><span class="ic" aria-hidden="true">🔍</span>검색</button>
+    <button class="tab-btn" data-view="notice" aria-label="공지사항"><span class="ic" aria-hidden="true">📋</span>공지</button>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기">☰</button>
+  </nav>
 
   <div class="side-menu-backdrop" id="side-menu-backdrop" hidden></div>
   <aside class="side-menu" id="side-menu" hidden aria-label="메뉴" role="dialog" aria-modal="true">
@@ -1118,13 +1075,6 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
-
-  <nav class="tabbar">
-    <button class="tab-btn active" data-view="home" aria-label="홈"><span class="ic" aria-hidden="true">🏠</span>홈</button>
-    <button class="tab-btn" data-view="map" aria-label="캠퍼스 지도"><span class="ic" aria-hidden="true">🗺️</span>지도</button>
-    <button class="tab-btn" data-view="search" aria-label="건물 검색"><span class="ic" aria-hidden="true">🔍</span>검색</button>
-    <button class="tab-btn" data-view="notice" aria-label="공지사항"><span class="ic" aria-hidden="true">📋</span>공지</button>
-  </nav>
 
   <main>
     <!-- ============ NOTICE VIEW ============ -->
@@ -2417,7 +2367,8 @@ function selectBuilding(id){
   if(selectedBuilding){
     const b = BUILDINGS.find(x=>x.id===selectedBuilding);
     if(b) pushRecentSearch(b);
-    document.getElementById('detail').scrollIntoView({behavior:'smooth', block:'nearest'});
+    // 상세가 화면보다 길 수 있어 머리(이름·길찾기)부터 보이게 맞춘다. 위 여백은 main의 scroll-padding-top
+    document.getElementById('detail').scrollIntoView({behavior:'smooth', block:'start'});
   }
   navPush();
 }
@@ -3061,62 +3012,6 @@ document.getElementById('home-search-input').addEventListener('input', (e)=>{
   switchView('search');
   searchInput.focus();
 });
-
-/* ---------------- Header auto-hide on scroll ---------------- */
-(function(){
-  const mainEl = document.querySelector('main');
-  const header = document.querySelector('header.top');
-  const tabbar = document.querySelector('nav.tabbar');
-  let lastTop = 0;
-  let hideSpaceTimer = null;
-
-  function collapseHeader(){
-    if(header.classList.contains('collapsed')) return;
-    // header와 탭바가 같은 순간부터 같은 0.28s 동안 같은 방향(위)으로 함께 움직이게 해서
-    // "한 덩어리로 쓸려 올라가는" 느낌을 준다. 실제 높이만큼 tabbar를 끌어올린다.
-    const h = header.getBoundingClientRect().height;
-    tabbar.style.transform = `translateY(-${h}px)`;
-    header.classList.add('collapsed');
-    clearTimeout(hideSpaceTimer);
-    hideSpaceTimer = setTimeout(()=>{
-      // 이 순간 header가 실제로 레이아웃에서 빠지면서 tabbar가 같은 만큼 위로 올라붙는다.
-      // tabbar는 이미 transform으로 그만큼 위에 가 있던 상태라, transform을 트랜지션 없이
-      // 즉시 0으로 되돌려도 화면상 위치는 그대로 유지된다(리플로우와 이어붙이기).
-      header.classList.add('hidden-space');
-      tabbar.style.transition = 'none';
-      tabbar.style.transform = '';
-      void tabbar.offsetHeight;
-      tabbar.style.transition = '';
-    }, 280);
-  }
-  function expandHeader(){
-    clearTimeout(hideSpaceTimer);
-    if(!header.classList.contains('collapsed')) return;
-    header.classList.remove('hidden-space');
-    // header가 방금 레이아웃에 다시 자리를 차지해 tabbar가 실제로 아래로 밀린 만큼,
-    // tabbar를 트랜지션 없이 즉시 그 높이만큼 끌어올려서 화면상 위치를 그대로 유지한 뒤
-    // header와 동시에 0으로 애니메이션(0.28s)한다.
-    const h = header.getBoundingClientRect().height;
-    tabbar.style.transition = 'none';
-    tabbar.style.transform = `translateY(-${h}px)`;
-    void tabbar.offsetHeight;
-    tabbar.style.transition = '';
-    header.classList.remove('collapsed');
-    tabbar.style.transform = '';
-  }
-
-  mainEl.addEventListener('scroll', ()=>{
-    const top = mainEl.scrollTop;
-    if(top <= 0){
-      expandHeader();
-    } else if(top > lastTop + 4){
-      collapseHeader();
-    } else if(top < lastTop - 4){
-      expandHeader();
-    }
-    lastTop = top <= 0 ? 0 : top;
-  }, {passive:true});
-})();
 
 /* ---------------- Meditation nap ---------------- */
 let medDurationSec = 1*60;
