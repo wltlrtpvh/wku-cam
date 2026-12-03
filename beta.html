@@ -1031,7 +1031,7 @@
       </section>
       <section class="side-menu-section">
         <h3>위치 정보 안내</h3>
-        <p class="side-menu-hint side-menu-disclaimer">'내 위치'로 길을 찾으면 길을 계산하기 위해 내 좌표가 외부 서비스 openrouteservice(HeiGIT)로 전송돼요. 이 사이트는 내 위치를 저장하지 않아요. 원하지 않으면 출발지를 건물로 골라 주세요.</p>
+        <p class="side-menu-hint side-menu-disclaimer">길은 이 기기 안에서 계산해요. 내 좌표를 서버로 보내거나 저장하지 않아요. 지도 그림은 OpenStreetMap에서 불러와요.</p>
       </section>
       <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스예요. 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
@@ -1351,41 +1351,122 @@ function haversine(lat1,lon1,lat2,lon2){
   return 2*R*Math.asin(Math.sqrt(a));
 }
 
-/* ---------------- Real walking-route lookup (OpenRouteService) ----------------
-   무료 공개 API 키(읽기 전용, 요청 제한 있음)이며 클라이언트에서 직접 호출하도록
-   OpenRouteService 공식 문서가 안내하는 사용 방식이라 코드에 그대로 둔다.
-   실패하면(오프라인/한도초과/경로없음) 직선거리 추정으로 조용히 대체하되,
+/* ---------------- 도보 경로: 폰에서 직접 계산 ----------------
+   campus-walk.json(OSM의 걷는 길, ODbL, 정적 파일)에서 가장 짧은 길을 찾는다. 외부 서비스로 좌표를 보내지 않는다.
+   길 데이터를 못 불러오거나 데이터 범위 밖이면 직선거리 추정으로 대체하되,
    결과에는 반드시 "추정"이라고 표시해서 실제 경로처럼 속이지 않는다. */
-const ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjY0YzU1ODQ5ODM4YTQ5OWZiNTJiYzU5ZDlhNmQwN2E5IiwiaCI6Im11cm11cjY0In0=';
-const routeCache = {};
+const WALK_DATA_URL = 'campus-walk.json';
+const MAX_SNAP_M = 300; // 가장 가까운 길이 이보다 멀면 데이터 범위 밖으로 본다
+let walkGraphPromise = null;
+
+function loadWalkGraph(){
+  if(!walkGraphPromise){
+    walkGraphPromise = fetch(WALK_DATA_URL)
+      .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(parseWalkGraph);
+    walkGraphPromise.catch(()=>{ walkGraphPromise = null; }); // 다음 길찾기에서 다시 받는다
+  }
+  return walkGraphPromise;
+}
+
+/* n: [위도차, 경도차, ...] 1e-6도 정수 차분 / w: 길마다 [노드번호 차분...] */
+function parseWalkGraph(data){
+  const lat = [], lng = [], adj = [], edges = [];
+  let a = 0, o = 0;
+  for(let i=0; i<data.n.length; i+=2){
+    a += data.n[i]; o += data.n[i+1];
+    lat.push(a/1e6); lng.push(o/1e6); adj.push([]);
+  }
+  for(const way of data.w){
+    let id = 0, prev = -1;
+    for(const d of way){
+      id += d;
+      if(prev >= 0){
+        const len = haversine(lat[prev], lng[prev], lat[id], lng[id]);
+        edges.push([prev, id, len]);
+        adj[prev].push(id, len); adj[id].push(prev, len);
+      }
+      prev = id;
+    }
+  }
+  return {lat, lng, adj, edges};
+}
+
+/* 점에서 가장 가까운 길 위의 지점 */
+function snapToWalk(g, p){
+  const ky = 111195, kx = ky*Math.cos(toRad(p.lat)); // 좁은 범위라 평면으로 계산해도 된다
+  let best = null, bestD = Infinity;
+  for(const [a, b, len] of g.edges){
+    const ax = (g.lng[a]-p.lng)*kx, ay = (g.lat[a]-p.lat)*ky;
+    const dx = (g.lng[b]-g.lng[a])*kx, dy = (g.lat[b]-g.lat[a])*ky;
+    const l2 = dx*dx + dy*dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0;
+    const x = ax + t*dx, y = ay + t*dy, d = x*x + y*y;
+    if(d < bestD){ bestD = d; best = {a, b, len, t}; }
+  }
+  best.gap = Math.sqrt(bestD);
+  best.lat = g.lat[best.a] + (g.lat[best.b]-g.lat[best.a])*best.t;
+  best.lng = g.lng[best.a] + (g.lng[best.b]-g.lng[best.a])*best.t;
+  return best;
+}
+
+/* 다익스트라(이진 힙). 결과: {distance(m), geometry([[lng,lat],...])} 또는 null */
+function findWalkingPath(g, from, to){
+  const s = snapToWalk(g, from), e = snapToWalk(g, to);
+  if(s.gap > MAX_SNAP_M || e.gap > MAX_SNAP_M) return null;
+  const ends = [[s.lng, s.lat], [e.lng, e.lat]];
+  if(s.a === e.a && s.b === e.b) return {distance:Math.abs(s.t - e.t)*s.len, geometry:ends}; // 같은 길 토막 위
+
+  const dist = new Float64Array(g.lat.length).fill(Infinity), prev = new Int32Array(g.lat.length).fill(-1);
+  const heap = []; // [거리, 노드]
+  const push = (d, v)=>{
+    let i = heap.length; heap.push(null);
+    while(i){ const p = (i-1) >> 1; if(heap[p][0] <= d) break; heap[i] = heap[p]; i = p; }
+    heap[i] = [d, v];
+  };
+  const pop = ()=>{
+    const top = heap[0], last = heap.pop();
+    if(heap.length){
+      let i = 0;
+      for(;;){
+        let c = 2*i + 1;
+        if(c >= heap.length) break;
+        if(c+1 < heap.length && heap[c+1][0] < heap[c][0]) c++;
+        if(heap[c][0] >= last[0]) break;
+        heap[i] = heap[c]; i = c;
+      }
+      heap[i] = last;
+    }
+    return top;
+  };
+  const relax = (v, d, from)=>{ if(d < dist[v]){ dist[v] = d; prev[v] = from; push(d, v); } };
+  relax(s.a, s.t*s.len, -1);
+  relax(s.b, (1-s.t)*s.len, -1);
+  let best = Infinity, last = -1;
+  while(heap.length){
+    const [d, v] = pop();
+    if(d >= best) break;
+    if(d > dist[v]) continue;
+    const tail = v === e.a ? e.t*e.len : v === e.b ? (1-e.t)*e.len : Infinity;
+    if(d + tail < best){ best = d + tail; last = v; }
+    const n = g.adj[v];
+    for(let i=0; i<n.length; i+=2) relax(n[i], d + n[i+1], v);
+  }
+  if(last < 0) return null;
+  const mid = [];
+  for(let v = last; v >= 0; v = prev[v]) mid.push([g.lng[v], g.lat[v]]);
+  return {distance:best, geometry:[ends[0], ...mid.reverse(), ends[1]]};
+}
 
 async function getWalkingRoute(from, to){
-  const key = `${from.lat.toFixed(5)},${from.lng.toFixed(5)}_${to.lat.toFixed(5)},${to.lng.toFixed(5)}`;
-  if(routeCache[key]) return routeCache[key];
   try{
-    const url = `https://api.heigit.org/openrouteservice/v2/directions/foot-walking?api_key=${ORS_API_KEY}&start=${from.lng},${from.lat}&end=${to.lng},${to.lat}`;
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('ORS request failed: ' + res.status);
-    const data = await res.json();
-    const feature = data.features[0];
-    const summary = feature.properties.summary;
-    const result = {
-      distance: summary.distance,
-      walkMinutes: estimateWalkMinutes(summary.distance), // 서비스의 duration 대신 거리로 계산(같은 속도 기준)
-      isReal: true,
-      geometry: feature.geometry.coordinates // [[lng,lat], ...] 실제 경로 좌표
-    };
-    routeCache[key] = result;
-    return result;
+    const path = findWalkingPath(await loadWalkGraph(), from, to);
+    if(!path) throw new Error('길 데이터 범위 밖');
+    return {distance:path.distance, walkMinutes:estimateWalkMinutes(path.distance), isReal:true, geometry:path.geometry};
   }catch(e){
-    console.warn('실제 도보 경로를 가져오지 못해 직선거리로 추정합니다.', e);
+    console.warn('도보 경로를 계산하지 못해 직선거리로 추정합니다.', e);
     const straight = haversine(from.lat, from.lng, to.lat, to.lng);
-    return {
-      distance: straight,
-      walkMinutes: estimateWalkMinutes(straight),
-      isReal: false,
-      geometry: null
-    };
+    return {distance:straight, walkMinutes:estimateWalkMinutes(straight), isReal:false, geometry:null};
   }
 }
 
@@ -2348,7 +2429,7 @@ function updateRoute(){
   }
   if(from === to){ presentTrip({msg:'출발지와 도착지가 같아요. 다른 곳을 골라 주세요.'}); return; }
   if((from === 'me' || to === 'me') && !locateAllowed){
-    presentTrip({msg:'내 위치가 들어간 길이에요. 버튼을 누르면 위치를 확인하고, 길을 계산하려고 외부 길찾기 서비스(openrouteservice)로 보내요.', needCalc:true});
+    presentTrip({msg:'내 위치가 들어간 길이에요. 버튼을 누르면 위치를 확인해요.', needCalc:true});
     return;
   }
   computeRoute(seq, key, from, to);
@@ -2367,7 +2448,7 @@ function locationFailed(reason){
 async function computeRoute(seq, key, from, to){
   let here = null, accNote = '';
   if(from === 'me' || to === 'me'){
-    presentTrip({msg:'현재 위치를 확인하고 있어요. 길을 계산할 때 내 위치를 외부 길찾기 서비스(openrouteservice)로 보내요.'});
+    presentTrip({msg:'현재 위치를 확인하고 있어요. 길은 이 기기 안에서 계산해요.'});
     let pos;
     try{ pos = await getPosition(); }
     catch(err){
