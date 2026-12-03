@@ -496,8 +496,20 @@
   .detail #detail-map-btn{ margin-top:8px; min-height:44px; }
   .detail .detail-dist-line{ margin:12px 0; }
   .detail-other{ margin-top:14px; border-top:1px solid var(--line); }
-  .detail-other summary{ min-height:44px; line-height:44px; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+  .detail-other-title{ margin:0; padding:14px 0 8px; font-size:13px; font-weight:600; color:var(--ink-soft); }
   .detail-other .detail-compare{ margin-top:14px; }
+
+  /* ---- 경로를 그린 뒤의 카드: 지도가 보이게 낮게 ---- */
+  #view-map #map-popover.route-shown{ padding:8px 10px; gap:4px 8px; align-items:center; }
+  #map-popover.route-shown .map-popover-badge{ width:28px; height:28px; }
+  #map-popover.route-shown .map-popover-name{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #map-popover.route-shown .map-popover-sub, #map-popover.route-shown #map-popover-route{ display:none; }
+  #map-popover.route-shown .map-popover-info{ font-size:12.5px; line-height:1.45; }
+  #map-popover.route-shown .map-popover-actions{ width:auto; flex:none; margin:0; }
+  #map-popover.route-shown .map-popover-btn{ flex:none; min-height:32px; padding:0 12px; font-size:12px; position:relative; }
+  #map-popover.route-shown .map-app-row{ flex:1; width:auto; min-width:0; gap:4px; margin:0; }
+  #map-popover.route-shown .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:32px; padding:0 2px; font-size:11.5px; white-space:nowrap; position:relative; }
+  #map-popover.route-shown .map-popover-btn::before, #map-popover.route-shown .map-app-btn::before{ content:""; position:absolute; inset:-6px 0; }
   /* isolation으로 Leaflet의 큰 z-index가 헤더·모달·메뉴 위로 올라오지 않게 가둔다 */
   .campus-map-wrap{ position:relative; isolation:isolate; z-index:0; }
   .campus-map{ width:100%; aspect-ratio:787/730; border-radius:8px; overflow:hidden; background:#e8e6df; }
@@ -523,6 +535,7 @@
     content:""; position:absolute; left:9px; top:9px; width:14px; height:14px; box-sizing:border-box;
     border-radius:50%; background:#fff; border:3px solid #6e5427; box-shadow:0 1px 3px rgba(0,0,0,0.35);
   }
+  .campus-map.route-active .bldg-dot{ visibility:hidden; } /* 경로를 보는 동안은 길이 잘 보이게 점 마커를 숨긴다 */
   .campus-map .bldg-dot.matched::before{ background:#e0a83e; border-color:#16171c; transform:scale(1.25); }
   .campus-map .bldg-dot.selected::before{ background:#b8433a; border-color:#fff; transform:scale(1.35); }
   .campus-map .bldg-dot:focus-visible{ outline:2px solid #2f6fd6; border-radius:50%; }
@@ -1239,8 +1252,8 @@
           <span class="remove" id="photo-remove">사진 삭제</span>
         </div>
 
-        <details class="detail-other" id="detail-other">
-        <summary>다른 방법 (지도 앱 · 다른 건물까지)</summary>
+        <div class="detail-other" id="detail-other">
+        <h3 class="detail-other-title">다른 방법 (지도 앱 · 다른 건물까지)</h3>
         <div class="map-app-row">
           <a id="open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
           <a id="open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
@@ -1265,7 +1278,7 @@
         </div>
 
         <button class="detail-map-btn" id="detail-directions-btn" hidden>🚶 다른 건물까지 경로</button>
-        </details>
+        </div>
       </div>
 
       <div id="bldg-sort-row" hidden>
@@ -1640,8 +1653,7 @@ async function getWalkingRoute(from, to){
     const summary = feature.properties.summary;
     const result = {
       distance: summary.distance,
-      walkMinutes: Math.max(1, Math.round(summary.duration/60)),
-      runMinutes: estimateRunMinutes(summary.distance),
+      walkMinutes: estimateWalkMinutes(summary.distance), // 서비스의 duration 대신 거리로 계산(같은 속도 기준)
       isReal: true,
       geometry: feature.geometry.coordinates // [[lng,lat], ...] 실제 경로 좌표
     };
@@ -1653,7 +1665,6 @@ async function getWalkingRoute(from, to){
     return {
       distance: straight,
       walkMinutes: estimateWalkMinutes(straight),
-      runMinutes: estimateRunMinutes(straight),
       isReal: false,
       geometry: null
     };
@@ -1717,6 +1728,7 @@ function createBaseMap(el, options){
 
 function fitCampus(){
   if(!campusMap) return;
+  campusMap.options.zoomSnap = 1; // 캠퍼스 전체 보기는 타일이 선명한 정수 배율로
   const pts = BUILDINGS.filter(b=>b.lat!=null).map(b=>[b.lat, b.lng]);
   campusMap.fitBounds(L.latLngBounds(pts), {padding:[6,6], animate:false});
 }
@@ -1730,7 +1742,12 @@ function ensureCampusMap(){
   // Leaflet이 지도에 포커스를 줄 때 main이 스크롤돼 헤더가 접히지 않게 한다
   map.getContainer().focus = function(){ HTMLElement.prototype.focus.call(this, {preventScroll:true}); };
   fitCampus();
-  if(window.ResizeObserver) new ResizeObserver(()=>{ if(el.clientWidth) map.invalidateSize(); }).observe(el);
+  if(window.ResizeObserver){
+    // 지도나 하단 카드의 크기가 바뀌면 경로 범위를 다시 맞춘다
+    const sizeObserver = new ResizeObserver(()=>{ if(el.clientWidth){ map.invalidateSize(); refitRouteIfResized(); } });
+    sizeObserver.observe(el);
+    sizeObserver.observe(document.getElementById('map-popover'));
+  }
 
   let tileLoaded = false;
   tiles.on('tileload', ()=>{ tileLoaded = true; setMapNotice('tiles', ''); });
@@ -1893,14 +1910,42 @@ function createRouteGroup(result, from, to){
 function drawMapRoute(){
   if(!campusMap) return;
   if(mapRouteLayer){ mapRouteLayer.remove(); mapRouteLayer = null; }
+  // 경로를 보여주는 동안은 캠퍼스 이동 제한·최소 배율을 풀어야 작은 화면에서도 전체가 가려지지 않게 들어간다
+  campusMap.options.maxBounds = L.latLngBounds(CAMPUS_BBOX).pad(pendingRoute ? 3 : 0.15);
+  // 되돌릴 때 현재 배율보다 높이면 Leaflet이 확대 애니메이션을 예약해 다음 범위 맞춤이 무시되므로 현재 배율까지만 올린다
+  campusMap.options.minZoom = pendingRoute ? 13 : Math.min(15, campusMap.getZoom());
+  campusMap.getContainer().classList.toggle('route-active', !!pendingRoute);
+  // 경로 맞춤에 쓴 소수 배율이 남아 있을 때 바로 1로 되돌리면 위와 같은 이유로 확대가 예약되므로 정수 배율일 때만 되돌린다
+  if(!pendingRoute && Number.isInteger(campusMap.getZoom())) campusMap.options.zoomSnap = 1;
   if(!pendingRoute) return;
   if(currentView !== 'map'){ routeNeedsFit = true; return; } // 숨겨진 지도에서는 범위를 맞출 수 없다
   routeNeedsFit = false;
+  mapRouteLayer = createRouteGroup(pendingRoute.result, pendingRoute.from, pendingRoute.to).addTo(campusMap);
+  fitMapRoute();
+}
+let routeFitKey = '';
+function mapSizeKey(){
+  const el = campusMap.getContainer(), card = document.getElementById('map-popover');
+  return `${el.clientWidth}x${el.clientHeight}x${card.hidden ? 0 : card.offsetHeight}`;
+}
+/* 검색창(위)·지도 버튼(오른쪽)·하단 카드(아래)가 실제로 차지한 만큼 비워 두고 경로 범위를 맞춘다 */
+function fitMapRoute(){
+  campusMap.invalidateSize({animate:false});
+  const box = campusMap.getContainer().getBoundingClientRect();
+  if(!box.width) return;
+  const GAP = 14; // 출발·도착 점의 반지름 + 여유
+  const search = document.querySelector('#map-search .map-search-bar').getBoundingClientRect();
+  const controls = document.querySelector('.map-controls').getBoundingClientRect();
   const card = document.getElementById('map-popover');
-  const bottom = card.hidden ? 30 : card.offsetHeight + 40;
-  const group = createRouteGroup(pendingRoute.result, pendingRoute.from, pendingRoute.to);
-  campusMap.fitBounds(group.getBounds(), {paddingTopLeft:[30,70], paddingBottomRight:[62,bottom], maxZoom:18, animate:false}); // 위는 검색창, 오른쪽은 지도 버튼 자리
-  mapRouteLayer = group.addTo(campusMap);
+  const top = Math.max(30, search.bottom - box.top + GAP);
+  const right = Math.max(30, box.right - controls.left + GAP);
+  const bottom = card.hidden ? 36 : Math.max(36, box.bottom - card.getBoundingClientRect().top + GAP);
+  campusMap.options.zoomSnap = 0.25; // 정수 배율로 내림하면 경로가 빈 공간의 절반도 못 채울 수 있다
+  campusMap.fitBounds(mapRouteLayer.getBounds(), {paddingTopLeft:[24, top], paddingBottomRight:[right, bottom], maxZoom:18, animate:false});
+  routeFitKey = mapSizeKey();
+}
+function refitRouteIfResized(){
+  if(mapRouteLayer && currentView === 'map' && mapSizeKey() !== routeFitKey) fitMapRoute();
 }
 function renderRouteOnMap(result, fromPoint, toPoint){
   pendingRoute = result ? {result, from:fromPoint, to:toPoint} : null;
@@ -1962,7 +2007,7 @@ function drawPreview(){
 function formatRouteText(result){
   const distTxt = result.distance<1000 ? `${Math.round(result.distance)}m` : `${(result.distance/1000).toFixed(2)}km`;
   const distTag = result.isReal ? '' : ' (직선거리 추정)';
-  return `약 ${distTxt}${distTag} · 도보 ${result.walkMinutes}분 · 달리기 ${result.runMinutes}분(추정)`;
+  return `약 ${distTxt}${distTag} · 도보 약 ${result.walkMinutes}분`;
 }
 
 let bldgQuery = "";
@@ -2162,8 +2207,8 @@ function renderIllust(b){
   }
 }
 
-function estimateWalkMinutes(meters){ return Math.max(1, Math.round(meters/70)); }
-function estimateRunMinutes(meters){ return Math.max(1, Math.round(meters/150)); }
+const WALK_SPEED_M_PER_HOUR = 3500; // 사용자 결정: 시속 3.5km
+function estimateWalkMinutes(meters){ return Math.max(1, Math.ceil(meters*60/WALK_SPEED_M_PER_HOUR)); }
 
 async function updateDetailDistLine(b){
   const wrap = document.getElementById('detail-dist-line');
@@ -2366,7 +2411,6 @@ document.getElementById('photo-remove').addEventListener('click', ()=>{
 
 function selectBuilding(id){
   selectedBuilding = (selectedBuilding === id) ? null : id;
-  document.getElementById('detail-other').open = false;
   renderBuildings();
   updateDetail();
   renderMap();
@@ -2430,6 +2474,7 @@ function setCardInfo(msg){
 function resetCardRoute(){
   cardRouteSeq++;
   setCardInfo('');
+  document.getElementById('map-popover').classList.remove('route-shown');
   document.getElementById('map-popover-pick').hidden = true;
   document.getElementById('map-popover-apps').hidden = true;
   const btn = document.getElementById('map-popover-route');
@@ -2491,6 +2536,7 @@ async function startRouteTo(id){
   const links = destinationLinks(b);
   for(const key of ['google','kakao','naver']) document.getElementById('card-open-' + key).href = links[key];
   document.getElementById('map-popover-apps').hidden = false;
+  document.getElementById('map-popover').classList.add('route-shown'); // 카드 크기를 먼저 확정한 뒤 경로 범위를 맞춘다
   renderRouteOnMap(result, from, to);
 }
 /* 도착 건물을 채운 채 "건물 간 경로" 화면으로 이동 */
@@ -2681,7 +2727,7 @@ function renderRecentSearches(){
     fsBtn.textContent = mapFullscreen ? '✕' : '⛶';
     fsBtn.setAttribute('aria-label', mapFullscreen ? '전체화면 닫기' : '전체화면');
     // 컨테이너 크기가 바뀌었으니 Leaflet에 다시 재게 한다(레이아웃 반영 시점이 기기마다 달라 두 번)
-    [60, 320].forEach(t=> setTimeout(()=>{ if(campusMap) campusMap.invalidateSize(); }, t));
+    [60, 320].forEach(t=> setTimeout(()=>{ if(campusMap){ campusMap.invalidateSize(); refitRouteIfResized(); } }, t));
   }
 })();
 
