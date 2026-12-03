@@ -420,6 +420,8 @@
   .campus-map path.user-dot{ fill:#2f6fd6; fill-opacity:1; stroke:#fff; stroke-width:3; }
   .campus-map path.route-line{ fill:none; stroke:#c0392b; stroke-width:6; stroke-opacity:0.92; }
   .campus-map path.route-line.estimated{ stroke:#8a3a2c; }
+  .campus-map path.route-link{ fill:none; stroke:#c0392b; stroke-width:4; stroke-linecap:round; } /* 길 끝에서 건물까지 */
+  .campus-map path.bldg-shape.route-dest:not(.selected){ fill:#d7372b; fill-opacity:0.4; stroke:#7a140d; stroke-width:3; }
   .campus-map path.route-start{ fill:#a9834a; fill-opacity:1; stroke:#fff; stroke-width:3; }
   .campus-map path.route-end{ fill:#8a3a2c; fill-opacity:1; stroke:#fff; stroke-width:3; }
   .map-locate-status{
@@ -1021,6 +1023,10 @@
         <button class="side-menu-send-btn" id="feedback-send-btn">보내기</button>
         <p class="side-menu-hint">위치 정보 등 다른 개인정보는 포함되지 않아요.</p>
       </section>
+      <section class="side-menu-section">
+        <h3>위치 정보 안내</h3>
+        <p class="side-menu-hint side-menu-disclaimer">'내 위치'로 길을 찾으면 길을 계산하기 위해 내 좌표가 외부 서비스 openrouteservice(HeiGIT)로 전송돼요. 이 사이트는 내 위치를 저장하지 않아요. 원하지 않으면 출발지를 건물로 골라 주세요.</p>
+      </section>
       <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스예요. 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
   </aside>
@@ -1227,38 +1233,38 @@ const BUILDINGS = [
   {id:"6", name:"소운동장", sub:"보조 운동장", info:"가볍게 운동하거나 쉬어갈 수 있는 보조 운동장이에요.", lat:null, lng:null, illust:"stadium", rooms:null},
   {id:"7", name:"자연식물원", sub:"자연 식물원", info:"다양한 식물을 관찰할 수 있는 교내 식물원이에요.", lat:35.9705000868921, lng:126.96333369676853, illust:"museum", rooms:null},
   {id:"11", name:"산학협력2관", sub:"산학협력2관", info:"정확한 용도 정보는 준비 중이에요.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"12", name:"대학본관", sub:"행정·민원 업무", info:"학적·증명서 발급 등 학교 행정 업무를 처리하는 중심 행정관이에요.", lat:35.969068, lng:126.953694, illust:"office", rooms:null},
+  {id:"12", name:"대학본관", sub:"행정·민원 업무", info:"학적·증명서 발급 등 학교 행정 업무를 처리하는 중심 행정관이에요.", lat:35.969068, lng:126.953694, illust:"office", alias:["대학본부","본부"], rooms:null},
   {id:"12-1", name:"본관물품보관소", sub:"교내 창고", info:"대학본관 옆에 있는 교내 창고예요.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"13", name:"생활과학관", sub:"평생능력개발원", info:"평생능력개발원이 있는 건물이에요.", lat:35.970164, lng:126.953927, illust:"humanities", rooms:null},
+  {id:"13", name:"생활과학관", sub:"평생능력개발원", info:"평생능력개발원이 있는 건물이에요.", lat:35.970164, lng:126.953927, illust:"humanities", alias:["생활과학대학","생과대"], rooms:null},
   {id:"14", name:"학생지원관", sub:"학생 상담·지원", info:"학생 상담, 취업 지원 등 학생 지원 업무를 담당하는 건물이에요.", lat:35.969664, lng:126.954576, illust:"office", rooms:null},
-  {id:"14-1", name:"중앙도서관", sub:"자료실·열람실", info:"책과 학습 자료를 열람하고 공부할 수 있는 중앙도서관이에요.", lat:35.970337, lng:126.955374, illust:"library", rooms:null},
+  {id:"14-1", name:"중앙도서관", sub:"자료실·열람실", info:"책과 학습 자료를 열람하고 공부할 수 있는 중앙도서관이에요.", lat:35.970337, lng:126.955374, illust:"library", alias:["중도"], rooms:null},
   {id:"15", name:"노천극장", sub:"노천극장", info:"야외 행사나 공연이 열리는 노천극장이에요.", lat:35.967584, lng:126.9546, illust:"hall", rooms:null},
   {id:"16", name:"60주년기념관", sub:"WON웰니스센터", info:"개교 60주년을 기념해 지어진 건물로, WON웰니스센터가 있어요.", lat:35.965953, lng:126.954479, illust:"hall", rooms:null},
   {id:"17", name:"숭산기념관", sub:"대학교당·교직원식당", info:"대학교당과 교직원 식당이 있는 건물이에요.", lat:35.96683, lng:126.95476, illust:"hall", rooms:null},
   {id:"18", name:"원체육관", sub:"실내 체육시설", info:"농구·배구 등 실내 체육 수업과 행사가 열리는 체육관이에요.", lat:35.968254, lng:126.954932, illust:"sports", rooms:null},
   {id:"19", name:"스포츠과학관", sub:"스포츠과학관", info:"스포츠과학 관련 강의와 실습이 이뤄지는 건물이에요.", lat:35.968102, lng:126.955298, illust:"sports", rooms:null},
-  {id:"20", name:"교학관", sub:"교학관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.970841, lng:126.9552, illust:"humanities", dept:"교학대학", deptFloor:"1층", rooms:null},
+  {id:"20", name:"교학관", sub:"교학관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.970841, lng:126.9552, illust:"humanities", dept:"교학대학", deptFloor:"1층", alias:["교학대학","교학대"], rooms:null},
   {id:"21", name:"수덕호", sub:"봉황각", info:"캠퍼스 중심에 있는 연못으로, 봉황각과 함께 산책하기 좋아요.", lat:null, lng:null, illust:"museum", rooms:null},
-  {id:"22", name:"공공정책관", sub:"공공정책관", info:"공공정책 관련 강의실이 있는 건물이에요.", lat:35.968826, lng:126.956255, illust:"humanities", rooms:null},
+  {id:"22", name:"공공정책관", sub:"공공정책관", info:"공공정책 관련 강의실이 있는 건물이에요.", lat:35.968826, lng:126.956255, illust:"humanities", alias:["공공정책대학","공공정책대"], rooms:null},
   {id:"22-1", name:"공공정책관별관", sub:"공공정책관별관", info:"공공정책관의 별관 건물이에요.", lat:35.968646, lng:126.956426, illust:"humanities", rooms:null},
   {id:"24", name:"학생회관", sub:"학생식당", info:"학생식당이 있어 끼니를 해결할 수 있는 건물이에요.", lat:35.967914, lng:126.956143, illust:"office", alias:["학식"], rooms:null},
   {id:"25", name:"원광디지털대학교", sub:"원광디지털대학교", info:"원광디지털대학교 관련 시설이 있는 건물이에요.", lat:35.971306, lng:126.956223, illust:"office", rooms:null},
-  {id:"26", name:"법학전문대학원", sub:"법학전문대학원", info:"법학전문대학원 강의실과 연구실이 있는 건물이에요.", lat:35.970349, lng:126.956387, illust:"humanities", rooms:null},
+  {id:"26", name:"법학전문대학원", sub:"법학전문대학원", info:"법학전문대학원 강의실과 연구실이 있는 건물이에요.", lat:35.970349, lng:126.956387, illust:"humanities", alias:["로스쿨","법대"], rooms:null},
   {id:"30", name:"용화관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972164, lng:126.956954, illust:"student", rooms:null},
   {id:"31", name:"개벽관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972932, lng:126.95709, illust:"student", rooms:null},
   {id:"32", name:"삼학관", sub:"삼학관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.973603, lng:126.956868, illust:"office", rooms:null},
   {id:"33", name:"삼동관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972402, lng:126.956986, illust:"student", rooms:null},
-  {id:"34", name:"사은관", sub:"사은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.973467, lng:126.957662, illust:"student", rooms:null},
-  {id:"35", name:"보은관", sub:"보은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.97239, lng:126.957694, illust:"student", rooms:null},
-  {id:"36", name:"어학관", sub:"어학관", info:"외국어 강의와 어학 실습이 이뤄지는 건물이에요.", lat:35.973823, lng:126.957507, illust:"humanities", rooms:null},
-  {id:"37", name:"청운관", sub:"청운관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.973096, lng:126.957832, illust:"office", rooms:null},
+  {id:"34", name:"사은관", sub:"사은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.973467, lng:126.957662, illust:"student", alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"35", name:"보은관", sub:"보은관", info:"학생 생활 관련 시설이 있는 건물이에요.", lat:35.97239, lng:126.957694, illust:"student", alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"36", name:"어학관", sub:"어학관", info:"외국어 강의와 어학 실습이 이뤄지는 건물이에요.", lat:35.973823, lng:126.957507, illust:"humanities", alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"37", name:"청운관", sub:"청운관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.973096, lng:126.957832, illust:"office", alias:["학생생활관(기숙사)"], rooms:null},
   {id:"38", name:"익산글로벌교류센터", sub:"익산글로벌교류센터", info:"외국인 유학생 지원과 국제 교류 업무를 담당하는 곳이에요.", lat:35.972061, lng:126.957642, illust:"office", rooms:null},
-  {id:"51", name:"사회관", sub:"사회관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971433, lng:126.957066, illust:"humanities", dept:"사회과학대학", deptFloor:"1층", alias:["사회대"], rooms:null},
-  {id:"51-1", name:"제2사회관", sub:"제2사회관", info:"사회관의 별관 건물이에요.", lat:35.971383, lng:126.957694, illust:"humanities", rooms:null},
+  {id:"51", name:"사회관", sub:"사회관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971433, lng:126.957066, illust:"humanities", dept:"사회과학대학", deptFloor:"1층", alias:["사과대","사회대"], rooms:null},
+  {id:"51-1", name:"제2사회관", sub:"제2사회관", info:"사회관의 별관 건물이에요.", lat:35.971383, lng:126.957694, illust:"humanities", alias:["사회과학대학 신관","사회대","사과대"], rooms:null},
   {id:"51-2", name:"소방행정관", sub:"소방행정관", info:"소방행정학과 관련 강의실이 있는 건물이에요.", lat:35.971838, lng:126.957147, illust:"office", rooms:null},
-  {id:"52", name:"미술관", sub:"미술관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.970361, lng:126.957423, illust:"humanities", rooms:null},
-  {id:"53", name:"경상관", sub:"경상관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971013, lng:126.957604, illust:"humanities", alias:["경영대"], rooms:null},
-  {id:"53-1", name:"경상신관", sub:"경상신관", info:"경상관의 신관 건물이에요.", lat:35.970739, lng:126.957838, illust:"humanities", rooms:null},
+  {id:"52", name:"미술관", sub:"미술관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.970361, lng:126.957423, illust:"humanities", alias:["조형예술디자인대학","미대","조형대"], rooms:null},
+  {id:"53", name:"경상관", sub:"경상관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.971013, lng:126.957604, illust:"humanities", alias:["경영대학","경영대"], rooms:null},
+  {id:"53-1", name:"경상신관", sub:"경상신관", info:"경상관의 신관 건물이에요.", lat:35.970739, lng:126.957838, illust:"humanities", alias:["경영대학 신관","경영대"], rooms:null},
   {id:"55", name:"학군단", sub:"학군단", info:"학군단(ROTC) 관련 시설이 있는 건물이에요.", lat:35.971981, lng:126.958794, illust:"office", rooms:null},
   {id:"56", name:"인문관", sub:"인문관", info:"국어국문학과 등 인문 계열 강의실이 있는 건물이에요.", lat:35.9713, lng:126.958667, illust:"humanities", dept:"인문대학", deptFloor:"2층", alias:["인문대"], rooms:null},
   {id:"57", name:"새천년관", sub:"새천년관", info:"각종 강의와 행사가 열리는 건물이에요.", lat:35.970554, lng:126.958577, illust:"hall", dept:"경영대학", deptFloor:"2층", alias:["경영대"], rooms:null},
@@ -1271,11 +1277,11 @@ const BUILDINGS = [
   {id:"61", name:"도예관", sub:"도예관", info:"도예 실습이 이뤄지는 건물이에요.", lat:35.971948, lng:126.959678, illust:"engineering", rooms:null},
   {id:"62", name:"반려산업1관", sub:"반려산업1관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.971559, lng:126.959843, illust:"engineering", rooms:null},
   {id:"62-1", name:"조소별관", sub:"조소별관", info:"조소 실습이 이뤄지는 건물이에요.", lat:35.971758, lng:126.960246, illust:"engineering", rooms:null},
-  {id:"63", name:"자연과학관", sub:"자연과학관", info:"자연과학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.967858, lng:126.959486, illust:"medical", rooms:null},
+  {id:"63", name:"자연과학관", sub:"자연과학관", info:"자연과학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.967858, lng:126.959486, illust:"medical", alias:["자연과학대학","자연대"], rooms:null},
   {id:"64", name:"승리관", sub:"승리관", info:"체육 관련 시설이 있는 건물이에요.", lat:35.971342, lng:126.960839, illust:"office", rooms:null},
   {id:"65", name:"문화체육관", sub:"대형 체육·행사시설", info:"각종 체육 행사와 큰 모임이 열리는 대형 체육시설이에요.", lat:35.96519, lng:126.957274, illust:"sports", rooms:null},
   {id:"65-1", name:"문화체육관 별관", sub:"문화체육관 별관", info:"문화체육관의 별관 건물이에요.", lat:35.965576, lng:126.957782, illust:"sports", rooms:null},
-  {id:"66", name:"생명자원과학관", sub:"생명자원과학관", info:"생명자원과학 계열 강의실과 실습실이 있는 건물이에요.", lat:null, lng:null, illust:"engineering", rooms:null},
+  {id:"66", name:"생명자원과학관", sub:"생명자원과학관", info:"생명자원과학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.968985, lng:126.960798, illust:"engineering", alias:["농식품융합대학","농대"], rooms:null},
   {id:"67", name:"무빙테크노관", sub:"창업보육센터", info:"창업보육센터가 있어 학생 창업을 지원하는 건물이에요.", lat:35.969901, lng:126.961412, illust:"office", rooms:null},
   {id:"68", name:"약학관", sub:"약학관", info:"약학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.966956, lng:126.959565, illust:"pharmacy", dept:"약학대학", deptFloor:"1층", alias:["약대"], rooms:null},
   {id:"69", name:"의학관", sub:"의학관", info:"의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.965784, lng:126.959364, illust:"medical", alias:["의대","의과대학"], rooms:null},
@@ -1285,7 +1291,7 @@ const BUILDINGS = [
   {id:"71", name:"한의관", sub:"한의관", info:"한의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.964952, lng:126.95867, illust:"medical", alias:["한의대","한의과대학"], rooms:null},
   {id:"72", name:"사범관", sub:"사범관", info:"강의실과 교수 연구실이 있는 건물이에요.", lat:35.967352, lng:126.960842, illust:"humanities", dept:"사범대학", deptFloor:"1층", alias:["사범대"], rooms:null},
   {id:"72-1", name:"사범대학 부속유치원", sub:"부속유치원", info:"사범대학이 운영하는 부속 유치원이에요.", lat:35.96721916288131, lng:126.96199598239336, illust:"humanities", rooms:null},
-  {id:"73", name:"간호과학관", sub:"간호과학관", info:"간호 계열 강의실과 실습실이 있는 건물이에요.", lat:35.966726, lng:126.961123, illust:"medical", rooms:null},
+  {id:"73", name:"간호과학관", sub:"간호과학관", info:"간호 계열 강의실과 실습실이 있는 건물이에요.", lat:35.966726, lng:126.961123, illust:"medical", alias:["간호대학","간호대"], rooms:null},
   {id:"74", name:"치의관", sub:"치의학과", info:"치의학 계열 강의실과 실습실이 있는 건물이에요.", lat:35.965058, lng:126.960639, illust:"medical", alias:["치대","치과대학"], rooms:null},
   {id:"74-1", name:"제2치학관", sub:"제2치학관", info:"치의학과의 제2 강의동이에요.", lat:35.964848, lng:126.961921, illust:"medical", rooms:null},
   {id:"80", name:"원광문화복지센터", sub:"원광문화복지센터", info:"각종 문화 행사와 모임이 열리는 공간이에요.", lat:35.964267, lng:126.958065, illust:"hall", rooms:null},
@@ -1303,7 +1309,7 @@ const BUILDINGS = [
   {id:"106", name:"멀티미디어센터", sub:"멀티미디어센터", info:"정확한 용도 정보는 준비 중이에요.", lat:35.972498, lng:126.954466, illust:"office", rooms:null},
   {id:"107", name:"보건관", sub:"보건관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97198, lng:126.955525, illust:"medical", rooms:null},
   {id:"108", name:"문화관", sub:"문화관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97189, lng:126.956459, illust:"hall", rooms:null},
-  {id:"109", name:"행복기숙사", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972824, lng:126.954883, illust:"student", rooms:null},
+  {id:"109", name:"행복기숙사", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물이에요.", lat:35.972824, lng:126.954883, illust:"student", alias:["행복생활관"], rooms:null},
   {id:"110", name:"학림관", sub:"학림관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.972748, lng:126.956226, illust:"office", rooms:null},
   {id:"111", name:"정진관", sub:"정진관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.97121, lng:126.956686, illust:"office", rooms:null},
   {id:"112", name:"창업관", sub:"창업관", info:"정확한 용도 정보는 준비 중이에요.", lat:35.971674, lng:126.956684, illust:"office", rooms:null},
@@ -1506,12 +1512,15 @@ function refreshLabels(){
   for(const id in campusLayers) campusLayers[id].getTooltip().update();
 }
 
+/* 학교 공식 지도의 66번 위치(대운동장 동쪽, 67번 남쪽)와 OSM '농식품융합대학' 외곽선이 같은 건물 */
+const OSM_EXTRA_ID = {'way/552357134':'66'};
+
 function addBuildingLayers(data){
   // 한 건물 id에 외곽선이 여러 개일 수 있어(예: 병원) id별로 모아 레이어 하나로 그린다
   const shapes = {};
   data.features.forEach(f=>{
     const rings = f.geometry.coordinates.map(r=>r.map(([lng, lat])=>[lat, lng]));
-    const id = f.properties.id;
+    const id = f.properties.id || OSM_EXTRA_ID[f.properties.osm];
     if(!id){ addOsmInfoLayer(rings, f.properties.osmName); return; }
     (shapes[id] = shapes[id] || []).push(rings);
   });
@@ -1570,6 +1579,7 @@ function renderMap(){
     if(tipEl) tipEl.classList.toggle('show-name', id === selectedBuilding);
     el.setAttribute('aria-pressed', String(id === selectedBuilding));
   }
+  markRouteDest();
   refreshLabels();
   if(userLayer){ userLayer.remove(); userLayer = null; }
   if(userPos){
@@ -1578,6 +1588,14 @@ function renderMap(){
       L.circle(here, {radius:userPos.acc || 0, className:'user-acc', interactive:false}), // GPS 오차 범위
       L.circleMarker(here, {radius:7, className:'user-dot', interactive:false, pane:'points'})
     ]).addTo(campusMap);
+  }
+}
+
+/* 길찾기 중에는 도착 건물을 눈에 띄게 칠한다 */
+function markRouteDest(){
+  for(const id in campusLayers){
+    const el = campusLayers[id].getElement();
+    if(el) el.classList.toggle('route-dest', !!trip && trip.to === id);
   }
 }
 
@@ -1634,7 +1652,11 @@ function createRouteGroup(result, from, to){
   const latlngs = real ? result.geometry.map(([lng, lat])=>[lat, lng]) : [[from.lat, from.lng], [to.lat, to.lng]];
   const line = L.polyline(latlngs, {className: result.isReal ? 'route-line' : 'route-line estimated', dashArray: result.isReal ? null : '10 10', interactive:false});
   const dot = (p, cls)=> L.circleMarker([p.lat, p.lng], {radius:8, className:cls, interactive:false, pane:'points'});
-  return L.featureGroup([line, dot(from, 'route-start'), dot(to, 'route-end')]);
+  // 길은 도로에서 끝나므로 출발·도착 점과 떨어져 있으면 점선으로 이어 준다(실제 길이 아니라 연결 표시)
+  const links = (result.isReal && real ? [[latlngs[0], from], [latlngs[latlngs.length-1], to]] : [])
+    .filter(([a, b])=> haversine(a[0], a[1], b.lat, b.lng) > 6)
+    .map(([a, b])=> L.polyline([a, [b.lat, b.lng]], {className:'route-link', dashArray:'1 8', interactive:false}));
+  return L.featureGroup([line, ...links, dot(from, 'route-start'), dot(to, 'route-end')]);
 }
 
 function drawMapRoute(){
@@ -1718,7 +1740,7 @@ function looksLikeRoomQuery(q){
 function normQ(s){ return String(s).toLowerCase().replace(/[\s\-_·.]/g,''); }
 
 /* 시설 키워드는 검증된 시설 위치 데이터가 아직 없어서 안내만 한다(위치를 지어내지 않음). */
-const FACILITY_WORDS = ['화장실','편의점','카페','atm','프린터','프린트','주차장','엘리베이터','승강기'];
+const FACILITY_WORDS = ['화장실','편의점','매점','카페','atm','은행','프린터','프린트','복사','인쇄','주차장','셔틀','흡연','엘리베이터','승강기'];
 function facilityWordIn(q){
   const n = normQ(q);
   return FACILITY_WORDS.find(w=> n.includes(w)) || null;
@@ -1768,7 +1790,7 @@ function searchBuildings(rawQ){
   let empty = '';
   if(list.length === 0){
     if(facilityWordIn(raw)){
-      empty = `'${raw}'는 시설 검색이라 아직 준비 중이에요. 확인된 시설 위치 정보가 생기면 건물과 함께 찾을 수 있게 할게요. 지금은 건물명이나 건물번호로 검색해보세요.`;
+      empty = `'${raw}' 같은 시설은 아직 찾을 수 없어요. 확인된 시설 위치 정보가 생기면 건물과 함께 찾을 수 있게 할게요. 지금은 건물명이나 건물번호로 검색해보세요.`;
     } else if(looksLikeRoomQuery(raw) || (room && !room.bld)){
       empty = `강의실 번호(${raw})로 검색하신 것 같아요. 강의실 상세 검색은 아직 준비 중이에요. 건물명이나 건물번호로 먼저 검색해보세요.`;
     } else {
@@ -2274,6 +2296,7 @@ function tripKey(t){ return t ? `${t.from || '-'}/${t.to || '-'}` : ''; }
 function renderRoutePanel(){
   document.querySelector('.map-outer').classList.toggle('trip', !!trip);
   document.getElementById('route-panel').hidden = !trip;
+  markRouteDest();
   if(!trip) return;
   for(const slot of ['from','to']){
     const btn = document.getElementById('route-' + slot);
@@ -2318,7 +2341,7 @@ function updateRoute(){
   }
   if(from === to){ presentTrip({msg:'출발지와 도착지가 같아요. 다른 곳을 골라 주세요.'}); return; }
   if((from === 'me' || to === 'me') && !locateAllowed){
-    presentTrip({msg:'내 위치가 들어간 길이에요. 버튼을 누르면 위치를 확인해요.', needCalc:true});
+    presentTrip({msg:'내 위치가 들어간 길이에요. 버튼을 누르면 위치를 확인하고, 길을 계산하려고 외부 길찾기 서비스(openrouteservice)로 보내요.', needCalc:true});
     return;
   }
   computeRoute(seq, key, from, to);
@@ -2337,7 +2360,7 @@ function locationFailed(reason){
 async function computeRoute(seq, key, from, to){
   let here = null, accNote = '';
   if(from === 'me' || to === 'me'){
-    presentTrip({msg:'현재 위치를 확인하고 있어요...'});
+    presentTrip({msg:'현재 위치를 확인하고 있어요. 길을 계산할 때 내 위치를 외부 길찾기 서비스(openrouteservice)로 보내요.'});
     let pos;
     try{ pos = await getPosition(); }
     catch(err){
