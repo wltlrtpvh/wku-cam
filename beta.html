@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>원광대 캠퍼스 도우미 (시험판)</title>
-<meta name="description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기와 학교 공지를 한곳에서 확인하세요.">
+<meta name="description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기를 한곳에서 확인하세요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="원광대 캠퍼스 도우미">
-<meta property="og:description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기와 학교 공지를 한곳에서 확인하세요.">
+<meta property="og:description" content="원광대학교 캠퍼스 건물 검색, 지도, 길찾기를 한곳에서 확인하세요.">
 <meta property="og:image" content="https://wltlrtpvh.github.io/wku-cam/icon-512.png">
 <meta name="theme-color" content="#16171c">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -259,33 +259,16 @@
     scrollbar-width:none;            /* 얇은 가로 스크롤바가 글리치처럼 보이지 않게 숨긴다 */
   }
   .chips::-webkit-scrollbar{ display:none; }
-  /* 오른쪽에 더 있다는 걸 끝 그라데이션으로 알려준다(끝까지 스크롤하면 .chips-end로 사라짐) */
-  .chips.scrollable:not(.chips-end){
-    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 32px));
-            mask-image:linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 32px));
-  }
-  /* 가려진 칩이 하나도 안 보일 수 있어(375px의 "교내소식") 화살표로 넘길 수 있음을 알려준다 */
-  .chips-wrap{ position:relative; }
-  .chips-more{
-    display:none; position:absolute; right:0; top:calc(50% - 2px); transform:translateY(-50%);
-    width:32px; height:32px; padding:0; border-radius:50%;
-    align-items:center; justify-content:center;
-    border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:20px; line-height:1; cursor:pointer;
-  }
-  .chips-more::before{ content:""; position:absolute; inset:-7px; }
-  .chips.scrollable:not(.chips-end) + .chips-more{ display:flex; }
 
   /* ---- 키보드 포커스 표시 (시각 디자인은 그대로, 포커스가 갈 때만 보임) ---- */
-  [role="button"]:focus-visible, button.chip:focus-visible, .notice-open:focus-visible{
+  [role="button"]:focus-visible, button.chip:focus-visible{
     outline:2px solid var(--gold); outline-offset:2px;
   }
-  .notice-open:focus-visible{ outline-offset:4px; }
 
   /* ---- 작은 닫기 버튼의 터치 영역을 44px 가깝게 (보이는 크기는 그대로) ---- */
-  .detail-close, .side-menu-close, .map-popover-close, .modal-card .close-btn{ position:relative; }
+  .detail-close, .side-menu-close, .map-popover-close{ position:relative; }
   .detail-close{ position:absolute; }
-  .detail-close::before, .side-menu-close::before, .map-popover-close::before, .modal-card .close-btn::before{
+  .detail-close::before, .side-menu-close::before, .map-popover-close::before{
     content:""; position:absolute; inset:-11px;
   }
   .map-popover-close{ position:absolute; }
@@ -307,61 +290,6 @@
     border-color:var(--ink);
     color:var(--accent-on-ink);
     font-weight:600;
-  }
-
-  /* ---- Notice list (hairline rows, no boxed cards) ---- */
-  .group-label{
-    font-size:12px;
-    font-weight:600;
-    color:var(--gold-deep);
-    margin:26px 0 4px;
-  }
-  .group-label:first-child{ margin-top:0; }
-
-  .tag{
-    display:inline-block;
-    font-size:11px;
-    font-weight:600;
-    color:var(--ink-soft);
-  }
-  .tag::before{
-    content:"";
-    display:inline-block;
-    width:5px; height:5px; border-radius:50%;
-    background:var(--gold);
-    margin-right:6px;
-    vertical-align:middle;
-  }
-
-  .notice-card{
-    padding:16px 2px;
-    border-bottom:1px solid var(--line);
-    cursor:pointer;
-  }
-  .notice-card:first-of-type{ border-top:1px solid var(--line); }
-  .notice-card .tag{ margin-bottom:7px; }
-  .notice-card h3{
-    font-size:15.5px;
-    line-height:1.55;
-    margin:0 0 8px;
-    font-weight:600;
-    color:var(--ink);
-  }
-  .notice-card .meta{
-    font-size:12.5px;
-    color:var(--ink-soft);
-    display:flex;
-    justify-content:space-between;
-  }
-  .notice-card h3 .notice-open{
-    all:unset; display:block; width:100%; cursor:pointer; box-sizing:border-box;
-  }
-  .notice-card .meta .notice-origin{
-    color:var(--gold-deep); font-weight:600; text-decoration:none;
-  }
-  .notice-card .meta .d-day{
-    color:var(--danger);
-    font-weight:700;
   }
 
   .section-label{
@@ -915,45 +843,6 @@
     font-size:12px; color:var(--ink-soft); line-height:1.6;
   }
 
-  .modal-overlay{
-    position:fixed; inset:0;
-    background:rgba(10,10,12,0.55);
-    display:flex; align-items:flex-end; justify-content:center;
-    opacity:0; pointer-events:none;
-    transition:opacity 0.2s ease;
-    z-index:50;
-  }
-  .modal-overlay.show{ opacity:1; pointer-events:auto; }
-  .modal-card{
-    width:100%; max-width:480px;
-    background:var(--surface);
-    border-radius:20px 20px 0 0;
-    padding:24px 22px calc(30px + env(safe-area-inset-bottom));
-    max-height:78vh;
-    overflow-y:auto;
-    transform:translateY(12px);
-    transition:transform 0.2s ease;
-  }
-  .modal-overlay.show .modal-card{ transform:translateY(0); }
-  .modal-card .modal-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
-  .modal-card .close-btn{
-    border:1px solid var(--line); background:transparent; color:var(--ink-soft);
-    width:26px;height:26px;border-radius:50%;
-    font-size:12px; cursor:pointer; flex:none;
-  }
-  .modal-card h2{
-    font-family:'Gowun Batang', serif;
-    font-size:19px; line-height:1.45; margin:12px 0 8px;
-    font-weight:700;
-  }
-  .modal-card .modal-date{ font-size:12px; color:var(--ink-soft); margin-bottom:18px; }
-  .modal-card .modal-body{
-    font-size:14.5px; line-height:1.85; color:var(--ink);
-    white-space:pre-line;
-    border-top:1px solid var(--line);
-    padding-top:18px;
-  }
-
   .bldg-illust{
     width:100%; height:150px;
     border-radius:10px;
@@ -992,63 +881,50 @@
   .map-app-btn.kakao{ background:#FEE500; border-color:#FEE500; color:#3c1e1e; }
   .map-app-btn.naver{ background:#03C75A; border-color:#03C75A; color:#06240f; }
 
-  nav.tabbar{
-    flex:none;
-    display:flex;
-    background:var(--surface);
-    border-bottom:1px solid var(--line);
-    padding:env(safe-area-inset-top,0px) 4px 0 8px;
-  }
-  nav.tabbar button{
-    flex:1;
-    background:transparent;
-    border:none;
-    border-bottom:2px solid transparent;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    color:var(--ink-soft);
-    font-family:'Noto Sans KR', sans-serif;
-    font-size:13.5px;
-    font-weight:500;
-    cursor:pointer;
-    padding:13px 0;
-  }
-  nav.tabbar button .ic{font-size:15px; opacity:0.7;}
-  nav.tabbar button.active{color:var(--gold-deep); font-weight:600; border-bottom-color:var(--gold);}
-  nav.tabbar button.active .ic{opacity:1;}
-
   /* ============ 시험판: 지도 앱형 구성 ============ */
-  main{ padding:calc(22px + env(safe-area-inset-top,0px)) 20px 28px; }
+  :root{ --safe-b:env(safe-area-inset-bottom, 0px); } /* 아래 메뉴가 없어 지도가 화면 끝까지 간다 */
+  main{ padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(28px + var(--safe-b)); }
+  #app{ overflow:clip; } /* 화면 밖에서 대기·이동 중인 사이드 메뉴가 가로 폭을 넓히지 않게 */
+  a.side-menu-action{ box-sizing:border-box; text-decoration:none; }
+  .side-menu-body{ padding-bottom:calc(18px + var(--safe-b)); }
+  .side-menu-disclaimer{ margin:0; line-height:1.6; }
+  .toast{ bottom:calc(24px + var(--safe-b)); }
+  /* "시험판": 왼쪽 아래(저작권 표시 반대편), 정보창 바로 위 */
+  .beta-badge{
+    position:absolute; left:6px; bottom:calc(max(var(--sheet-h, 0px), var(--safe-b)) + 2px); z-index:1000; height:15px; padding:0 6px;
+    border-radius:var(--radius-pill); border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font-size:9.5px; line-height:13px; pointer-events:none;
+  }
   #app[data-view="map"] main{ padding:0; overflow:hidden; }
   #view-map .map-card{ min-height:0; padding:0; border:0; border-radius:0; }
   #view-map .map-outer{ overflow:hidden; }
   #view-map .campus-map{ border-radius:0; }
 
-  /* 아래 메뉴: 지도 · 공지 */
-  nav.tabbar{ position:relative; border-bottom:0; border-top:1px solid var(--line); padding:0 8px env(safe-area-inset-bottom,0px); }
-  nav.tabbar button{ min-height:52px; padding:8px 0; border-bottom:0; border-top:2px solid transparent; }
-  nav.tabbar button.active{ border-top-color:var(--gold); }
-  .beta-badge{ position:absolute; top:4px; right:6px; padding:1px 6px; border-radius:var(--radius-pill); border:1px solid var(--line); color:var(--ink-soft); font-size:10px; pointer-events:none; }
-  #app[data-view="search"] nav.tabbar{ display:none; }
-  .toast{ bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
+
+  /* 선 아이콘: 모두 같은 굵기 */
+  .ic-line{ display:block; flex:none; width:22px; height:22px; margin:0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ic-line .dot{ fill:currentColor; }
+  .bldg-search .ic-line.search-ic{ width:18px; height:18px; margin:0; }
+
+  /* 지도 위에 떠 있는 것(검색창·메뉴·버튼·정보창): 같은 면색·테두리·그림자, 둥근 모양 */
+  #view-map{ --float-shadow:0 2px 10px rgba(0,0,0,0.2); }
 
   /* 떠 있는 검색창 + 메뉴 */
   #view-map .map-search{ top:calc(8px + env(safe-area-inset-top,0px)); left:8px; right:8px; display:flex; gap:8px; }
   #view-map button.map-search-bar{
-    flex:1; min-width:0; height:48px; padding:0 12px; cursor:pointer; text-align:left;
+    flex:1; min-width:0; height:48px; padding:0 16px; cursor:pointer; text-align:left; gap:10px;
     color:var(--ink-soft); font-size:15px; font-family:'Noto Sans KR', sans-serif;
+    border-radius:var(--radius-pill); box-shadow:var(--float-shadow);
   }
+  .map-search-bar .ic-line{ width:20px; height:20px; margin:0; }
   .map-search-bar .ph{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #view-map .map-search .menu-btn{
-    flex:none; width:48px; height:48px; padding:0; cursor:pointer; font-size:19px; color:var(--ink);
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lift);
+    flex:none; width:48px; height:48px; padding:0; cursor:pointer; color:var(--ink);
+    background:var(--surface); border:1px solid var(--line); border-radius:50%; box-shadow:var(--float-shadow);
   }
   #view-map .map-locate-status{
     position:absolute; top:calc(64px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); z-index:1000;
     width:max-content; max-width:calc(100% - 16px); min-height:0; margin:0; padding:6px 12px;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); color:var(--ink); font-size:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); box-shadow:var(--float-shadow); color:var(--ink); font-size:12px;
   }
   #view-map .map-locate-status:empty{ display:none; }
   #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); bottom:auto; }
@@ -1056,19 +932,30 @@
   /* 오른쪽 아래 버튼: 정보창 높이(--sheet-h)만큼 함께 올라간다 */
   #view-map .map-controls{
     top:auto; bottom:24px; right:8px; z-index:1001; gap:8px; align-items:center;
-    transform:translateY(calc(-1 * var(--sheet-h, 0px))); transition:transform 0.25s ease;
+    transform:translateY(calc(-1 * max(var(--sheet-h, 0px), var(--safe-b)))); transition:transform 0.25s ease;
   }
-  #view-map .map-controls button{ width:52px; height:52px; font-size:14px; line-height:1.15; padding:0; box-shadow:var(--shadow-lift); }
-  #view-map .map-controls #zoom-in, #view-map .map-controls #zoom-out{ width:36px; height:36px; font-size:16px; }
-  .map-controls .ctl-label{ display:block; font-size:9.5px; font-weight:600; white-space:nowrap; }
+  /* display는 건드리지 않는다: 터치 기기에서 +/−를 숨기는 규칙이 살아 있어야 한다 */
+  #view-map .map-controls button{
+    position:relative; width:48px; height:48px; padding:0; border-radius:50%; color:var(--ink);
+    background:var(--surface); border:1px solid var(--line); box-shadow:var(--float-shadow);
+  }
+  /* 보조 버튼(전체 보기, +/−)은 조금 작고 옅게. 누르는 영역은 48px */
+  #view-map .map-controls #zoom-reset, #view-map .map-controls #zoom-in, #view-map .map-controls #zoom-out{ width:40px; height:40px; color:var(--ink-soft); }
+  #view-map .map-controls #zoom-reset::before{ content:""; position:absolute; inset:-5px; }
+  #view-map .map-controls #zoom-reset .ic-line{ width:20px; height:20px; }
+  #view-map .map-controls #zoom-reset.at-home{ visibility:hidden; } /* 이미 전체가 보이는 상태 */
+  #view-map .map-controls #map-locate-btn.on{ color:var(--gold-deep); border:2px solid var(--gold-deep); }
+  #view-map .map-controls #map-locate-btn[aria-busy="true"] .ic-line{ animation:locate-busy 0.9s ease-in-out infinite alternate; }
+  @keyframes locate-busy{ from{ opacity:1; transform:scale(1); } to{ opacity:0.35; transform:scale(0.78); } }
   .map-outer.sheet-expanded .map-controls{ visibility:hidden; }
-  .campus-map .leaflet-bottom{ bottom:var(--sheet-h, 0px); } /* 저작권 표시는 정보창 위에 */
+  .map-outer.sheet-expanded .map-controls #zoom-reset{ visibility:hidden; }
+  .campus-map .leaflet-bottom{ bottom:max(var(--sheet-h, 0px), var(--safe-b)); } /* 저작권 표시는 정보창 위에 */
 
   /* 하단 정보창: 접힘(머리만 보임) · 펼침(최대 75%) */
   .sheet{
     position:absolute; left:0; right:0; bottom:0; z-index:1001; display:flex; flex-direction:column;
     max-height:min(75dvh, calc(100% - 80px)); background:var(--surface);
-    border-top:1px solid var(--line); border-radius:16px 16px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,0.16);
+    border:1px solid var(--line); border-bottom:0; border-radius:24px 24px 0 0; box-shadow:0 -2px 10px rgba(0,0,0,0.2);
     transform:translateY(calc(100% - var(--peek, 0px))); transition:transform 0.25s ease;
   }
   .sheet[hidden]{ display:none; }
@@ -1076,19 +963,29 @@
   .sheet.dragging{ transition:none; }
   .sheet-grip{ flex:none; position:relative; width:100%; height:24px; padding:0; border:0; background:transparent; cursor:pointer; touch-action:none; }
   .sheet-grip::before{ content:""; position:absolute; left:0; right:0; top:-20px; bottom:0; } /* 누르는 높이 44px */
-  .sheet-grip span{ display:block; width:40px; height:5px; margin:0 auto; border-radius:3px; background:var(--ink-soft); opacity:0.45; }
+  .sheet-grip span{ display:block; width:44px; height:5px; margin:0 auto; border-radius:3px; background:#7d7e85; } /* 라이트·다크 모두 면색 대비 4:1 이상 */
+  /* 머리 전체를 잡아 끌 수 있다: 브라우저가 스크롤로 가로채지 않게 */
+  #view-map .sheet #map-popover, #view-map .sheet #map-popover *{ touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #view-map .sheet:not(.info-only) .map-popover-badge, #view-map .sheet:not(.info-only) .map-popover-body{ cursor:pointer; }
   .sheet.info-only .sheet-grip{ visibility:hidden; height:10px; }
   .sheet.info-only .sheet-grip::before{ display:none; }
   #view-map .sheet .map-popover{
-    flex:none; position:relative; left:auto; right:auto; bottom:auto; margin:0; padding:2px 12px 12px;
+    flex:none; position:relative; left:auto; right:auto; bottom:auto; margin:0; padding:2px 12px calc(12px + var(--safe-b));
     background:transparent; border:0; border-radius:0; box-shadow:none;
   }
-  #view-map .sheet #map-popover.route-shown{ padding:0 10px 8px; }
-  #view-map .sheet .map-popover-close{ top:0; }
+  #view-map .sheet #map-popover.route-shown{ padding:0 10px calc(8px + var(--safe-b)); }
+  /* 펼치면 머리 아래의 안전 영역 여백만큼 본문을 당겨 올린다(머리 높이는 그대로라 계산이 흔들리지 않는다) */
+  .sheet.expanded .sheet-more{ margin-top:calc(-1 * var(--safe-b)); position:relative; }
+  /* ✕: 보이는 원 36px, 누르는 영역 48px. 이름 영역은 그만큼 비켜 준다 */
+  #view-map .sheet .map-popover-close{ top:2px; right:8px; width:36px; height:36px; padding:0; background:var(--bg); color:var(--ink); }
+  #view-map .sheet .map-popover-close::before{ inset:-7px; }
+  #view-map .sheet .map-popover-close .ic-line{ width:18px; height:18px; }
+  #view-map .sheet #map-popover.route-shown .map-popover-close{ top:0; }
+  #view-map .sheet .map-popover-body{ display:flex; flex-direction:column; justify-content:center; min-height:36px; padding-right:44px; }
   #view-map #map-popover:not(.route-shown) #map-popover-detail{ display:none; }
   .sheet-more{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
   .sheet.info-only .sheet-more{ display:none; }
-  .sheet .detail{ margin:0; padding:4px 16px 20px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+  .sheet .detail{ margin:0; padding:4px 16px calc(20px + var(--safe-b)); background:transparent; border:0; border-radius:0; box-shadow:none; }
   .sheet .detail-name-row{ display:none; }
   #view-map .sheet.expanded #map-popover-detail{ display:none; } /* 이미 펼쳐져 있다 */
   .sheet #map-popover.route-shown ~ .sheet-more #detail-dist-line{ display:none; } /* 거리·시간은 위에 이미 있다 */
@@ -1110,6 +1007,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
+    #view-map .map-controls #map-locate-btn[aria-busy="true"] .ic-line{ animation:none; opacity:0.5; }
   }
 </style>
 </head>
@@ -1126,6 +1024,12 @@
       <section class="side-menu-section">
         <h3>더보기</h3>
         <button class="side-menu-action" id="menu-meditation-btn">🌙 명상냅</button>
+      </section>
+      <section class="side-menu-section">
+        <h3>학교 공지</h3>
+        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/academic-notice" target="_blank" rel="noopener">학사공지 <span aria-hidden="true">↗</span></a>
+        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/scholar-notice" target="_blank" rel="noopener">장학공지 <span aria-hidden="true">↗</span></a>
+        <p class="side-menu-hint">학교 홈페이지가 새 탭으로 열려요.</p>
       </section>
       <section class="side-menu-section">
         <h3>설정</h3>
@@ -1145,6 +1049,7 @@
         <button class="side-menu-send-btn" id="feedback-send-btn">보내기</button>
         <p class="side-menu-hint">위치 정보 등 다른 개인정보는 포함되지 않아요.</p>
       </section>
+      <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스예요. 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
   </aside>
 
@@ -1160,15 +1065,6 @@
   <div class="toast" id="toast" hidden></div>
 
   <main>
-    <!-- ============ NOTICE VIEW ============ -->
-    <section id="view-notice" class="view">
-      <div class="chips-wrap">
-        <div class="chips" id="chips"></div>
-        <button type="button" class="chips-more" id="chips-more" aria-label="가려진 필터 더 보기">›</button>
-      </div>
-      <div id="notice-list"></div>
-    </section>
-
     <!-- ============ MAP VIEW ============ -->
     <section id="view-map" class="view active">
       <div class="map-card">
@@ -1179,21 +1075,24 @@
         </div>
         <div class="map-search" id="map-search">
           <button type="button" class="map-search-bar" id="search-open" aria-label="건물 검색 열기">
-            <span aria-hidden="true">🔍</span><span class="ph">건물 검색 (예: 공학관, 59)</span>
+            <svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span class="ph">건물 검색 (예: 공학관, 59)</span>
           </button>
-          <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기">☰</button>
+          <button type="button" class="menu-btn" id="menu-btn" aria-label="메뉴 열기" title="메뉴"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
         <p class="map-locate-status" id="map-locate-status" role="status"></p>
+        <span class="beta-badge">시험판</span>
         <div class="map-controls">
-          <button id="zoom-in" class="fine-only" aria-label="확대">+</button>
-          <button id="zoom-out" class="fine-only" aria-label="축소">−</button>
-          <button id="map-locate-btn" aria-label="내 위치로 이동"><span aria-hidden="true">📍</span><span class="ctl-label">내 위치</span></button>
-          <button id="zoom-reset" aria-label="전체 보기"><span aria-hidden="true">⟲</span><span class="ctl-label">전체 보기</span></button>
+          <button id="zoom-in" class="fine-only" aria-label="확대" title="확대"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+          <button id="zoom-out" class="fine-only" aria-label="축소" title="축소"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <!-- 전체 보기: 네 모서리 안에 캠퍼스가 다 들어오는 모양. 지도를 움직였을 때만 보인다 -->
+          <button id="zoom-reset" class="at-home" aria-label="전체 보기" title="전체 보기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><rect x="8.5" y="9.5" width="7" height="5" rx="1"/></svg></button>
+          <!-- 내 위치: 과녁 -->
+          <button id="map-locate-btn" aria-label="내 위치로 이동" title="내 위치"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle class="dot" cx="12" cy="12" r="1.4"/></svg></button>
         </div>
         <div class="sheet" id="sheet" hidden>
         <button type="button" class="sheet-grip" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-more" aria-label="상세 펼치기"><span aria-hidden="true"></span></button>
         <div class="map-popover" id="map-popover" hidden>
-          <button class="map-popover-close" id="map-popover-close" aria-label="닫기">✕</button>
+          <button class="map-popover-close" id="map-popover-close" aria-label="닫기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <div class="map-popover-badge" id="map-popover-badge"></div>
           <div class="map-popover-body">
             <div class="map-popover-name" id="map-popover-name"></div>
@@ -1206,9 +1105,9 @@
           </div>
           <button class="map-popover-btn" id="map-popover-pick" hidden>출발 건물 골라서 길찾기</button>
           <div class="map-app-row" id="map-popover-apps" hidden>
-            <a id="card-open-google" class="map-app-btn google" target="_blank" rel="noopener">구글지도</a>
-            <a id="card-open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener">카카오맵</a>
-            <a id="card-open-naver" class="map-app-btn naver" target="_blank" rel="noopener">네이버지도</a>
+            <a id="card-open-google" class="map-app-btn google" target="_blank" rel="noopener" draggable="false">구글지도</a>
+            <a id="card-open-kakao" class="map-app-btn kakao" target="_blank" rel="noopener" draggable="false">카카오맵</a>
+            <a id="card-open-naver" class="map-app-btn naver" target="_blank" rel="noopener" draggable="false">네이버지도</a>
           </div>
         </div>
         <div class="sheet-more" id="sheet-more">
@@ -1241,7 +1140,7 @@
         <div class="detail-compare">
           <div class="detail-compare-label">다른 건물까지 거리</div>
           <div class="bldg-search compare-search">
-            <span class="search-ic" aria-hidden="true">🔍</span>
+            <svg class="ic-line search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
             <input id="compare-search-input" type="text" inputmode="search" placeholder="비교할 건물 검색 (예: 공학관, 59)" aria-label="비교할 건물 검색">
           </div>
           <div id="compare-search-results" class="compare-search-results"></div>
@@ -1269,7 +1168,7 @@
       <div class="search-top">
         <button type="button" class="search-back" id="search-back" aria-label="뒤로">←</button>
         <div class="bldg-search">
-          <span class="search-ic" aria-hidden="true">🔍</span>
+          <svg class="ic-line search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
           <input id="bldg-search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="건물 이름·번호 (예: 공학관, 59)" aria-label="건물 검색">
         </div>
       </div>
@@ -1384,146 +1283,9 @@
     </section>
   </main>
 
-  <nav class="tabbar">
-    <button class="tab-btn active" data-view="map" aria-label="캠퍼스 지도"><span class="ic" aria-hidden="true">🗺️</span>지도</button>
-    <button class="tab-btn" data-view="notice" aria-label="공지사항"><span class="ic" aria-hidden="true">📋</span>공지</button>
-    <span class="beta-badge">시험판</span>
-  </nav>
-
-</div>
-
-<div class="modal-overlay" id="notice-modal">
-  <div class="modal-card">
-    <div class="modal-top">
-      <span id="modal-tag" class="tag">학사공지</span>
-      <button class="close-btn" onclick="closeNoticeModal()">✕</button>
-    </div>
-    <h2 id="modal-title">제목</h2>
-    <div class="modal-date" id="modal-date">날짜</div>
-    <div class="modal-body" id="modal-body">본문</div>
-    <a id="modal-link" href="#" target="_blank" rel="noopener" style="display:none; margin-top:16px; font-size:13px; font-weight:600; color:var(--gold-deep);">원문에서 보기 ↗</a>
-  </div>
 </div>
 
 <script>
-/* ---------------- 실제 공지 데이터 (Supabase에서 불러옴) ---------------- */
-const SUPABASE_URL = "https://aopfvqjllmzulxbtalmo.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvcGZ2cWpsbG16dWx4YnRhbG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDIwMzMsImV4cCI6MjEwNTExODAzM30.iKC5CfqUM3qy6uJbZSGbOwQyrM9bkLWosScKdieDUkM";
-
-let NOTICES = [];
-const CAT_LABEL = {academic:"학사공지", scholarship:"장학공지", job:"채용공고", campus:"교내소식"};
-const CAT_ORDER = ["academic","scholarship","job","campus"];
-let activeCat = "all";
-
-async function loadNotices(){
-  const list = document.getElementById('notice-list');
-  list.innerHTML = `<div class="empty-note">공지사항을 불러오는 중...</div>`;
-  try{
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/notices?select=*&order=posted_date.desc&limit=100`,
-      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
-    );
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
-    NOTICES = rows.map(row=>({
-      cat: row.category,
-      title: row.title,
-      date: row.posted_date || "날짜 미기재",
-      ddays: null,
-      body: row.body || "",
-      url: row.url || null,
-    }));
-  } catch(e){
-    console.error("공지 불러오기 실패:", e);
-    list.innerHTML = `<div class="empty-note">공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>`;
-    return;
-  }
-  renderNotices();
-}
-
-function renderChips(){
-  const wrap = document.getElementById('chips');
-  const cats = ["all", ...CAT_ORDER];
-  wrap.innerHTML = cats.map(c=>{
-    const label = c==="all" ? "전체" : CAT_LABEL[c];
-    return `<button type="button" class="chip ${c===activeCat?'active':''}" data-cat="${c}" aria-pressed="${c===activeCat}">${label}</button>`;
-  }).join('');
-  wrap.querySelectorAll('.chip').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      activeCat = el.dataset.cat; renderChips(); renderNotices();
-      const again = document.querySelector(`#chips .chip[data-cat="${activeCat}"]`);
-      if(again) again.focus({preventScroll:true}); // 다시 그려져도 키보드 포커스 유지
-    });
-  });
-  if(window.updateChipsFade) window.updateChipsFade();
-}
-
-function escHtml(s){
-  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// 화면에 보일 때만 제목 맨 끝의 "[원광대학교]"를 뺀다(저장된 제목·원문 링크는 그대로)
-function noticeTitle(n){
-  return String(n.title).replace(/\s*\[원광대학교\]\s*$/, '');
-}
-
-function noticeCardHtml(n){
-  const idx = NOTICES.indexOf(n);
-  const ddayHtml = n.ddays!=null ? `<span class="d-day">D-${n.ddays}</span>` : '';
-  // 본문이 없는 글은 모달을 열어도 볼 게 없으니, 카드에서 바로 원문으로 갈 수 있게 링크를 보여준다.
-  const originHtml = (!n.body && n.url) ? `<a class="notice-origin" href="${escHtml(n.url)}" target="_blank" rel="noopener">원문 보기 ↗</a>` : '';
-  return `
-    <div class="notice-card" data-idx="${idx}">
-      <span class="tag">${CAT_LABEL[n.cat] || ''}</span>
-      <h3><button type="button" class="notice-open">${escHtml(noticeTitle(n))}</button></h3>
-      <div class="meta"><span>${escHtml(n.date)}</span>${originHtml}${ddayHtml}</div>
-    </div>`;
-}
-
-function renderNotices(){
-  const list = document.getElementById('notice-list');
-
-  if(activeCat === "all"){
-    // 카테고리별 묶음이 아니라 날짜 최신순 단일 목록(카드의 카테고리 태그는 유지). 날짜 없는 글은 맨 뒤.
-    const dateKey = n => /^\d/.test(n.date) ? n.date : "";
-    const items = NOTICES.slice().sort((a,b)=> dateKey(b).localeCompare(dateKey(a)));
-    list.innerHTML = items.map(noticeCardHtml).join('') || `<div class="empty-note">등록된 공지가 없어요.</div>`;
-  } else {
-    const items = NOTICES.filter(n => n.cat===activeCat);
-    list.innerHTML = items.map(noticeCardHtml).join('') || `<div class="empty-note">해당 카테고리의 공지가 없어요.</div>`;
-  }
-
-  list.querySelectorAll('.notice-card').forEach(el=>{
-    el.addEventListener('click', (e)=>{
-      if(e.target.closest('.notice-origin')) return; // 원문 링크는 모달 없이 그대로 이동
-      openNoticeModal(Number(el.dataset.idx));
-    });
-  });
-}
-
-function openNoticeModal(idx){
-  const n = NOTICES[idx];
-  document.getElementById('modal-tag').textContent = CAT_LABEL[n.cat];
-  document.getElementById('modal-title').textContent = noticeTitle(n);
-  document.getElementById('modal-date').textContent = n.date;
-  document.getElementById('modal-body').textContent = n.body || "상세 내용이 준비되지 않았어요.";
-  const linkEl = document.getElementById('modal-link');
-  if(n.url){
-    linkEl.href = n.url;
-    linkEl.style.display = 'inline-block';
-  } else {
-    linkEl.style.display = 'none';
-  }
-  document.getElementById('notice-modal').classList.add('show');
-  navPush('modal', idx);
-}
-function hideNoticeModal(){
-  document.getElementById('notice-modal').classList.remove('show');
-}
-function closeNoticeModal(){
-  navCloseOverlay('modal', hideNoticeModal);
-}
-
 /* ---------------- Campus buildings (lat/lng: campus-osm.geojson 외곽선 중심 또는 확인된 GPS, 모르면 null) ---------------- */
 /* 지도 이미지 원본 크기 */
 /* lat/lng이 있는 건물은 실측 GPS 기준 거리·방향 안내 가능, null인 건물은 지도 위치만 정확하고 GPS 거리는 준비중 */
@@ -1687,7 +1449,7 @@ async function getWalkingRoute(from, to){
 
 /* ---------------- 캠퍼스 지도 (Leaflet + OpenStreetMap) ----------------
    배경은 tile.openstreetmap.org, 건물 외곽선은 campus-osm.geojson(OSM, ODbL, 정적 파일).
-   Leaflet·타일·외곽선을 못 불러와도 검색·상세·공지는 계속 동작해야 해서, 지도 함수는 지도가 없으면 조용히 지나간다. */
+   Leaflet·타일·외곽선을 못 불러와도 검색·상세는 계속 동작해야 해서, 지도 함수는 지도가 없으면 조용히 지나간다. */
 const LEAFLET_CSS = {href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='};
 const LEAFLET_JS = {src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
 const CAMPUS_BBOX = [[35.9630,126.9510],[35.9760,126.9665]];
@@ -1740,6 +1502,14 @@ function createBaseMap(el, options){
   return {map, tiles};
 }
 
+/* "전체 보기" 버튼은 지도를 움직였거나 확대·축소했을 때만 보인다 */
+let campusHome = null; // 마지막 전체 보기의 중심·배율
+function syncHomeButton(){
+  if(!campusMap || !campusHome || !campusMap.getContainer().clientWidth) return;
+  const off = campusMap.latLngToContainerPoint(campusHome.c).distanceTo(campusMap.getSize().divideBy(2));
+  document.getElementById('zoom-reset').classList.toggle('at-home', campusMap.getZoom() === campusHome.z && off < 12);
+}
+
 function fitCampus(){
   if(!campusMap) return;
   campusMap.options.zoomSnap = 1; // 캠퍼스 전체 보기는 타일이 선명한 정수 배율로
@@ -1748,6 +1518,8 @@ function fitCampus(){
   const card = document.getElementById('map-popover');
   const sheetH = card.hidden ? 0 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight;
   campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6,60], paddingBottomRight:[6, sheetH + 18], animate:false});
+  campusHome = {c:campusMap.getCenter(), z:campusMap.getZoom()};
+  syncHomeButton();
 }
 
 function ensureCampusMap(){
@@ -1759,6 +1531,7 @@ function ensureCampusMap(){
   // Leaflet이 지도에 포커스를 줄 때 main이 스크롤돼 헤더가 접히지 않게 한다
   map.getContainer().focus = function(){ HTMLElement.prototype.focus.call(this, {preventScroll:true}); };
   fitCampus();
+  map.on('moveend zoomend resize', syncHomeButton);
   if(window.ResizeObserver){
     // 지도나 하단 카드의 크기가 바뀌면 경로 범위를 다시 맞춘다
     const sizeObserver = new ResizeObserver(()=>{ if(el.clientWidth){ map.invalidateSize(); refitRouteIfResized(); } });
@@ -1857,6 +1630,7 @@ function setupBuildingLayer(layer, b, labelDirection){
 
 /* 선택/검색 일치 강조와 내 위치 표시를 현재 상태에 맞춘다(레이어는 다시 만들지 않아 키보드 포커스가 유지된다). */
 function renderMap(){
+  document.getElementById('map-locate-btn').classList.toggle('on', !!userPos); // 지도에 내 위치를 표시 중
   if(!campusMap) return;
   for(const id in campusLayers){
     const el = campusLayers[id].getElement();
@@ -1882,7 +1656,7 @@ function showCampusMap(){
     setMapNotice('lib', '지도를 불러오는 중이에요...');
     loadLeaflet()
       .then(()=>{ setMapNotice('lib', ''); if(currentView === 'map') showCampusMap(); })
-      .catch(()=> setMapNotice('lib', '지도를 불러오지 못했어요. 검색·상세·공지는 계속 사용할 수 있어요.'));
+      .catch(()=> setMapNotice('lib', '지도를 불러오지 못했어요. 검색과 상세는 계속 사용할 수 있어요.'));
     return;
   }
   setMapNotice('lib', '');
@@ -1953,7 +1727,9 @@ function fitMapRoute(){
   const top = Math.max(30, search.bottom - box.top + GAP);
   const right = Math.max(30, box.right - controls.left + GAP);
   // 정보창은 접힌 높이로 계산한다(펼침·이동 애니메이션과 무관). 그 위의 저작권 표시 높이까지 비운다
-  const bottom = card.hidden ? 36 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight + 28;
+  // 정보창이 없으면 저작권 표시(아래 안전 영역만큼 올라가 있다) 위까지 비운다
+  const attr = document.querySelector('#campus-leaflet .leaflet-control-attribution').getBoundingClientRect();
+  const bottom = card.hidden ? Math.max(36, box.bottom - attr.top + 20) : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight + 28;
   campusMap.options.zoomSnap = 0.25; // 정수 배율로 내림하면 경로가 빈 공간의 절반도 못 채울 수 있다
   campusMap.fitBounds(mapRouteLayer.getBounds(), {paddingTopLeft:[24, top], paddingBottomRight:[right, bottom], maxZoom:18, animate:false});
   routeFitKey = mapSizeKey();
@@ -2502,38 +2278,133 @@ function collapseSheet(after){
   if(!sheetExpanded){ if(after) after(); return; }
   navCloseOverlay('sheet', ()=> setSheet(false), after);
 }
-(function setupSheetGrip(){
-  let drag = null, swiped = false;
-  sheetGrip.addEventListener('pointerdown', (e)=>{
-    swiped = false;
-    if(infoSheet.classList.contains('info-only')) return;
-    const closed = infoSheet.offsetHeight - sheetGrip.offsetHeight - document.getElementById('map-popover').offsetHeight;
-    drag = {y:e.clientY, dy:0, base: sheetExpanded ? 0 : closed, max:closed};
-    try{ sheetGrip.setPointerCapture(e.pointerId); }catch(err){}
-  });
-  sheetGrip.addEventListener('pointermove', (e)=>{
-    if(!drag) return;
-    drag.dy = e.clientY - drag.y;
-    if(Math.abs(drag.dy) < 8) return;
-    swiped = true;
-    infoSheet.classList.add('dragging');
-    infoSheet.style.transform = `translateY(${Math.min(drag.max, Math.max(0, drag.base + drag.dy))}px)`;
-  });
-  const end = (e)=>{
-    if(!drag) return;
-    const dy = e.type === 'pointercancel' ? 0 : drag.dy;
+/* 지도에 경로가 있거나 찾는 중이면, 아래로 쓸어도 정보창을 닫지 않는다(길이 실수로 지워지지 않게) */
+function isRouteProtected(){
+  const busy = document.getElementById('map-popover-route').disabled && !document.getElementById('map-popover-info').hidden;
+  return !!pendingRoute || busy;
+}
+function toggleSheet(){
+  if(sheetExpanded) collapseSheet(); else expandSheet();
+}
+
+/* 쓸기: 접힌 머리(손잡이 + #map-popover 전체)는 pointer 이벤트로, 펼친 본문은 맨 위에서 아래로 쓸 때만 touch 이벤트로.
+   정보창만 transform으로 따라 움직인다(지도는 정보창의 바깥이라 같이 움직이지 않는다). */
+(function setupSheetDrag(){
+  const card = document.getElementById('map-popover');
+  const SLOP = 8, FAR = 30, FAST = 0.4; // px, px, px/ms
+  let drag = null, blockClick = false;
+
+  function start(x, y, t){
+    blockClick = false;
+    const closed = infoSheet.offsetHeight - sheetGrip.offsetHeight - card.offsetHeight; // 접힘 상태의 translateY
+    drag = {x, y, dy:0, closed, base: sheetExpanded ? 0 : closed, expanded:sheetExpanded, active:false, moved:false, trail:[[y, t]]};
+  }
+  function move(x, y, t){
+    const dx = x - drag.x, dy = y - drag.y;
+    drag.dy = dy;
+    drag.trail.push([y, t]);
+    while(drag.trail.length > 2 && t - drag.trail[0][1] > 100) drag.trail.shift(); // 최근 0.1초로 속도를 잰다
+    if(!drag.active){
+      if(Math.hypot(dx, dy) <= SLOP) return;
+      drag.moved = true; // 이 뒤의 click은 무시한다
+      if(Math.abs(dy) < Math.abs(dx)) return;
+      drag.active = true;
+      infoSheet.classList.add('dragging');
+    }
+    const min = card.dataset.id ? 0 : drag.closed; // 이름만 있는 건물은 펼칠 내용이 없다
+    let pos = Math.max(min, drag.base + dy);
+    if(pos > drag.closed){
+      // 접힘보다 아래: 펼친 상태에서 시작했거나 경로가 있으면 닫히지 않으니 거기서 멈추거나 조금만 따라간다
+      if(drag.expanded) pos = drag.closed;
+      else if(isRouteProtected()) pos = drag.closed + Math.min(24, (pos - drag.closed) * 0.25);
+    }
+    infoSheet.style.transform = `translateY(${pos}px)`;
+  }
+  function end(t, cancelled){
+    const d = drag;
     drag = null;
+    if(!d) return;
+    if(d.moved){ blockClick = true; setTimeout(()=>{ blockClick = false; }, 80); }
+    if(!d.active) return;
     infoSheet.classList.remove('dragging');
     infoSheet.style.transform = '';
-    if(dy < -30) expandSheet();
-    else if(dy > 30) collapseSheet();
+    if(cancelled) return; // 브라우저가 제스처를 가져가면 원래 자리로
+    const [y0, t0] = d.trail[0], [y1, t1] = d.trail[d.trail.length - 1];
+    const v = (t1 > t0 && t - t1 < 100) ? (y1 - y0) / (t1 - t0) : 0; // 멈췄다 떼면 속도 0
+    const up = d.dy < -FAR || (d.dy < -SLOP && v < -FAST);
+    const down = d.dy > FAR || (d.dy > SLOP && v > FAST);
+    if(up) expandSheet();
+    else if(down){
+      if(sheetExpanded){ setSheet(false); navCloseOverlay('sheet', ()=>{}); } // 먼저 접어야 되돌아갔다 내려오지 않는다
+      else if(!isRouteProtected()) closeInfoSheet();
+    }
+  }
+
+  let pointerId = null;
+  const onMove = (e)=>{
+    if(e.pointerId !== pointerId || !drag) return;
+    const was = drag.active;
+    move(e.clientX, e.clientY, e.timeStamp);
+    if(!was && drag.active){ try{ infoSheet.setPointerCapture(pointerId); }catch(err){} }
   };
-  sheetGrip.addEventListener('pointerup', end);
-  sheetGrip.addEventListener('pointercancel', end);
-  sheetGrip.addEventListener('click', ()=>{
-    if(swiped){ swiped = false; return; } // 쓸기 뒤에 따라오는 클릭은 무시
-    if(sheetExpanded) collapseSheet(); else expandSheet();
+  const onUp = (e)=>{ if(e.pointerId === pointerId) finish(e, false); };
+  const onCancel = (e)=>{ if(e.pointerId === pointerId) finish(e, true); };
+  function finish(e, cancelled){
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    pointerId = null;
+    end(e.timeStamp, cancelled);
+  }
+  infoSheet.addEventListener('pointerdown', (e)=>{
+    blockClick = false;
+    if(pointerId !== null || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if(!e.target.closest('#sheet-toggle, #map-popover')) return;
+    start(e.clientX, e.clientY, e.timeStamp);
+    pointerId = e.pointerId;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
   });
+
+  // 펼친 본문: 맨 위에서 아래로 쓸면 접기, 그 밖에는 브라우저의 본문 스크롤에 맡긴다
+  let body = null;
+  sheetMore.addEventListener('touchstart', (e)=>{
+    body = null;
+    if(!sheetExpanded || drag || e.touches.length !== 1) return;
+    for(let el = e.target; el && el !== infoSheet; el = el.parentElement) if(el.scrollTop > 0) return;
+    body = {x:e.touches[0].clientX, y:e.touches[0].clientY, dragging:false};
+  }, {passive:true});
+  sheetMore.addEventListener('touchmove', (e)=>{
+    if(!body) return;
+    const p = e.touches[0];
+    if(!body.dragging){
+      const dx = p.clientX - body.x, dy = p.clientY - body.y;
+      if(e.touches.length !== 1 || dy < 0 || Math.abs(dx) > Math.abs(dy)){
+        if(Math.hypot(dx, dy) > 2) body = null;
+        return;
+      }
+      if(e.cancelable) e.preventDefault(); // 스크롤로 넘어가기 전에 잡는다
+      if(dy <= SLOP) return;
+      start(body.x, body.y, e.timeStamp);
+      body.dragging = true;
+    }
+    if(e.cancelable) e.preventDefault();
+    if(drag) move(p.clientX, p.clientY, e.timeStamp);
+  }, {passive:false});
+  const bodyEnd = (e)=>{
+    if(body && body.dragging) end(e.timeStamp, e.type === 'touchcancel');
+    body = null;
+  };
+  sheetMore.addEventListener('touchend', bodyEnd);
+  sheetMore.addEventListener('touchcancel', bodyEnd);
+
+  // 끌기 뒤의 click은 막고, 번호·이름 영역을 누르면 펼침/접힘
+  infoSheet.addEventListener('click', (e)=>{
+    if(blockClick){ blockClick = false; e.preventDefault(); e.stopPropagation(); return; }
+    if(e.target.closest('.map-popover-badge, .map-popover-body')) toggleSheet();
+  }, true);
+  sheetGrip.addEventListener('click', toggleSheet);
 })();
 document.addEventListener('keydown', (e)=>{
   if(e.key === 'Escape' && sheetExpanded && currentView === 'map' && document.getElementById('side-menu').hidden) collapseSheet();
@@ -2687,7 +2558,8 @@ function hideMapPopover(){
   document.getElementById('map-popover').hidden = true;
   syncSheet();
 }
-document.getElementById('map-popover-close').addEventListener('click', ()=>{
+document.getElementById('map-popover-close').addEventListener('click', closeInfoSheet);
+function closeInfoSheet(){
   hideMapPopover();
   clearRouteOnMap();
   selectedBuilding = null;
@@ -2699,7 +2571,7 @@ document.getElementById('map-popover-close').addEventListener('click', ()=>{
     const st = Object.assign({}, history.state, {b:null});
     history.replaceState(st, '', navHash(st));
   }
-});
+}
 document.getElementById('map-popover-route').addEventListener('click', ()=>{
   const id = document.getElementById('map-popover').dataset.id;
   collapseSheet(()=> startRouteTo(id)); // 펼친 상태에서 누르면 접고 나서 경로를 그린다
@@ -2760,8 +2632,11 @@ function requestUserLocation(){
     return;
   }
   setStatus('현재 위치를 확인하고 있어요...');
+  const locateBtn = document.getElementById('map-locate-btn');
+  locateBtn.setAttribute('aria-busy', 'true');
   navigator.geolocation.getCurrentPosition(
     pos=>{
+      locateBtn.removeAttribute('aria-busy');
       userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
       const acc = Math.round(pos.coords.accuracy);
       const accNote = acc > 100 ? ' (정확도가 낮을 수 있어요)' : '';
@@ -2773,6 +2648,7 @@ function requestUserLocation(){
       if(currentView === 'map') focusUser();
     },
     err=>{
+      locateBtn.removeAttribute('aria-busy');
       setStatus('현재 위치를 확인할 수 없어요. 브라우저의 위치 권한을 허용해주세요.');
     },
     {enableHighAccuracy:true, timeout:10000}
@@ -2844,24 +2720,18 @@ document.getElementById('directions-show-on-map').addEventListener('click', ()=>
 });
 
 /* ---------------- View switching (tabs + programmatic navigation) ---------------- */
-let noticeScrollTop = 0;
 let currentView = 'map';
 
 function switchView(v){
   if(v === currentView) return;
-  const mainEl = document.querySelector('main');
-  if(currentView === 'notice'){ noticeScrollTop = mainEl.scrollTop; }
-
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.view === v));
   document.querySelectorAll('.view').forEach(sec=>sec.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
 
-  mainEl.scrollTop = (v === 'notice') ? noticeScrollTop : 0;
+  document.querySelector('main').scrollTop = 0;
   currentView = v;
   document.getElementById('app').dataset.view = v;
   if(v === 'map'){ setSheet(false); showCampusMap(); }
   if(v === 'directions') drawPreview();
-  if(v === 'notice' && window.updateChipsFade) window.updateChipsFade(); // 숨겨져 있을 땐 폭을 못 재서 보일 때 다시 계산
   navPush();
 }
 
@@ -2872,21 +2742,21 @@ function goBack(){
 }
 
 /* ---------------- 뒤로가기/링크: History API로 화면 상태를 연결 (해시: #/search, #/building/59 ...) ----------------
-   상태 = {v: 화면, b: 선택한 건물 id, o: 열린 오버레이('modal'|'menu'|'sheet'), m: 공지 모달 번호, n: 우리가 쌓은 깊이}
+   상태 = {v: 화면, b: 선택한 건물 id, o: 열린 오버레이('menu'|'sheet'), n: 우리가 쌓은 깊이}
    n === 0 인 첫 항목에서 뒤로가기를 누르면 평소처럼 앱(사이트)을 벗어난다. */
 let navApplying = false; // popstate 복원 중에는 새 히스토리를 쌓지 않는다
 let navAfter = null;     // 오버레이를 뒤로가기로 닫은 직후 이어서 실행할 동작
-const NAV_VIEWS = ['map','search','notice','directions','meditation'];
+const NAV_VIEWS = ['map','search','directions','meditation']; // 없는 화면(예전 #/notice 등)은 지도로
 
 function navHash(s){
   const base = s.b ? `#/building/${encodeURIComponent(s.b)}` : `#/${s.v}`;
   return s.o ? `${base}/${s.o}` : base;
 }
-function navPush(o, m){
+function navPush(o){
   if(navApplying) return;
   const cur = history.state || {};
   // 검색 화면은 건물 선택이 남아 있어도 주소를 #/search로 둔다
-  const next = {v: currentView, b: currentView === 'search' ? null : selectedBuilding, o: o || null, m: (m == null ? null : m)};
+  const next = {v: currentView, b: currentView === 'search' ? null : selectedBuilding, o: o || null};
   if(cur.v === next.v && (cur.b || null) === (next.b || null) && (cur.o || null) === next.o) return;
   next.n = (cur.n || 0) + 1;
   try{ history.pushState(next, '', navHash(next)); }catch(e){}
@@ -2914,9 +2784,9 @@ function applyNav(st){
   navApplying = true;
   try{
     const o = st.o || null;
-    if(o !== 'modal') hideNoticeModal();
     if(o !== 'menu' && !sideMenu.hidden) hideSideMenu();
-    if(st.v && st.v !== currentView) switchView(st.v);
+    const view = NAV_VIEWS.includes(st.v) ? st.v : 'map';
+    if(view !== currentView) switchView(view);
     const wantB = st.b || null;
     const card = document.getElementById('map-popover');
     if(wantB !== selectedBuilding){
@@ -2927,21 +2797,16 @@ function applyNav(st){
       if(!wantB) hideMapPopover();
     }
     // 지도 화면의 건물 선택에는 항상 정보창이 따라온다
-    if(wantB && st.v === 'map' && (card.hidden || card.dataset.id !== wantB)){
+    if(wantB && view === 'map' && (card.hidden || card.dataset.id !== wantB)){
       showMapPopoverContent(wantB);
       focusBuilding(wantB);
     }
     setSheet(o === 'sheet');
-    if(o === 'modal' && st.m != null && NOTICES[st.m]) openNoticeModal(st.m);
     if(o === 'menu' && sideMenu.hidden) openSideMenu();
   } finally {
     navApplying = false;
   }
 }
-
-document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=> switchView(btn.dataset.view));
-});
 
 /* ---------------- Toast (lightweight, non-blocking status message) ---------------- */
 let toastTimer = null;
@@ -2988,7 +2853,7 @@ function openSideMenu(){
     sideMenu.classList.add('open');
     sideMenuBackdrop.classList.add('open');
   });
-  document.getElementById('side-menu-close').focus();
+  document.getElementById('side-menu-close').focus({preventScroll:true}); // 아직 화면 밖이라 그냥 focus하면 화면이 옆으로 밀린다
   navPush('menu');
 }
 function closeSideMenu(){
@@ -3313,11 +3178,6 @@ document.addEventListener('visibilitychange', ()=>{
 medUpdateDisplay();
 
 /* ---------------- Init ---------------- */
-document.getElementById('notice-modal').addEventListener('click', (e)=>{
-  if(e.target.id === 'notice-modal') closeNoticeModal();
-});
-renderChips();
-loadNotices();
 renderBuildings();
 renderMap();
 renderRecentSearches();
@@ -3342,20 +3202,6 @@ document.addEventListener('keydown', (e)=>{
     }
   }
 });
-
-/* ---------------- 공지 칩 줄: 스크롤 가능하면 끝 그라데이션으로 알려주기 ---------------- */
-(function chipsFade(){
-  const el = document.getElementById('chips');
-  function upd(){
-    el.classList.toggle('scrollable', el.scrollWidth > el.clientWidth + 2);
-    el.classList.toggle('chips-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
-  }
-  el.addEventListener('scroll', upd, {passive:true});
-  window.addEventListener('resize', upd);
-  document.getElementById('chips-more').addEventListener('click', ()=> el.scrollTo({left:el.scrollWidth, behavior:'smooth'}));
-  window.updateChipsFade = upd;
-  upd();
-})();
 
 /* ---------------- History 연결 시작 (뒤로가기·링크 진입) ---------------- */
 window.addEventListener('popstate', (e)=>{
