@@ -938,6 +938,13 @@
   #view-map .sheet .map-popover-close::before{ inset:-7px; }
   #view-map .sheet .map-popover-close .ic-line{ width:18px; height:18px; }
   #view-map .sheet .map-popover-body{ display:flex; flex-direction:column; justify-content:center; min-height:36px; padding-right:44px; }
+  /* 별(즐겨찾기): ✕ 왼쪽. 보이는 원 36px, 누르는 영역 48px */
+  #view-map .sheet .map-popover-fav{ position:absolute; top:2px; right:56px; width:36px; height:36px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--bg); color:var(--ink); cursor:pointer; }
+  #view-map .sheet .map-popover-fav::before{ content:""; position:absolute; inset:-7px; }
+  #view-map .sheet .map-popover-fav[hidden]{ display:none; }
+  .map-popover-fav .ic-line{ width:20px; height:20px; }
+  .map-popover-fav[aria-pressed="true"] .ic-line{ fill:#e0b04c; stroke:#e0b04c; }
+  #view-map .sheet:not(.info-only) .map-popover-body{ padding-right:92px; }
   .sheet-more{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
   .sheet.info-only .sheet-more{ display:none; }
   .sheet .detail{ margin:0; padding:4px 16px calc(20px + var(--safe-b)); background:transparent; border:0; border-radius:0; box-shadow:none; }
@@ -962,9 +969,28 @@
   #search-intro[hidden]{ display:none; }
   #search-intro .home-nearby, #search-intro .home-recent{ margin-top:14px; }
 
+  /* 첫 화면의 즐겨찾기 줄: 별을 누른 건물이 있을 때만 검색창 아래에 보인다 */
+  #view-map .map-favs{
+    position:absolute; top:calc(58px + env(safe-area-inset-top,0px)); left:0; z-index:1000; box-sizing:border-box; width:max-content; max-width:100%;
+    display:flex; gap:6px; padding:5px 8px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+  }
+  #view-map .map-favs::-webkit-scrollbar{ display:none; }
+  #view-map .map-favs[hidden], #view-map .map-outer.trip .map-favs, #view-map .map-outer.sheet-expanded .map-favs{ display:none; }
+  .map-fav{
+    flex:none; position:relative; display:flex; align-items:center; gap:5px; height:34px; padding:0 13px 0 10px; cursor:pointer; white-space:nowrap;
+    border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--surface); box-shadow:var(--float-shadow); color:var(--ink);
+    font-size:13px; font-weight:600; font-family:'Noto Sans KR', sans-serif;
+  }
+  .map-fav::before{ content:""; position:absolute; inset:-5px -3px; } /* 누르는 높이 44px */
+  .map-fav .ic-line{ width:15px; height:15px; margin:0; fill:#e0b04c; stroke:#e0b04c; }
+  .campus-map .bldg-label.fav .full::before{ content:"★"; margin-right:3px; color:#a06a10; }
+  #search-intro .home-favs .home-recent-chip{ color:var(--ink); }
+
   /* 지도 위 안내는 검색창(또는 길찾기 패널) 아래 */
   #view-map .map-locate-status, #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); }
   #view-map .map-outer.trip .map-locate-status, #view-map .map-outer.trip .map-notice{ top:calc(112px + env(safe-area-inset-top,0px)); }
+
+  #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-locate-status, #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-notice{ top:calc(108px + env(safe-area-inset-top,0px)); }
 
   /* ---- 길찾기 패널: 검색창 자리, 두 줄(높이 100px) ---- */
   #view-map .route-panel{
@@ -997,6 +1023,19 @@
   .map-popover-info .small{ margin-left:4px; }
   #map-popover.route-summary .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 2px; font-size:12.5px; }
   #view-map #route-calc{ flex:none; width:100%; }
+  /* 길 신고: 시간 오른쪽에 작게 */
+  #map-popover.has-report .map-popover-info{ flex:1 1 0; width:auto; min-width:0; text-align:left; }
+  #map-popover.has-report .map-popover-info.has-big{ flex-wrap:wrap; justify-content:flex-start; padding-left:6px; row-gap:0; }
+  #route-report{
+    flex:none; position:relative; align-self:center; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--bg); color:var(--ink);
+    font-size:12px; font-weight:600; font-family:'Noto Sans KR', sans-serif; cursor:pointer;
+  }
+  #route-report::before{ content:""; position:absolute; inset:-6px -4px; } /* 누르는 높이 44px */
+  #route-report[hidden]{ display:none; }
+  .feedback-route{ display:flex; align-items:flex-start; gap:6px; margin-bottom:10px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--bg); font-size:13px; font-weight:600; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
+  .feedback-route span{ flex:1; min-width:0; }
+  .feedback-route[hidden], .feedback-type-row[hidden]{ display:none; }
+  .side-menu-feedback-text, .side-menu-feedback-email{ font-size:16px; } /* 아이폰에서 누를 때 화면이 확대되지 않게 */
 
   /* ---- 출발지·도착지 고르기 ---- */
   .pick-bar[hidden]{ display:none; }
@@ -1044,7 +1083,8 @@
         <button class="side-menu-action" id="clear-photos-btn">저장된 건물 사진 전체 삭제</button>
       </section>
       <section class="side-menu-section">
-        <h3>피드백 보내기</h3>
+        <h3 id="feedback-title">피드백 보내기</h3>
+        <div class="feedback-route" id="feedback-route" hidden><span id="feedback-route-text"></span></div>
         <div class="feedback-type-row" id="feedback-type-row">
           <button type="button" class="feedback-type-btn active" data-type="버그 신고">버그 신고</button>
           <button type="button" class="feedback-type-btn" data-type="기능 제안">기능 제안</button>
@@ -1096,6 +1136,7 @@
           <button type="button" class="route-field" id="route-to"><span class="route-dot end" aria-hidden="true"></span><span class="route-key">도착</span><span class="route-val"></span></button>
           <button type="button" class="route-icon" id="route-swap" aria-label="출발지와 도착지 바꾸기" title="바꾸기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5"/></svg></button>
         </div>
+        <div class="map-favs" id="map-favs" role="group" aria-label="즐겨찾기" hidden></div>
         <p class="map-locate-status" id="map-locate-status" role="status"></p>
         <span class="beta-badge">시험판</span>
         <div class="map-controls">
@@ -1109,6 +1150,7 @@
         <div class="sheet" id="sheet" hidden>
         <button type="button" class="sheet-grip" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-more" aria-label="상세 펼치기"><span aria-hidden="true"></span></button>
         <div class="map-popover" id="map-popover" hidden>
+          <button type="button" class="map-popover-fav" id="map-popover-fav" aria-label="즐겨찾기" aria-pressed="false" title="즐겨찾기" hidden><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg></button>
           <button class="map-popover-close" id="map-popover-close" aria-label="닫기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <div class="map-popover-badge" id="map-popover-badge"></div>
           <div class="map-popover-body">
@@ -1116,6 +1158,7 @@
             <div class="map-popover-sub" id="map-popover-sub"></div>
           </div>
           <p class="map-popover-info" id="map-popover-info" role="status" hidden></p>
+          <button type="button" id="route-report" hidden>이 길 이상해요</button>
           <div class="map-popover-actions">
             <button class="map-popover-btn" id="map-popover-from">출발</button>
             <button class="map-popover-btn primary" id="map-popover-to">도착</button>
@@ -1181,6 +1224,10 @@
       <div id="search-intro">
         <button class="home-action-btn" id="home-locate-btn">📍 가까운 건물 보기</button>
         <p class="home-locate-status" id="home-locate-status" role="status"></p>
+        <div class="home-recent home-favs" id="home-favs" hidden>
+          <div class="section-label">즐겨찾기</div>
+          <div class="home-recent-list" id="home-favs-list"></div>
+        </div>
         <div class="home-recent" id="home-recent" hidden>
           <div class="section-label">최근 검색</div>
           <div class="home-recent-list" id="home-recent-list"></div>
@@ -1368,6 +1415,11 @@ const ILLUSTRATIONS = {
 
 let userPos = null;
 let selectedBuilding = null;
+let favs = []; // 즐겨찾기한 건물 id
+try{
+  const saved = JSON.parse(localStorage.getItem('wku_favs') || '[]');
+  if(Array.isArray(saved)) favs = [...new Set(saved)].filter(id=> BUILDINGS.some(b=> b.id === id));
+}catch(e){}
 
 function toRad(d){ return d*Math.PI/180; }
 
@@ -1628,7 +1680,7 @@ function fitCampus(){
   // 위의 검색창과 아래 정보창이 덮는 만큼은 비워 둔다
   const card = document.getElementById('map-popover');
   const sheetH = card.hidden ? 0 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight;
-  campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6,60], paddingBottomRight:[6, sheetH + 18], animate:false});
+  campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6, favs.length ? 102 : 60], paddingBottomRight:[6, sheetH + 18], animate:false});
   campusHome = {c:campusMap.getCenter(), z:campusMap.getZoom()};
   syncHomeButton();
 }
@@ -1696,19 +1748,20 @@ function labelWidth(text){
 /* 가까이 보면 모든 건물을 이름으로, 자리가 없으면 번호로, 그래도 겹치면 숨긴다. 멀리서는 대표 건물 이름만 */
 function layoutLabels(){
   const z = campusMap.getZoom(), near = z >= LABEL_ZOOM, placed = [];
-  const order = [...new Set([selectedBuilding, ...(trip ? [trip.to, trip.from] : []), ...LANDMARKS, ...BUILDINGS.map(b=>b.id)])].filter(id=> campusLayers[id]);
+  const order = [...new Set([selectedBuilding, ...(trip ? [trip.to, trip.from] : []), ...favs, ...LANDMARKS, ...BUILDINGS.map(b=>b.id)])].filter(id=> campusLayers[id]);
   for(const id of order){
-    const tip = campusLayers[id].getTooltip(), el = tip.getElement();
+    const tip = campusLayers[id].getTooltip(), el = tip.getElement(), fav = favs.includes(id);
     if(!el) continue;
+    el.classList.toggle('fav', fav);
     const c = campusMap.project(tip.getLatLng(), z), below = tip.options.direction === 'bottom';
     const fit = (text)=>{
-      const w = labelWidth(text)/2, y = c.y + (below ? 15 : hasPin(id) ? 13 : 0);
+      const w = (labelWidth(text) + (fav ? 14 : 0))/2, y = c.y + (below ? 15 : hasPin(id) ? 13 : 0);
       const r = {l:c.x - w, r:c.x + w, t:y - 10, b:y + 10};
       if(id !== selectedBuilding && placed.some(o=> o.l < r.r && o.r > r.l && o.t < r.b && o.b > r.t)) return false;
       placed.push(r);
       return true;
     };
-    const wanted = id === selectedBuilding || near || hasPin(id) || (!pendingRoute && LANDMARKS.includes(id));
+    const wanted = id === selectedBuilding || near || hasPin(id) || (!pendingRoute && (fav || LANDMARKS.includes(id)));
     const asName = wanted && fit(findBuilding(id).name);
     const asNum = wanted && !asName && near && fit(id);
     el.classList.toggle('lb-name', asName);
@@ -2666,7 +2719,8 @@ function setCardInfo(msg){
   el.hidden = !msg;
 }
 function resetCard(){
-  document.getElementById('map-popover').classList.remove('route-summary');
+  document.getElementById('map-popover').classList.remove('route-summary', 'has-report');
+  document.getElementById('route-report').hidden = true;
   setCardInfo('');
   document.getElementById('route-calc').hidden = true;
   document.getElementById('map-popover-apps').hidden = true;
@@ -2729,6 +2783,8 @@ function presentTrip(v){
     card.classList.add('route-summary');
     setCardInfo(v.info || v.msg);
     document.getElementById('route-calc').hidden = !v.needCalc;
+    document.getElementById('route-report').hidden = !v.route;
+    card.classList.toggle('has-report', !!v.route);
     if(v.links){
       for(const key of ['google','kakao','naver']) document.getElementById('card-open-' + key).href = v.links[key];
       document.getElementById('map-popover-apps').hidden = false;
@@ -2800,11 +2856,10 @@ async function computeRoute(seq, key, from, to){
   const a = point(from), z = point(to);
   const result = await getWalkingRoute(a, z);
   if(seq !== tripSeq) return;
-  const prefix = from === 'me' ? '내 위치에서 ' : to === 'me' ? '내 위치까지 ' : '';
   // 지도 앱 링크에는 내 좌표를 넣지 않는다. 내 위치가 도착지면 링크를 만들지 않는다.
   const links = to === 'me' ? null : from === 'me' ? destinationLinks(findBuilding(to)) : buildRouteMapLinks(findBuilding(from), findBuilding(to));
   tripDone = {key, links, route:{result, from:a, to:z}, walk:from === 'me' ? createWalk(result, z) : null,
-    info:{pre:'도보 약', big:`${result.walkMinutes}분`, small:`${prefix}${formatMeters(result.distance)}${result.isReal ? '' : ' (직선거리 추정)'}${accNote}`}};
+    info:{pre:'도보 약', big:`${result.walkMinutes}분`, small:`${formatMeters(result.distance)}${result.isReal ? '' : ' (직선거리 추정)'}${accNote}`}};
   presentTrip(tripDone);
   syncWakeLock();
 }
@@ -3012,6 +3067,7 @@ function setPopoverMode(infoOnly){
   resetCard();
   document.getElementById('map-popover-badge').hidden = infoOnly;
   document.querySelector('#map-popover .map-popover-actions').hidden = infoOnly;
+  document.getElementById('map-popover-fav').hidden = infoOnly;
 }
 function clearOsmHighlight(){
   document.querySelectorAll('#campus-leaflet path.osm-shape.selected').forEach(el=> el.classList.remove('selected'));
@@ -3034,6 +3090,7 @@ function showMapPopoverContent(id){
   if(!b) return;
   clearOsmHighlight();
   setPopoverMode(false);
+  syncFavButton(id);
   document.getElementById('map-popover-badge').textContent = b.id;
   document.getElementById('map-popover-name').textContent = b.name;
   document.getElementById('map-popover-sub').textContent = subText(b);
@@ -3084,21 +3141,50 @@ function pushRecentSearch(b){
   }catch(e){}
   renderRecentSearches();
 }
-function renderRecentSearches(){
-  let list = [];
-  try{ list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]'); }catch(e){}
-  const wrap = document.getElementById('home-recent');
-  const listEl = document.getElementById('home-recent-list');
-  if(!list.length){ wrap.hidden = true; return; }
-  wrap.hidden = false;
+function renderBuildingChips(wrapId, list){
+  const wrap = document.getElementById(wrapId), listEl = document.getElementById(wrapId + '-list');
+  wrap.hidden = !list.length;
   listEl.innerHTML = list.map(b=>{
-    const noPos = picking && !(findBuilding(b.id) || {}).lat;
+    const noPos = picking && b.lat == null;
     return `<button class="home-recent-chip" data-id="${b.id}" ${noPos ? 'disabled' : ''}>${b.name}${noPos ? ' (위치 준비 중)' : ''}</button>`;
   }).join('');
   listEl.querySelectorAll('.home-recent-chip').forEach(el=>{
     el.addEventListener('click', ()=> openBuilding(el.dataset.id));
   });
 }
+function renderRecentSearches(){
+  let list = [];
+  try{ list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]'); }catch(e){}
+  renderBuildingChips('home-recent', list.map(x=> findBuilding(x.id)).filter(Boolean));
+  renderBuildingChips('home-favs', favs.map(findBuilding));
+}
+
+/* ---------------- 즐겨찾기: 이 기기에만 저장한다(건물 id 목록, 추가한 순서) ---------------- */
+function renderFavs(){
+  const row = document.getElementById('map-favs');
+  row.hidden = !favs.length;
+  document.querySelector('.map-outer').classList.toggle('has-favs', !!favs.length);
+  row.innerHTML = favs.map(id=> `<button type="button" class="map-fav" data-id="${id}"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg>${findBuilding(id).name}</button>`).join('');
+  row.querySelectorAll('.map-fav').forEach(el=> el.addEventListener('click', ()=> openBuilding(el.dataset.id)));
+  renderRecentSearches();
+  refreshLabels();
+}
+function syncFavButton(id){
+  const btn = document.getElementById('map-popover-fav'), on = favs.includes(id);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.title = on ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기';
+}
+document.getElementById('map-popover-fav').addEventListener('click', ()=>{
+  const id = document.getElementById('map-popover').dataset.id;
+  if(!id) return;
+  const on = !favs.includes(id), next = on ? [...favs, id] : favs.filter(x=> x !== id);
+  try{ localStorage.setItem('wku_favs', JSON.stringify(next)); }
+  catch(e){ showToast('이 브라우저에는 저장할 수 없어요.'); return; }
+  favs = next;
+  syncFavButton(id);
+  renderFavs();
+  showMapStatus(on ? '즐겨찾기에 넣었어요.' : '즐겨찾기에서 뺐어요.', 2500); // 아래쪽 알림은 출발·도착 버튼을 가린다
+});
 
 /* ---------------- 지도 컨트롤 (확대/축소/전체 보기) ---------------- */
 (function setupMapControls(){
@@ -3108,11 +3194,11 @@ function renderRecentSearches(){
 })();
 
 let mapStatusTimer = null; // 지도 위 위치 안내는 잠시 뒤 지운다
-function showMapStatus(msg){
+function showMapStatus(msg, ms = 6000){
   const el = document.getElementById('map-locate-status');
   el.textContent = msg;
   clearTimeout(mapStatusTimer);
-  mapStatusTimer = setTimeout(()=>{ el.textContent = ''; }, 6000);
+  mapStatusTimer = setTimeout(()=>{ el.textContent = ''; }, ms);
 }
 function requestUserLocation(){
   const homeStatus = document.getElementById('home-locate-status');
@@ -3341,10 +3427,30 @@ function hideSideMenu(){
   setTimeout(()=>{
     sideMenu.hidden = true;
     sideMenuBackdrop.hidden = true;
+    if(reportRoute){ setReportRoute(''); document.querySelector('.side-menu-body').scrollTop = 0; }
   }, 280);
-  document.getElementById('menu-btn').focus();
+  document.getElementById(reportRoute ? 'route-report' : 'menu-btn').focus({preventScroll:true});
 }
 document.getElementById('menu-btn').addEventListener('click', openSideMenu);
+
+/* 길 신고: 피드백 칸에 출발·도착 건물을 미리 적어 연다. 내 위치가 들어간 길은 좌표도 거리도 넣지 않는다 */
+let reportRoute = '';
+function setReportRoute(text){
+  reportRoute = text;
+  document.getElementById('feedback-title').textContent = text ? '이 길 이상해요' : '피드백 보내기';
+  document.getElementById('feedback-route').hidden = !text;
+  document.getElementById('feedback-route-text').textContent = text;
+  document.getElementById('feedback-type-row').hidden = !!text;
+  document.getElementById('feedback-text').placeholder = text ? '어디가 이상한가요? 예: 건물 뒤로 바로 가는 길이 있어요' : '불편한 점이나 추가했으면 하는 기능을 자유롭게 적어주세요.';
+}
+document.getElementById('route-report').addEventListener('click', ()=>{
+  if(!trip || !tripDone) return;
+  const r = tripDone.route.result, me = trip.from === 'me' || trip.to === 'me';
+  setReportRoute(`${slotLabel(trip.from)} → ${slotLabel(trip.to)}${me ? '' : ` (${formatMeters(r.distance)}, ${r.walkMinutes}분)`}`);
+  openSideMenu();
+  const body = document.querySelector('.side-menu-body');
+  body.scrollTop += document.getElementById('feedback-title').getBoundingClientRect().top - body.getBoundingClientRect().top - 16;
+});
 document.getElementById('side-menu-close').addEventListener('click', closeSideMenu);
 sideMenuBackdrop.addEventListener('click', closeSideMenu);
 document.addEventListener('keydown', (e)=>{
@@ -3389,12 +3495,13 @@ document.getElementById('feedback-send-btn').addEventListener('click', async ()=
   const textEl = document.getElementById('feedback-text');
   const emailEl = document.getElementById('feedback-email');
   const text = textEl.value.trim();
-  if(!text){ showToast('내용을 입력해주세요.'); return; }
+  const route = reportRoute;
+  if(!text){ showToast(route ? '어디가 이상한지 한 줄만 적어주세요.' : '내용을 입력해주세요.'); return; }
   const btn = document.getElementById('feedback-send-btn');
   btn.disabled = true;
   btn.textContent = '보내는 중...';
   try{
-    const payload = { type: feedbackType, message: text };
+    const payload = route ? { type: '길 오류', message: `${route}\n${text}` } : { type: feedbackType, message: text };
     const emailVal = emailEl.value.trim();
     if(emailVal) payload.email = emailVal;
     const res = await fetch(FORMSPREE_ENDPOINT, {
@@ -3406,6 +3513,7 @@ document.getElementById('feedback-send-btn').addEventListener('click', async ()=
     showToast('피드백을 보냈어요. 감사합니다!');
     textEl.value = '';
     emailEl.value = '';
+    if(route && reportRoute === route) closeSideMenu(); // 보던 길로 돌아간다
   }catch(e){
     console.warn('피드백 전송 실패', e);
     showToast('전송에 실패했어요. 잠시 후 다시 시도해주세요.');
@@ -3655,7 +3763,7 @@ medUpdateDisplay();
 /* ---------------- Init ---------------- */
 renderBuildings();
 renderMap();
-renderRecentSearches();
+renderFavs();
 
 /* ---------------- 접근성: role="button"인 div(건물 행·지도 핀)를 키보드로 조작 ---------------- */
 document.addEventListener('keydown', (e)=>{
