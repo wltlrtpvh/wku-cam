@@ -408,17 +408,17 @@
   .campus-map .bldg-dot.selected::before{ background:#b8433a; border-color:#fff; transform:scale(1.35); }
   .campus-map .bldg-dot:focus-visible{ outline:2px solid #2f6fd6; border-radius:50%; }
   /* 이름표: layoutLabels()가 겹치지 않게 이름(lb-name)·번호(lb-num)·숨김을 정한다 */
-  .campus-map .leaflet-tooltip.bldg-label{
-    display:none; padding:1px 5px; border:0; box-shadow:none; background:rgba(255,255,255,0.9);
-    font-size:11px; font-weight:600; font-family:'Noto Sans KR', sans-serif; line-height:15px; color:#16171c;
-  }
+  .campus-map .leaflet-tooltip.bldg-label{ width:0; height:0; padding:0; border:0; background:none; box-shadow:none; opacity:1 !important; }
   .campus-map .leaflet-tooltip.bldg-label::before{ display:none; }
-  .campus-map .leaflet-tooltip.bldg-label.lb-name, .campus-map .leaflet-tooltip.bldg-label.lb-num,
-  .campus-map .leaflet-tooltip.bldg-label.show-name{ display:block; }
+  .campus-map .bldg-label span{
+    display:none; position:absolute; left:0; top:0; transform:translate(-50%, -50%); padding:1px 5px; border-radius:3px; background:rgba(255,255,255,0.9);
+    font-size:11px; font-weight:600; font-family:'Noto Sans KR', sans-serif; line-height:15px; color:#16171c; white-space:nowrap;
+  }
+  .campus-map .bldg-label.leaflet-tooltip-bottom span{ transform:translate(-50%, 0); }
+  .campus-map .bldg-label.lb-name .full, .campus-map .bldg-label.lb-num .num, .campus-map .bldg-label.show-name .full{ display:block; }
+  .campus-map .bldg-label.show-name .num{ display:none; }
   .campus-map .leaflet-tooltip.bldg-label.show-name{ z-index:1; }
   .campus-map .leaflet-tooltip.bldg-label.leaflet-tooltip-center.under-pin{ top:13px; } /* 출발·도착 핀 끝에 이름이 가리지 않게 */
-  .campus-map .bldg-label .full, .campus-map .bldg-label.lb-name .num, .campus-map .bldg-label.show-name .num{ display:none; }
-  .campus-map .bldg-label.lb-name .full, .campus-map .bldg-label.show-name .full{ display:inline; }
   .campus-map path.user-acc{ fill:#2f6fd6; fill-opacity:0.12; stroke:#2f6fd6; stroke-width:1; }
   .user-pin::after{
     content:""; position:absolute; left:13px; top:13px; width:18px; height:18px; box-sizing:border-box;
@@ -1058,7 +1058,7 @@
       </section>
       <section class="side-menu-section">
         <h3>위치 정보 안내</h3>
-        <p class="side-menu-hint side-menu-disclaimer">내 위치를 켜면 이 화면을 보는 동안 위치를 계속 확인해요. 길은 이 기기 안에서 계산해요. 내 좌표를 서버로 보내거나 저장하지 않아요. 지도 그림은 OpenStreetMap에서 불러와요.</p>
+        <p class="side-menu-hint side-menu-disclaimer">내 위치를 켜면 이 화면을 보는 동안 위치를 계속 확인하고, 길찾기 중에는 화면이 꺼지지 않게 해요. 길은 이 기기 안에서 계산해요. 내 좌표를 서버로 보내거나 저장하지 않아요. 지도 그림은 OpenStreetMap에서 불러와요.</p>
       </section>
       <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스예요. 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
@@ -1383,7 +1383,7 @@ function haversine(lat1,lon1,lat2,lon2){
    campus-walk.json(OSM의 걷는 길, ODbL, 정적 파일)에서 가장 짧은 길을 찾는다. 외부 서비스로 좌표를 보내지 않는다.
    길 데이터를 못 불러오거나 데이터 범위 밖이면 직선거리 추정으로 대체하되,
    결과에는 반드시 "추정"이라고 표시해서 실제 경로처럼 속이지 않는다. */
-const WALK_DATA_URL = 'campus-walk.json';
+const WALK_DATA_URL = 'campus-walk.json?v=2'; // 자료를 바꾸면 숫자를 올린다(브라우저에 남은 예전 자료를 쓰지 않게)
 const MAX_SNAP_M = 300; // 가장 가까운 길이 이보다 멀면 데이터 범위 밖으로 본다
 let walkGraphPromise = null;
 
@@ -1397,7 +1397,7 @@ function loadWalkGraph(){
   return walkGraphPromise;
 }
 
-/* n: [위도차, 경도차, ...] 1e-6도 정수 차분 / w: 길마다 [노드번호 차분...] */
+/* n: [위도차, 경도차, ...] 1e-6도 정수 차분 / w: 길마다 [노드번호 차분...] / b: 건물·물 외곽선마다 [위도차, 경도차, ...] 1e-5도 */
 function parseWalkGraph(data){
   const lat = [], lng = [], adj = [], edges = [];
   let a = 0, o = 0;
@@ -1417,73 +1417,132 @@ function parseWalkGraph(data){
       prev = id;
     }
   }
-  return {lat, lng, adj, edges};
+  const blocks = (data.b || []).map(d=>{
+    const pts = [];
+    let y = 0, x = 0;
+    for(let i=0; i<d.length; i+=2){ y += d[i]; x += d[i+1]; pts.push([y/1e5, x/1e5]); }
+    const ys = pts.map(p=>p[0]), xs = pts.map(p=>p[1]);
+    return {pts, s:Math.min(...ys), n:Math.max(...ys), w:Math.min(...xs), e:Math.max(...xs)};
+  });
+  return {lat, lng, adj, edges, blocks};
 }
 
-/* 점에서 가장 가까운 길 위의 지점 */
+/* 점에서 걸어 나갈 수 있는 길 위의 지점들. 가장 가까운 길 하나만 쓰면 크게 돌아가는 일이 있어 주변 길을 함께 본다.
+   건물 안의 점이면 건물 벽부터 길까지의 거리로 고른다(큰 건물은 가운데에서 길이 멀다).
+   다른 건물이나 물을 가로질러야 닿는 길은 뺀다(모두 막히면 가장 가까운 길 하나를 쓴다). */
+const SNAP_EXTRA_M = 30, SNAP_RANGE_M = 45; // 가장 가까운 길보다 이만큼 더 먼 길까지, 최대 이 거리까지
+const SNAP_SEARCH_M = 120;                  // 후보를 찾는 범위(건물 안에서 걷는 거리 포함)
+const OFF_ROAD_COST = 2;                  // 길이 아닌 곳은 되도록 짧게 걷도록 더 멀게 친다
 function snapToWalk(g, p){
   const ky = 111195, kx = ky*Math.cos(toRad(p.lat)); // 좁은 범위라 평면으로 계산해도 된다
-  let best = null, bestD = Infinity;
-  for(const [a, b, len] of g.edges){
+  let nearest = null;
+  const all = [];
+  g.edges.forEach(([a, b, len], edge)=>{
     const ax = (g.lng[a]-p.lng)*kx, ay = (g.lat[a]-p.lat)*ky;
-    const dx = (g.lng[b]-g.lng[a])*kx, dy = (g.lat[b]-g.lat[a])*ky;
-    const l2 = dx*dx + dy*dy;
+    const dx = (g.lng[b]-g.lng[a])*kx, dy = (g.lat[b]-g.lat[a])*ky, l2 = dx*dx + dy*dy;
     const t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0;
-    const x = ax + t*dx, y = ay + t*dy, d = x*x + y*y;
-    if(d < bestD){ bestD = d; best = {a, b, len, t}; }
+    const x = ax + t*dx, y = ay + t*dy, gap = Math.hypot(x, y);
+    if(nearest && gap > SNAP_SEARCH_M && gap >= nearest.gap) return;
+    const s = {edge, a, b, len, t, gap, x, y, lat:g.lat[a] + (g.lat[b]-g.lat[a])*t, lng:g.lng[a] + (g.lng[b]-g.lng[a])*t};
+    if(!nearest || gap < nearest.gap) nearest = s;
+    all.push(s);
+  });
+  const rings = g.blocks.filter(r=> r.s < p.lat + 0.0012 && r.n > p.lat - 0.0012 && r.w < p.lng + 0.0014 && r.e > p.lng - 0.0014)
+    .map(r=> r.pts.map(([lat, lng])=>[(lng-p.lng)*kx, (lat-p.lat)*ky]));
+  const own = rings.filter(holdsOrigin), others = rings.filter(r=> !own.includes(r));
+  for(const s of all){
+    s.out = s.gap*(1 - Math.max(0, ...own.map(r=> lastCrossing(s.x, s.y, r)))); // 건물 밖에서 걷는 거리
+    s.cost = s.gap + s.out*(OFF_ROAD_COST - 1);
   }
-  best.gap = Math.sqrt(bestD);
-  best.lat = g.lat[best.a] + (g.lat[best.b]-g.lat[best.a])*best.t;
-  best.lng = g.lng[best.a] + (g.lng[best.b]-g.lng[best.a])*best.t;
-  return best;
+  const open = all.filter(s=> !others.some(r=> lastCrossing(s.x, s.y, r)));
+  if(!open.length) return [nearest];
+  const least = Math.min(...open.map(s=> s.out));
+  const limit = Math.max(least, Math.min(least + SNAP_EXTRA_M, SNAP_RANGE_M));
+  return open.filter(s=> s.out <= limit);
+}
+function holdsOrigin(r){
+  let inside = false;
+  for(let i=0, j=r.length-1; i<r.length; j=i++){
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if((yi > 0) !== (yj > 0) && 0 < (xj-xi)*(0-yi)/(yj-yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/* 원점에서 (x, y)로 가는 직선이 외곽선과 마지막으로 만나는 곳(0~1). 만나지 않으면 0 */
+function lastCrossing(x, y, r){
+  let last = 0;
+  for(let i=1; i<r.length; i++){
+    const [ax, ay] = r[i-1], dx = r[i][0]-ax, dy = r[i][1]-ay, det = x*dy - y*dx;
+    if(!det) continue;
+    const u = (ax*dy - ay*dx)/det, v = (ax*y - ay*x)/det;
+    if(u > last && u < 1 && v >= 0 && v <= 1) last = u;
+  }
+  return last;
 }
 
-/* 다익스트라(이진 힙). 결과: {distance(m), geometry([[lng,lat],...])} 또는 null */
+/* 다익스트라(이진 힙). 결과: {distance(m, 길까지 걷는 거리 포함), geometry([[lng,lat],...])} 또는 null */
 function findWalkingPath(g, from, to){
-  const s = snapToWalk(g, from), e = snapToWalk(g, to);
-  if(s.gap > MAX_SNAP_M || e.gap > MAX_SNAP_M) return null;
-  const ends = [[s.lng, s.lat], [e.lng, e.lat]];
-  if(s.a === e.a && s.b === e.b) return {distance:Math.abs(s.t - e.t)*s.len, geometry:ends}; // 같은 길 토막 위
+  const starts = snapToWalk(g, from), ends = snapToWalk(g, to);
+  const tooFar = (list)=> Math.min(...list.map(s=> s.gap)) > MAX_SNAP_M;
+  if(tooFar(starts) || tooFar(ends)) return null;
 
+  let best = Infinity, last = null; // last: {s, e} 같은 길 토막 위 | {v, e} 노드 v를 지나 e로
+  for(const s of starts) for(const e of ends){
+    if(s.edge !== e.edge) continue;
+    const d = s.cost + e.cost + Math.abs(s.t - e.t)*s.len;
+    if(d < best){ best = d; last = {s, e}; }
+  }
+  const exits = new Map(); // 노드 -> [남은 비용, 도착 지점]
+  for(const e of ends) for(const [v, d] of [[e.a, e.t*e.len], [e.b, (1-e.t)*e.len]]){
+    const cost = d + e.cost;
+    if(!exits.has(v) || cost < exits.get(v)[0]) exits.set(v, [cost, e]);
+  }
   const dist = new Float64Array(g.lat.length).fill(Infinity), prev = new Int32Array(g.lat.length).fill(-1);
-  const heap = []; // [거리, 노드]
+  const heap = []; // [비용, 노드]
   const push = (d, v)=>{
     let i = heap.length; heap.push(null);
     while(i){ const p = (i-1) >> 1; if(heap[p][0] <= d) break; heap[i] = heap[p]; i = p; }
     heap[i] = [d, v];
   };
   const pop = ()=>{
-    const top = heap[0], last = heap.pop();
+    const top = heap[0], tail = heap.pop();
     if(heap.length){
       let i = 0;
       for(;;){
         let c = 2*i + 1;
         if(c >= heap.length) break;
         if(c+1 < heap.length && heap[c+1][0] < heap[c][0]) c++;
-        if(heap[c][0] >= last[0]) break;
+        if(heap[c][0] >= tail[0]) break;
         heap[i] = heap[c]; i = c;
       }
-      heap[i] = last;
+      heap[i] = tail;
     }
     return top;
   };
   const relax = (v, d, from)=>{ if(d < dist[v]){ dist[v] = d; prev[v] = from; push(d, v); } };
-  relax(s.a, s.t*s.len, -1);
-  relax(s.b, (1-s.t)*s.len, -1);
-  let best = Infinity, last = -1;
+  starts.forEach((s, i)=>{ // 출발 지점 i는 -1-i로 적어 둔다
+    relax(s.a, s.cost + s.t*s.len, -1-i);
+    relax(s.b, s.cost + (1-s.t)*s.len, -1-i);
+  });
   while(heap.length){
     const [d, v] = pop();
     if(d >= best) break;
     if(d > dist[v]) continue;
-    const tail = v === e.a ? e.t*e.len : v === e.b ? (1-e.t)*e.len : Infinity;
-    if(d + tail < best){ best = d + tail; last = v; }
+    const exit = exits.get(v);
+    if(exit && d + exit[0] < best){ best = d + exit[0]; last = {v, e:exit[1]}; }
     const n = g.adj[v];
     for(let i=0; i<n.length; i+=2) relax(n[i], d + n[i+1], v);
   }
-  if(last < 0) return null;
+  if(!last) return null;
   const mid = [];
-  for(let v = last; v >= 0; v = prev[v]) mid.push([g.lng[v], g.lat[v]]);
-  return {distance:best, geometry:[ends[0], ...mid.reverse(), ends[1]]};
+  let start = last.s;
+  if(!start){
+    let v = last.v;
+    for(; v >= 0; v = prev[v]) mid.push([g.lng[v], g.lat[v]]);
+    start = starts[-1-v];
+  }
+  const e = last.e;
+  return {distance:best - (start.out + e.out)*(OFF_ROAD_COST - 1), geometry:[[start.lng, start.lat], ...mid.reverse(), [e.lng, e.lat]]};
 }
 
 async function getWalkingRoute(from, to){
@@ -1656,11 +1715,8 @@ function layoutLabels(){
     el.classList.toggle('lb-num', asNum);
   }
 }
-/* 라벨의 보이는 내용이 바뀌면 크기가 달라지므로 위치를 다시 잡는다 */
 function refreshLabels(){
-  if(!campusMap) return;
-  layoutLabels();
-  for(const id in campusLayers) campusLayers[id].getTooltip().update();
+  if(campusMap) layoutLabels();
 }
 
 /* 학교 공식 지도의 66번 위치(대운동장 동쪽, 67번 남쪽)와 OSM '농식품융합대학' 외곽선이 같은 건물 */
@@ -1838,12 +1894,26 @@ document.addEventListener('visibilitychange', ()=>{ // 화면이 꺼지거나 �
   if(document.hidden) pauseTracking();
   else if(trackingOn) startTracking();
 });
+let wakeLock = null, wakeBusy = false;
+async function syncWakeLock(){
+  const w = currentWalk(), need = !!w && !w.arrived && watchId !== null && currentView === 'map' && !document.hidden;
+  if(!need){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; } return; }
+  if(wakeLock || wakeBusy || !navigator.wakeLock) return;
+  wakeBusy = true;
+  try{
+    const lock = await navigator.wakeLock.request('screen');
+    lock.addEventListener('release', ()=>{ if(wakeLock === lock) wakeLock = null; }); // 화면을 가리면 브라우저가 스스로 푼다
+    wakeLock = lock;
+  }catch(e){} // 지원하지 않거나 절전 모드면 그냥 둔다
+  wakeBusy = false;
+}
 function onTrack(pos){
   // 갑자기 부정확해진 값은 버린다. 20초 넘게 계속되면 오래된 자리를 보여 주는 것보다 나으므로 받아들인다(오차 원이 커진다)
   if(userPos && pos.coords.accuracy > 100 && pos.coords.accuracy > userPos.acc*2 && Date.now() - userPos.t < 20000) return;
   takePosition(pos);
   renderUser();
   updateProgress();
+  syncWakeLock();
   const pinching = campusMap && campusMap.touchZoom && campusMap.touchZoom._zooming; // 두 손가락으로 확대하는 중에는 끼어들지 않는다
   if(following && currentView === 'map' && !pinching && !centerOnUser(true)) setFollowing(false);
 }
@@ -1986,6 +2056,7 @@ function looksLikeRoomQuery(q){
 /* ---------------- 검색 매칭: 이름·번호·부가설명·학과·별칭, 공백/하이픈 무시 ---------------- */
 function normQ(s){ return String(s).toLowerCase().replace(/[\s\-_·.]/g,''); }
 
+function subText(b){ return normQ(b.sub) === normQ(b.name) ? '' : b.sub; }
 /* 시설 키워드는 검증된 시설 위치 데이터가 아직 없어서 안내만 한다(위치를 지어내지 않음). */
 const FACILITY_WORDS = ['화장실','편의점','매점','카페','atm','은행','프린터','프린트','복사','인쇄','주차장','셔틀','흡연','엘리베이터','승강기'];
 function facilityWordIn(q){
@@ -2147,7 +2218,7 @@ function renderBuildings(){
         <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${highlightMatch(b.id, qId)}</div>
         <div class="bldg-info">
           <div class="name">${highlightMatch(b.name, q)}</div>
-          <div class="sub">${b.sub}${aliasHit ? ` · ${aliasHit}` : ''}</div>
+          <div class="sub">${[subText(b), aliasHit].filter(Boolean).join(' · ')}</div>
         </div>
         <div class="bldg-dist">${distTxt}</div>
       </div>`;
@@ -2178,7 +2249,7 @@ function renderHomeNearby(){
   document.getElementById('home-nearby-list').innerHTML = near.map(({b,d})=>`
     <div class="bldg-row" data-id="${b.id}" role="button" tabindex="0">
       <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${b.id}</div>
-      <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${b.sub}</div></div>
+      <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${subText(b)}</div></div>
       <div class="bldg-dist">${formatStraightDistance(d).replace('약 ','≈')}</div>
     </div>`).join('');
   document.querySelectorAll('#home-nearby-list .bldg-row').forEach(el=>{
@@ -2732,18 +2803,20 @@ async function computeRoute(seq, key, from, to){
   const prefix = from === 'me' ? '내 위치에서 ' : to === 'me' ? '내 위치까지 ' : '';
   // 지도 앱 링크에는 내 좌표를 넣지 않는다. 내 위치가 도착지면 링크를 만들지 않는다.
   const links = to === 'me' ? null : from === 'me' ? destinationLinks(findBuilding(to)) : buildRouteMapLinks(findBuilding(from), findBuilding(to));
-  tripDone = {key, links, route:{result, from:a, to:z}, walk:from === 'me' ? createWalk(result) : null,
+  tripDone = {key, links, route:{result, from:a, to:z}, walk:from === 'me' ? createWalk(result, z) : null,
     info:{pre:'도보 약', big:`${result.walkMinutes}분`, small:`${prefix}${formatMeters(result.distance)}${result.isReal ? '' : ' (직선거리 추정)'}${accNote}`}};
   presentTrip(tripDone);
+  syncWakeLock();
 }
 
 /* ---- 내 위치에서 걷는 동안: 남은 거리·시간을 줄이고, 길을 벗어나면 다시 찾는다 ---- */
 function formatMeters(m){ return m < 1000 ? `${Math.round(m)}m` : `${(m/1000).toFixed(2)}km`; }
-function createWalk(result){
+function createWalk(result, to){
   if(!result.isReal) return null;
   const pts = result.geometry.map(([lng, lat])=>[lat, lng]), cum = [0];
   for(let i=1; i<pts.length; i++) cum.push(cum[i-1] + haversine(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1]));
-  return {pts, cum, total:cum[cum.length-1], at:0, seg:0, here:pts[0], off:0, arrived:false};
+  const tail = haversine(pts[pts.length-1][0], pts[pts.length-1][1], to.lat, to.lng); // 길에서 도착 건물까지
+  return {pts, cum, total:cum[cum.length-1], tail, at:0, seg:0, here:pts[0], off:0, joined:false, arrived:false};
 }
 /* 경로에서 나와 가장 가까운 지점. 되돌아가거나 멀리 건너뛰는 쪽은 덜 고른다(나란한 길에서 튀지 않게) */
 function nearestOnWalk(w, p){
@@ -2771,7 +2844,7 @@ function updateProgress(){
     if(acc <= 60 && ++w.off >= 3 && haversine(start.lat, start.lng, userPos.lat, userPos.lng) > 20) rerouteFromHere();
     return;
   }
-  w.off = 0; w.at = n.at; w.seg = n.seg; w.here = n.here;
+  w.off = 0; w.joined = true; w.at = n.at; w.seg = n.seg; w.here = n.here;
   const left = w.total - w.at, to = tripDone.route.to;
   if(left <= 15 || haversine(userPos.lat, userPos.lng, to.lat, to.lng) <= 20) w.arrived = true;
   else if(left > 45) w.arrived = false;
@@ -2781,7 +2854,7 @@ function showProgress(){
   const w = currentWalk();
   if(!w || !w.at || !mapRouteLayer) return;
   mapRouteLayer.setProgress([...w.pts.slice(0, w.seg), w.here], [w.here, ...w.pts.slice(w.seg)]);
-  const left = w.total - w.at;
+  const left = w.total - w.at + w.tail;
   if(w.arrived) tripDone.info = {big:'도착지 근처예요', small:slotLabel(trip.to)};
   else if(w.at > 10) tripDone.info = {pre:'도보 약', big:`${estimateWalkMinutes(left)}분`, small:`${formatMeters(left)} 남음`, live:true};
   else return;
@@ -2790,16 +2863,17 @@ function showProgress(){
 }
 async function rerouteFromHere(){
   const seq = tripSeq, done = tripDone, from = {lat:userPos.lat, lng:userPos.lng};
+  const left = done.walk.joined; // 아직 길에 들어서기 전이면(처음 위치가 부정확했거나 길로 걸어가는 중) 조용히 다시 잡는다
   done.walk.off = 0;
   const result = await getWalkingRoute(from, done.route.to);
   if(seq !== tripSeq || tripDone !== done || !result.isReal) return;
   done.route = {result, from, to:done.route.to};
-  done.walk = createWalk(result);
+  done.walk = createWalk(result, done.route.to);
   done.info = {pre:'도보 약', big:`${result.walkMinutes}분`, small:`${formatMeters(result.distance)} 남음`, live:true};
   pendingRoute = done.route;
   drawMapRoute(true); // 보고 있던 지도 위치는 그대로
   if(selectedBuilding == null && document.getElementById('map-popover').classList.contains('route-summary')) setCardInfo(done.info);
-  showMapStatus('길을 벗어나서 지금 위치에서 다시 찾았어요.');
+  if(left) showMapStatus('길을 벗어나서 지금 위치에서 다시 찾았어요.');
 }
 
 /* 현재 항목이 길찾기 자체(정보창·고르기·펼침이 아닌)일 때만 칸 내용을 고쳐 쓴다 */
@@ -2811,6 +2885,7 @@ function replaceTripEntry(){
 }
 function applyTripChange(){
   tripDone = null;
+  syncWakeLock();
   tripWhy = '';
   locateAllowed = true;
   renderRoutePanel();
@@ -2839,6 +2914,7 @@ function endTripUI(){
   if(!trip) return;
   trip = null; picking = null;
   tripSeq++; tripDone = null; tripWhy = '';
+  syncWakeLock();
   clearRouteOnMap();
   hideMapPopover();
   renderRoutePanel();
@@ -2960,7 +3036,7 @@ function showMapPopoverContent(id){
   setPopoverMode(false);
   document.getElementById('map-popover-badge').textContent = b.id;
   document.getElementById('map-popover-name').textContent = b.name;
-  document.getElementById('map-popover-sub').textContent = b.sub;
+  document.getElementById('map-popover-sub').textContent = subText(b);
   if(b.lat == null){
     document.getElementById('map-popover-from').disabled = true;
     document.getElementById('map-popover-to').disabled = true;
