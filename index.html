@@ -406,24 +406,41 @@
   .campus-map .bldg-dot.matched::before{ background:#e0a83e; border-color:#16171c; transform:scale(1.25); }
   .campus-map .bldg-dot.selected::before{ background:#b8433a; border-color:#fff; transform:scale(1.35); }
   .campus-map .bldg-dot:focus-visible{ outline:2px solid #2f6fd6; border-radius:50%; }
-  .campus-map .leaflet-tooltip.bldg-label{
-    display:none; padding:1px 5px; border:0; box-shadow:none; background:rgba(255,255,255,0.9);
-    font-size:11px; font-weight:600; color:#16171c;
-  }
+  /* 이름표: layoutLabels()가 겹치지 않게 이름(lb-name)·번호(lb-num)·숨김을 정한다 */
+  .campus-map .leaflet-tooltip.bldg-label{ width:0; height:0; padding:0; border:0; background:none; box-shadow:none; opacity:1 !important; }
   .campus-map .leaflet-tooltip.bldg-label::before{ display:none; }
-  .campus-map .bldg-label .full{ display:none; }
-  .campus-map.show-labels .leaflet-tooltip.bldg-label{ display:block; }
-  .campus-map .leaflet-tooltip.bldg-label.show-name{ display:block; font-size:11px; z-index:1; }
+  .campus-map .bldg-label span{
+    display:none; position:absolute; left:0; top:0; transform:translate(-50%, -50%); padding:1px 5px; border-radius:3px; background:rgba(255,255,255,0.9);
+    font-size:11px; font-weight:600; font-family:'Noto Sans KR', sans-serif; line-height:15px; color:#16171c; white-space:nowrap;
+  }
+  .campus-map .bldg-label.leaflet-tooltip-bottom span{ transform:translate(-50%, 0); }
+  .campus-map .bldg-label.lb-name .full, .campus-map .bldg-label.lb-num .num, .campus-map .bldg-label.show-name .full{ display:block; }
   .campus-map .bldg-label.show-name .num{ display:none; }
-  .campus-map .bldg-label.show-name .full{ display:inline; }
+  .campus-map .leaflet-tooltip.bldg-label.show-name{ z-index:1; }
+  .campus-map .leaflet-tooltip.bldg-label.leaflet-tooltip-center.under-pin{ top:13px; } /* 출발·도착 핀 끝에 이름이 가리지 않게 */
   .campus-map path.user-acc{ fill:#2f6fd6; fill-opacity:0.12; stroke:#2f6fd6; stroke-width:1; }
-  .campus-map path.user-dot{ fill:#2f6fd6; fill-opacity:1; stroke:#fff; stroke-width:3; }
-  .campus-map path.route-line{ fill:none; stroke:#c0392b; stroke-width:6; stroke-opacity:0.92; }
+  .user-pin::after{
+    content:""; position:absolute; left:13px; top:13px; width:18px; height:18px; box-sizing:border-box;
+    border-radius:50%; background:#2f6fd6; border:3px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.4);
+  }
+  /* 걷는 방향(기기가 알려 줄 때만) */
+  .user-pin i{ display:none; position:absolute; left:14px; top:0; width:16px; height:13px; background:#2f6fd6; clip-path:polygon(50% 0, 100% 100%, 50% 75%, 0 100%); transform-origin:8px 22px; transform:rotate(var(--heading, 0deg)); }
+  .user-pin.has-heading i{ display:block; }
+  .campus-map path.route-casing{ fill:none; stroke:#fff; stroke-width:12; }
+  .campus-map path.route-line{ fill:none; stroke:#c0392b; stroke-width:8; }
+  .campus-map path.route-passed{ fill:none; stroke:#8b8d94; stroke-width:8; stroke-opacity:0.75; }
+  .route-arrow svg{ display:block; width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
   .campus-map path.route-line.estimated{ stroke:#8a3a2c; }
   .campus-map path.route-link{ fill:none; stroke:#c0392b; stroke-width:4; stroke-linecap:round; } /* 길 끝에서 건물까지 */
   .campus-map path.bldg-shape.route-dest:not(.selected){ fill:#d7372b; fill-opacity:0.4; stroke:#7a140d; stroke-width:3; }
-  .campus-map path.route-start{ fill:#a9834a; fill-opacity:1; stroke:#fff; stroke-width:3; }
-  .campus-map path.route-end{ fill:#8a3a2c; fill-opacity:1; stroke:#fff; stroke-width:3; }
+  /* 출발·도착 핀: 글자로 구분하고, 뾰족한 끝이 실제 지점 */
+  .route-pin span{
+    position:absolute; left:0; right:0; top:0; height:25px; border-radius:13px; border:2px solid #fff; box-sizing:border-box;
+    background:#1f6b45; color:#fff; font-size:12px; font-weight:700; font-family:'Noto Sans KR', sans-serif; line-height:21px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,0.4);
+  }
+  .route-pin::after{ content:""; position:absolute; left:50%; bottom:0; margin-left:-6px; border:6px solid transparent; border-top:9px solid #1f6b45; border-bottom:0; }
+  .route-pin.end span{ background:#8a3a2c; }
+  .route-pin.end::after{ border-top-color:#8a3a2c; }
   .map-locate-status{
     font-size:11.5px; color:var(--ink-soft); text-align:center;
     margin-top:3px; min-height:14px;
@@ -879,6 +896,7 @@
   #view-map .map-controls #zoom-reset .ic-line{ width:20px; height:20px; }
   #view-map .map-controls #zoom-reset.at-home{ visibility:hidden; } /* 이미 전체가 보이는 상태 */
   #view-map .map-controls #map-locate-btn.on{ color:var(--gold-deep); border:2px solid var(--gold-deep); }
+  #view-map .map-controls #map-locate-btn.following{ background:#2f6fd6; border-color:#fff; color:#fff; } /* 지도가 나를 따라오는 중 */
   #view-map .map-controls #map-locate-btn[aria-busy="true"] .ic-line{ animation:locate-busy 0.9s ease-in-out infinite alternate; }
   @keyframes locate-busy{ from{ opacity:1; transform:scale(1); } to{ opacity:0.35; transform:scale(0.78); } }
   .map-outer.sheet-expanded .map-controls{ visibility:hidden; }
@@ -929,6 +947,10 @@
   }
   .search-top .bldg-search{ flex:1; min-width:0; margin:0; }
   .search-top .bldg-search input{ font-size:16px; }
+  .search-clear{ flex:none; position:relative; width:24px; height:24px; padding:0; border:0; border-radius:50%; background:var(--line); color:var(--ink); cursor:pointer; }
+  .search-clear::before{ content:""; position:absolute; inset:-10px; } /* 누르는 영역 44px */
+  .search-clear[hidden]{ display:none; }
+  .search-clear .ic-line{ width:14px; height:14px; margin:0 auto; display:block; }
   .search-back{ flex:none; width:44px; height:44px; border:0; background:transparent; color:var(--ink); font-size:20px; cursor:pointer; }
   #search-intro{ margin-bottom:6px; }
   #search-intro[hidden]{ display:none; }
@@ -950,7 +972,7 @@
     display:flex; align-items:center; gap:8px; min-width:0; padding:0 14px; border:0; border-radius:20px;
     background:var(--bg); color:var(--ink); font-size:14px; font-family:'Noto Sans KR', sans-serif; text-align:left; cursor:pointer;
   }
-  .route-dot{ flex:none; width:12px; height:12px; box-sizing:border-box; border-radius:50%; background:#a9834a; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.2); } /* 지도의 출발·도착 점과 같은 색 */
+  .route-dot{ flex:none; width:12px; height:12px; box-sizing:border-box; border-radius:50%; background:#1f6b45; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.2); } /* 지도의 출발·도착 핀과 같은 색 */
   .route-dot.end{ background:#8a3a2c; }
   .route-key{ flex:none; color:var(--ink-soft); font-size:12px; font-weight:700; }
   .route-val{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:600; }
@@ -962,6 +984,11 @@
   #map-popover.route-summary .map-popover-badge, #map-popover.route-summary .map-popover-body,
   #map-popover.route-summary .map-popover-actions, #map-popover.route-summary .map-popover-close{ display:none !important; }
   #map-popover.route-summary .map-popover-info{ font-size:14px; font-weight:600; text-align:center; word-break:keep-all; }
+  #map-popover.route-summary .map-popover-info.has-big{ display:flex; align-items:baseline; justify-content:center; gap:6px; line-height:30px; }
+  #map-popover.route-summary .map-popover-info.has-big[hidden]{ display:none; }
+  .map-popover-info .big{ font-size:24px; font-weight:700; }
+  .map-popover-info .pre, .map-popover-info .small{ color:var(--ink-soft); font-size:13px; font-weight:500; }
+  .map-popover-info .small{ margin-left:4px; }
   #map-popover.route-summary .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 2px; font-size:12.5px; }
   #view-map #route-calc{ flex:none; width:100%; }
 
@@ -1025,7 +1052,7 @@
       </section>
       <section class="side-menu-section">
         <h3>위치 정보 안내</h3>
-        <p class="side-menu-hint side-menu-disclaimer">길은 이 기기 안에서 계산해요. 내 좌표를 서버로 보내거나 저장하지 않아요. 지도 그림은 OpenStreetMap에서 불러와요.</p>
+        <p class="side-menu-hint side-menu-disclaimer">내 위치를 켜면 이 화면을 보는 동안 위치를 계속 확인하고, 길찾기 중에는 화면이 꺼지지 않게 해요. 길은 이 기기 안에서 계산해요. 내 좌표를 서버로 보내거나 저장하지 않아요. 지도 그림은 OpenStreetMap에서 불러와요.</p>
       </section>
       <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스예요. 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
@@ -1135,6 +1162,7 @@
         <div class="bldg-search">
           <svg class="ic-line search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
           <input id="bldg-search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="건물 이름·번호 (예: 공학관, 59)" aria-label="건물 검색">
+          <button type="button" class="search-clear" id="search-clear" aria-label="검색어 지우기" hidden><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>
 
@@ -1348,7 +1376,7 @@ function haversine(lat1,lon1,lat2,lon2){
    campus-walk.json(OSM의 걷는 길, ODbL, 정적 파일)에서 가장 짧은 길을 찾는다. 외부 서비스로 좌표를 보내지 않는다.
    길 데이터를 못 불러오거나 데이터 범위 밖이면 직선거리 추정으로 대체하되,
    결과에는 반드시 "추정"이라고 표시해서 실제 경로처럼 속이지 않는다. */
-const WALK_DATA_URL = 'campus-walk.json';
+const WALK_DATA_URL = 'campus-walk.json?v=2'; // 자료를 바꾸면 숫자를 올린다(브라우저에 남은 예전 자료를 쓰지 않게)
 const MAX_SNAP_M = 300; // 가장 가까운 길이 이보다 멀면 데이터 범위 밖으로 본다
 let walkGraphPromise = null;
 
@@ -1362,7 +1390,7 @@ function loadWalkGraph(){
   return walkGraphPromise;
 }
 
-/* n: [위도차, 경도차, ...] 1e-6도 정수 차분 / w: 길마다 [노드번호 차분...] */
+/* n: [위도차, 경도차, ...] 1e-6도 정수 차분 / w: 길마다 [노드번호 차분...] / b: 건물·물 외곽선마다 [위도차, 경도차, ...] 1e-5도 */
 function parseWalkGraph(data){
   const lat = [], lng = [], adj = [], edges = [];
   let a = 0, o = 0;
@@ -1382,73 +1410,132 @@ function parseWalkGraph(data){
       prev = id;
     }
   }
-  return {lat, lng, adj, edges};
+  const blocks = (data.b || []).map(d=>{
+    const pts = [];
+    let y = 0, x = 0;
+    for(let i=0; i<d.length; i+=2){ y += d[i]; x += d[i+1]; pts.push([y/1e5, x/1e5]); }
+    const ys = pts.map(p=>p[0]), xs = pts.map(p=>p[1]);
+    return {pts, s:Math.min(...ys), n:Math.max(...ys), w:Math.min(...xs), e:Math.max(...xs)};
+  });
+  return {lat, lng, adj, edges, blocks};
 }
 
-/* 점에서 가장 가까운 길 위의 지점 */
+/* 점에서 걸어 나갈 수 있는 길 위의 지점들. 가장 가까운 길 하나만 쓰면 크게 돌아가는 일이 있어 주변 길을 함께 본다.
+   건물 안의 점이면 건물 벽부터 길까지의 거리로 고른다(큰 건물은 가운데에서 길이 멀다).
+   다른 건물이나 물을 가로질러야 닿는 길은 뺀다(모두 막히면 가장 가까운 길 하나를 쓴다). */
+const SNAP_EXTRA_M = 30, SNAP_RANGE_M = 45; // 가장 가까운 길보다 이만큼 더 먼 길까지, 최대 이 거리까지
+const SNAP_SEARCH_M = 120;                  // 후보를 찾는 범위(건물 안에서 걷는 거리 포함)
+const OFF_ROAD_COST = 2;                  // 길이 아닌 곳은 되도록 짧게 걷도록 더 멀게 친다
 function snapToWalk(g, p){
   const ky = 111195, kx = ky*Math.cos(toRad(p.lat)); // 좁은 범위라 평면으로 계산해도 된다
-  let best = null, bestD = Infinity;
-  for(const [a, b, len] of g.edges){
+  let nearest = null;
+  const all = [];
+  g.edges.forEach(([a, b, len], edge)=>{
     const ax = (g.lng[a]-p.lng)*kx, ay = (g.lat[a]-p.lat)*ky;
-    const dx = (g.lng[b]-g.lng[a])*kx, dy = (g.lat[b]-g.lat[a])*ky;
-    const l2 = dx*dx + dy*dy;
+    const dx = (g.lng[b]-g.lng[a])*kx, dy = (g.lat[b]-g.lat[a])*ky, l2 = dx*dx + dy*dy;
     const t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0;
-    const x = ax + t*dx, y = ay + t*dy, d = x*x + y*y;
-    if(d < bestD){ bestD = d; best = {a, b, len, t}; }
+    const x = ax + t*dx, y = ay + t*dy, gap = Math.hypot(x, y);
+    if(nearest && gap > SNAP_SEARCH_M && gap >= nearest.gap) return;
+    const s = {edge, a, b, len, t, gap, x, y, lat:g.lat[a] + (g.lat[b]-g.lat[a])*t, lng:g.lng[a] + (g.lng[b]-g.lng[a])*t};
+    if(!nearest || gap < nearest.gap) nearest = s;
+    all.push(s);
+  });
+  const rings = g.blocks.filter(r=> r.s < p.lat + 0.0012 && r.n > p.lat - 0.0012 && r.w < p.lng + 0.0014 && r.e > p.lng - 0.0014)
+    .map(r=> r.pts.map(([lat, lng])=>[(lng-p.lng)*kx, (lat-p.lat)*ky]));
+  const own = rings.filter(holdsOrigin), others = rings.filter(r=> !own.includes(r));
+  for(const s of all){
+    s.out = s.gap*(1 - Math.max(0, ...own.map(r=> lastCrossing(s.x, s.y, r)))); // 건물 밖에서 걷는 거리
+    s.cost = s.gap + s.out*(OFF_ROAD_COST - 1);
   }
-  best.gap = Math.sqrt(bestD);
-  best.lat = g.lat[best.a] + (g.lat[best.b]-g.lat[best.a])*best.t;
-  best.lng = g.lng[best.a] + (g.lng[best.b]-g.lng[best.a])*best.t;
-  return best;
+  const open = all.filter(s=> !others.some(r=> lastCrossing(s.x, s.y, r)));
+  if(!open.length) return [nearest];
+  const least = Math.min(...open.map(s=> s.out));
+  const limit = Math.max(least, Math.min(least + SNAP_EXTRA_M, SNAP_RANGE_M));
+  return open.filter(s=> s.out <= limit);
+}
+function holdsOrigin(r){
+  let inside = false;
+  for(let i=0, j=r.length-1; i<r.length; j=i++){
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if((yi > 0) !== (yj > 0) && 0 < (xj-xi)*(0-yi)/(yj-yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/* 원점에서 (x, y)로 가는 직선이 외곽선과 마지막으로 만나는 곳(0~1). 만나지 않으면 0 */
+function lastCrossing(x, y, r){
+  let last = 0;
+  for(let i=1; i<r.length; i++){
+    const [ax, ay] = r[i-1], dx = r[i][0]-ax, dy = r[i][1]-ay, det = x*dy - y*dx;
+    if(!det) continue;
+    const u = (ax*dy - ay*dx)/det, v = (ax*y - ay*x)/det;
+    if(u > last && u < 1 && v >= 0 && v <= 1) last = u;
+  }
+  return last;
 }
 
-/* 다익스트라(이진 힙). 결과: {distance(m), geometry([[lng,lat],...])} 또는 null */
+/* 다익스트라(이진 힙). 결과: {distance(m, 길까지 걷는 거리 포함), geometry([[lng,lat],...])} 또는 null */
 function findWalkingPath(g, from, to){
-  const s = snapToWalk(g, from), e = snapToWalk(g, to);
-  if(s.gap > MAX_SNAP_M || e.gap > MAX_SNAP_M) return null;
-  const ends = [[s.lng, s.lat], [e.lng, e.lat]];
-  if(s.a === e.a && s.b === e.b) return {distance:Math.abs(s.t - e.t)*s.len, geometry:ends}; // 같은 길 토막 위
+  const starts = snapToWalk(g, from), ends = snapToWalk(g, to);
+  const tooFar = (list)=> Math.min(...list.map(s=> s.gap)) > MAX_SNAP_M;
+  if(tooFar(starts) || tooFar(ends)) return null;
 
+  let best = Infinity, last = null; // last: {s, e} 같은 길 토막 위 | {v, e} 노드 v를 지나 e로
+  for(const s of starts) for(const e of ends){
+    if(s.edge !== e.edge) continue;
+    const d = s.cost + e.cost + Math.abs(s.t - e.t)*s.len;
+    if(d < best){ best = d; last = {s, e}; }
+  }
+  const exits = new Map(); // 노드 -> [남은 비용, 도착 지점]
+  for(const e of ends) for(const [v, d] of [[e.a, e.t*e.len], [e.b, (1-e.t)*e.len]]){
+    const cost = d + e.cost;
+    if(!exits.has(v) || cost < exits.get(v)[0]) exits.set(v, [cost, e]);
+  }
   const dist = new Float64Array(g.lat.length).fill(Infinity), prev = new Int32Array(g.lat.length).fill(-1);
-  const heap = []; // [거리, 노드]
+  const heap = []; // [비용, 노드]
   const push = (d, v)=>{
     let i = heap.length; heap.push(null);
     while(i){ const p = (i-1) >> 1; if(heap[p][0] <= d) break; heap[i] = heap[p]; i = p; }
     heap[i] = [d, v];
   };
   const pop = ()=>{
-    const top = heap[0], last = heap.pop();
+    const top = heap[0], tail = heap.pop();
     if(heap.length){
       let i = 0;
       for(;;){
         let c = 2*i + 1;
         if(c >= heap.length) break;
         if(c+1 < heap.length && heap[c+1][0] < heap[c][0]) c++;
-        if(heap[c][0] >= last[0]) break;
+        if(heap[c][0] >= tail[0]) break;
         heap[i] = heap[c]; i = c;
       }
-      heap[i] = last;
+      heap[i] = tail;
     }
     return top;
   };
   const relax = (v, d, from)=>{ if(d < dist[v]){ dist[v] = d; prev[v] = from; push(d, v); } };
-  relax(s.a, s.t*s.len, -1);
-  relax(s.b, (1-s.t)*s.len, -1);
-  let best = Infinity, last = -1;
+  starts.forEach((s, i)=>{ // 출발 지점 i는 -1-i로 적어 둔다
+    relax(s.a, s.cost + s.t*s.len, -1-i);
+    relax(s.b, s.cost + (1-s.t)*s.len, -1-i);
+  });
   while(heap.length){
     const [d, v] = pop();
     if(d >= best) break;
     if(d > dist[v]) continue;
-    const tail = v === e.a ? e.t*e.len : v === e.b ? (1-e.t)*e.len : Infinity;
-    if(d + tail < best){ best = d + tail; last = v; }
+    const exit = exits.get(v);
+    if(exit && d + exit[0] < best){ best = d + exit[0]; last = {v, e:exit[1]}; }
     const n = g.adj[v];
     for(let i=0; i<n.length; i+=2) relax(n[i], d + n[i+1], v);
   }
-  if(last < 0) return null;
+  if(!last) return null;
   const mid = [];
-  for(let v = last; v >= 0; v = prev[v]) mid.push([g.lng[v], g.lat[v]]);
-  return {distance:best, geometry:[ends[0], ...mid.reverse(), ends[1]]};
+  let start = last.s;
+  if(!start){
+    let v = last.v;
+    for(; v >= 0; v = prev[v]) mid.push([g.lng[v], g.lat[v]]);
+    start = starts[-1-v];
+  }
+  const e = last.e;
+  return {distance:best - (start.out + e.out)*(OFF_ROAD_COST - 1), geometry:[[start.lng, start.lat], ...mid.reverse(), [e.lng, e.lat]]};
 }
 
 async function getWalkingRoute(from, to){
@@ -1508,13 +1595,14 @@ function setMapNotice(key, msg){
 
 function createBaseMap(el, options){
   const map = L.map(el, Object.assign({
-    zoomControl:false, minZoom:15, maxZoom:19,
+    zoomControl:false, minZoom:15, maxZoom:19, zoomSnap:0.25, // 캠퍼스·경로가 빈 공간을 채우도록 소수 배율을 쓴다
     maxBounds:L.latLngBounds(CAMPUS_BBOX).pad(0.15), maxBoundsViscosity:0.9
   }, options));
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:OSM_ATTR}).addTo(map);
   // 내 위치·출발·도착 점은 건물 번호 라벨(z 650)에 가려지지 않게 그 위에 그린다
   map.createPane('points').style.zIndex = 660;
+  map.createPane('routeArrows').style.zIndex = 450; // 경로 선 바로 위
   return {map, tiles};
 }
 
@@ -1528,7 +1616,7 @@ function syncHomeButton(){
 
 function fitCampus(){
   if(!campusMap) return;
-  campusMap.options.zoomSnap = 1; // 캠퍼스 전체 보기는 타일이 선명한 정수 배율로
+  setFollowing(false);
   const pts = BUILDINGS.filter(b=>b.lat!=null).map(b=>[b.lat, b.lng]);
   // 위의 검색창과 아래 정보창이 덮는 만큼은 비워 둔다
   const card = document.getElementById('map-popover');
@@ -1559,8 +1647,8 @@ function ensureCampusMap(){
   tiles.on('tileload', ()=>{ tileLoaded = true; setMapNotice('tiles', ''); });
   tiles.on('tileerror', ()=>{ if(!tileLoaded) setMapNotice('tiles', '배경 지도를 불러오지 못했어요. 건물 표시와 검색은 계속 쓸 수 있어요.'); });
 
-  const syncLabels = ()=>{ el.classList.toggle('show-labels', map.getZoom() >= LABEL_ZOOM); refreshLabels(); };
-  map.on('zoomend', syncLabels); syncLabels();
+  map.on('zoomend', ()=>{ refreshLabels(); if(mapRouteLayer) mapRouteLayer.layoutArrows(); });
+  map.on('dragstart', ()=> setFollowing(false)); // 손으로 지도를 옮기면 따라가기를 멈춘다
 
   // 작은 건물도 손가락으로 누를 수 있게: 빈 곳을 눌러도 22px 안에 건물 중심이 있으면 그 건물로 본다
   map.on('click', (e)=>{
@@ -1588,9 +1676,40 @@ function ensureCampusMap(){
   return true;
 }
 
-/* 라벨의 보이는 내용이 바뀌면 크기가 달라지므로 위치를 다시 잡는다 */
+/* 멀리서 볼 때 이름을 보여 줄 대표 건물(앞쪽일수록 먼저 자리를 잡는다) */
+const LANDMARKS = ['14-1','24','12','59','1','65','5','82','109','60','56','72','52','69','64','17','3','63','26','7'];
+let labelMeasure = null;
+function labelWidth(text){
+  if(!labelMeasure){
+    labelMeasure = document.createElement('canvas').getContext('2d');
+    labelMeasure.font = "600 11px 'Noto Sans KR', sans-serif";
+  }
+  return labelMeasure.measureText(text).width + 14; // 안쪽 여백 + 글꼴 차이 여유
+}
+/* 가까이 보면 모든 건물을 이름으로, 자리가 없으면 번호로, 그래도 겹치면 숨긴다. 멀리서는 대표 건물 이름만 */
+function layoutLabels(){
+  const z = campusMap.getZoom(), near = z >= LABEL_ZOOM, placed = [];
+  const order = [...new Set([selectedBuilding, ...(trip ? [trip.to, trip.from] : []), ...LANDMARKS, ...BUILDINGS.map(b=>b.id)])].filter(id=> campusLayers[id]);
+  for(const id of order){
+    const tip = campusLayers[id].getTooltip(), el = tip.getElement();
+    if(!el) continue;
+    const c = campusMap.project(tip.getLatLng(), z), below = tip.options.direction === 'bottom';
+    const fit = (text)=>{
+      const w = labelWidth(text)/2, y = c.y + (below ? 15 : hasPin(id) ? 13 : 0);
+      const r = {l:c.x - w, r:c.x + w, t:y - 10, b:y + 10};
+      if(id !== selectedBuilding && placed.some(o=> o.l < r.r && o.r > r.l && o.t < r.b && o.b > r.t)) return false;
+      placed.push(r);
+      return true;
+    };
+    const wanted = id === selectedBuilding || near || hasPin(id) || (!pendingRoute && LANDMARKS.includes(id));
+    const asName = wanted && fit(findBuilding(id).name);
+    const asNum = wanted && !asName && near && fit(id);
+    el.classList.toggle('lb-name', asName);
+    el.classList.toggle('lb-num', asNum);
+  }
+}
 function refreshLabels(){
-  for(const id in campusLayers) campusLayers[id].getTooltip().update();
+  if(campusMap) layoutLabels();
 }
 
 /* 학교 공식 지도의 66번 위치(대운동장 동쪽, 67번 남쪽)와 OSM '농식품융합대학' 외곽선이 같은 건물 */
@@ -1662,21 +1781,34 @@ function renderMap(){
   }
   markRouteDest();
   refreshLabels();
-  if(userLayer){ userLayer.remove(); userLayer = null; }
-  if(userPos){
-    const here = [userPos.lat, userPos.lng];
-    userLayer = L.layerGroup([
-      L.circle(here, {radius:userPos.acc || 0, className:'user-acc', interactive:false}), // GPS 오차 범위
-      L.circleMarker(here, {radius:7, className:'user-dot', interactive:false, pane:'points'})
-    ]).addTo(campusMap);
-  }
+  renderUser();
 }
 
+/* 내 위치 점: 다시 만들지 않고 옮긴다(걷는 동안 계속 불린다) */
+function renderUser(){
+  document.getElementById('map-locate-btn').classList.toggle('on', !!userPos);
+  if(!campusMap || !userPos) return;
+  const here = [userPos.lat, userPos.lng];
+  if(!userLayer){
+    userLayer = {
+      acc:L.circle(here, {radius:0, className:'user-acc', interactive:false}).addTo(campusMap), // GPS 오차 범위
+      dot:L.marker(here, {icon:L.divIcon({className:'user-pin', html:'<i></i>', iconSize:[44,44]}), interactive:false, keyboard:false, pane:'points'}).addTo(campusMap)
+    };
+  }
+  userLayer.acc.setLatLng(here).setRadius(userPos.acc || 0);
+  userLayer.dot.setLatLng(here);
+  const el = userLayer.dot.getElement();
+  el.classList.toggle('has-heading', userPos.heading != null);
+  if(userPos.heading != null) el.style.setProperty('--heading', userPos.heading + 'deg');
+}
+
+function hasPin(id){ return !!trip && (trip.from === id || trip.to === id); }
 /* 길찾기 중에는 도착 건물을 눈에 띄게 칠한다 */
 function markRouteDest(){
   for(const id in campusLayers){
-    const el = campusLayers[id].getElement();
+    const el = campusLayers[id].getElement(), tipEl = campusLayers[id].getTooltip().getElement();
     if(el) el.classList.toggle('route-dest', !!trip && trip.to === id);
+    if(tipEl) tipEl.classList.toggle('under-pin', hasPin(id));
   }
 }
 
@@ -1713,34 +1845,130 @@ function focusBuilding(id){
   if(!b || b.lat == null) return;
   if(!campusMap){ pendingFocusId = id; return; }
   pendingFocusId = null;
+  setFollowing(false);
   campusMap.setView([b.lat, b.lng], 18, {animate:false});
 }
 
 function focusUser(){
   if(!campusMap || !userPos) return;
+  if(centerOnUser(false, Math.max(campusMap.getZoom(), pendingRoute ? 18 : 17))) setFollowing(true);
+  else document.getElementById('map-locate-status').textContent += ' · 캠퍼스 밖이라 지도는 이동하지 않았어요.';
+}
+
+/* ---------------- 실시간 내 위치 ----------------
+   위치를 한 번 확인한 뒤부터 화면이 켜져 있는 동안만 따라간다. 좌표는 이 기기 안에서만 쓴다. */
+let trackingOn = false; // 사용자가 위치를 켰는지(화면이 가려져 잠시 멈춘 동안에도 true)
+let watchId = null;
+let following = false;  // 지도가 나를 따라 움직이는 중
+
+function takePosition(pos){
+  const c = pos.coords;
+  const moving = typeof c.heading === 'number' && !isNaN(c.heading) && !(c.speed != null && c.speed < 0.3);
+  userPos = {lat:c.latitude, lng:c.longitude, acc:c.accuracy, heading:moving ? c.heading : null, t:Date.now()};
+}
+function setFollowing(on){
+  following = on;
+  const btn = document.getElementById('map-locate-btn');
+  btn.classList.toggle('following', on);
+  btn.setAttribute('aria-pressed', String(on));
+}
+function startTracking(){
+  trackingOn = true;
+  if(watchId !== null || document.hidden || !navigator.geolocation || !navigator.geolocation.watchPosition) return;
+  watchId = navigator.geolocation.watchPosition(onTrack, err=>{
+    if(err.code === 1){ trackingOn = false; pauseTracking(); setFollowing(false); } // 권한을 껐다
+  }, {enableHighAccuracy:true, maximumAge:2000, timeout:20000});
+}
+function pauseTracking(){
+  if(watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+}
+document.addEventListener('visibilitychange', ()=>{ // 화면이 꺼지거나 다른 앱으로 가면 배터리를 쓰지 않게 멈춘다
+  if(document.hidden) pauseTracking();
+  else if(trackingOn) startTracking();
+});
+let wakeLock = null, wakeBusy = false;
+async function syncWakeLock(){
+  const w = currentWalk(), need = !!w && !w.arrived && watchId !== null && currentView === 'map' && !document.hidden;
+  if(!need){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; } return; }
+  if(wakeLock || wakeBusy || !navigator.wakeLock) return;
+  wakeBusy = true;
+  try{
+    const lock = await navigator.wakeLock.request('screen');
+    lock.addEventListener('release', ()=>{ if(wakeLock === lock) wakeLock = null; }); // 화면을 가리면 브라우저가 스스로 푼다
+    wakeLock = lock;
+  }catch(e){} // 지원하지 않거나 절전 모드면 그냥 둔다
+  wakeBusy = false;
+}
+function onTrack(pos){
+  // 갑자기 부정확해진 값은 버린다. 20초 넘게 계속되면 오래된 자리를 보여 주는 것보다 나으므로 받아들인다(오차 원이 커진다)
+  if(userPos && pos.coords.accuracy > 100 && pos.coords.accuracy > userPos.acc*2 && Date.now() - userPos.t < 20000) return;
+  takePosition(pos);
+  renderUser();
+  updateProgress();
+  syncWakeLock();
+  const pinching = campusMap && campusMap.touchZoom && campusMap.touchZoom._zooming; // 두 손가락으로 확대하는 중에는 끼어들지 않는다
+  if(following && currentView === 'map' && !pinching && !centerOnUser(true)) setFollowing(false);
+}
+/* 위쪽 칸과 아래 정보창을 뺀, 실제로 보이는 지도의 가운데에 나를 둔다 */
+function centerOnUser(animate, zoom){
+  if(!campusMap || !userPos) return false;
   const here = L.latLng(userPos.lat, userPos.lng);
-  if(!L.latLngBounds(CAMPUS_BBOX).pad(0.15).contains(here)){
-    document.getElementById('map-locate-status').textContent += ' · 캠퍼스 밖이라 지도는 이동하지 않았어요.';
-    return;
-  }
-  campusMap.setView(here, Math.max(campusMap.getZoom(), 17), {animate:false});
+  if(!L.latLngBounds(CAMPUS_BBOX).pad(pendingRoute ? 3 : 0.15).contains(here)) return false;
+  const z = zoom || campusMap.getZoom();
+  campusMap.setView(shiftedCenter(here, z), z, {animate:animate && !matchMedia('(prefers-reduced-motion: reduce)').matches});
+  return true;
+}
+function shiftedCenter(latlng, z){
+  const box = campusMap.getContainer().getBoundingClientRect();
+  const top = document.querySelector(trip ? '#route-panel' : '#map-search .map-search-bar').getBoundingClientRect().bottom - box.top;
+  const bottom = parseFloat(document.querySelector('.map-outer').style.getPropertyValue('--sheet-h')) || 0;
+  return campusMap.unproject(campusMap.project(latlng, z).add([0, (bottom - top)/2]), z);
 }
 
 /* ---------------- 경로 표시 (지도 탭·미리보기 공용) ----------------
-   실제 도보 경로는 실선, 직선거리 추정은 점선. 출발(gold)/도착(danger) 마커. */
+   실제 도보 경로는 실선 + 방향 화살표, 직선거리 추정은 점선. 출발·도착은 글자 핀. */
+const ARROW_GAP = 60; // 화살표 사이 간격(px)
 function createRouteGroup(result, from, to){
   const real = !!(result.geometry && result.geometry.length);
   const latlngs = real ? result.geometry.map(([lng, lat])=>[lat, lng]) : [[from.lat, from.lng], [to.lat, to.lng]];
-  const line = L.polyline(latlngs, {className: result.isReal ? 'route-line' : 'route-line estimated', dashArray: result.isReal ? null : '10 10', interactive:false});
-  const dot = (p, cls)=> L.circleMarker([p.lat, p.lng], {radius:8, className:cls, interactive:false, pane:'points'});
-  // 길은 도로에서 끝나므로 출발·도착 점과 떨어져 있으면 점선으로 이어 준다(실제 길이 아니라 연결 표시)
+  const path = (pts, className, dashArray)=> L.polyline(pts, {className, dashArray:dashArray || null, interactive:false});
+  const casing = path(latlngs, 'route-casing');
+  const passed = path([], 'route-passed');
+  const line = path(latlngs, result.isReal ? 'route-line' : 'route-line estimated', result.isReal ? null : '10 12');
+  const pin = (p, cls, text)=> L.marker([p.lat, p.lng], {icon:L.divIcon({className:'route-pin ' + cls, html:`<span>${text}</span>`, iconSize:[44,34], iconAnchor:[22,34]}), interactive:false, keyboard:false, pane:'points'});
+  // 길은 도로에서 끝나므로 출발·도착 지점과 떨어져 있으면 점선으로 이어 준다(실제 길이 아니라 연결 표시)
   const links = (result.isReal && real ? [[latlngs[0], from], [latlngs[latlngs.length-1], to]] : [])
     .filter(([a, b])=> haversine(a[0], a[1], b.lat, b.lng) > 6)
-    .map(([a, b])=> L.polyline([a, [b.lat, b.lng]], {className:'route-link', dashArray:'1 8', interactive:false}));
-  return L.featureGroup([line, ...links, dot(from, 'route-start'), dot(to, 'route-end')]);
+    .map(([a, b])=> path([a, [b.lat, b.lng]], 'route-link', '1 8'));
+  const arrows = L.layerGroup();
+  const group = L.layerGroup([...(result.isReal ? [casing] : []), passed, line, ...links, arrows, pin(from, 'start', '출발'), pin(to, 'end', '도착')]);
+  group.bounds = L.latLngBounds([...latlngs, [from.lat, from.lng], [to.lat, to.lng]]);
+  let rest = latlngs;
+  group.layoutArrows = ()=>{
+    arrows.clearLayers();
+    if(!result.isReal) return;
+    const pts = rest.map(p=> campusMap.project(p));
+    const cum = [0];
+    for(let i=1; i<pts.length; i++) cum.push(cum[i-1] + pts[i].distanceTo(pts[i-1]));
+    const total = cum[cum.length-1];
+    const at = (d)=>{ let i = 1; while(i < cum.length-1 && cum[i] < d) i++; const s = cum[i] - cum[i-1] || 1, k = (d - cum[i-1])/s; return L.point(pts[i-1].x + (pts[i].x-pts[i-1].x)*k, pts[i-1].y + (pts[i].y-pts[i-1].y)*k); };
+    for(let d = ARROW_GAP/2, n = 0; d < total - 12 && n < 80; d += ARROW_GAP, n++){
+      const a = at(Math.max(0, d-5)), b = at(Math.min(total, d+5));
+      const deg = Math.atan2(b.y-a.y, b.x-a.x)*180/Math.PI;
+      L.marker(campusMap.unproject(at(d)), {icon:L.divIcon({className:'route-arrow', html:`<svg viewBox="0 0 12 12" style="transform:rotate(${deg.toFixed(0)}deg)"><path d="M4.5 3l3 3-3 3"/></svg>`, iconSize:[12,12]}), interactive:false, keyboard:false, pane:'routeArrows'}).addTo(arrows);
+    }
+  };
+  /* 지나온 길은 회색으로, 남은 길만 빨갛게 */
+  group.setProgress = (done, left)=>{
+    rest = left;
+    passed.setLatLngs(done); line.setLatLngs(left);
+    group.layoutArrows();
+  };
+  return group;
 }
 
-function drawMapRoute(){
+function drawMapRoute(keepView){
   if(!campusMap) return;
   if(mapRouteLayer){ mapRouteLayer.remove(); mapRouteLayer = null; }
   // 경로를 보여주는 동안은 캠퍼스 이동 제한·최소 배율을 풀어야 작은 화면에서도 전체가 가려지지 않게 들어간다
@@ -1748,13 +1976,14 @@ function drawMapRoute(){
   // 되돌릴 때 현재 배율보다 높이면 Leaflet이 확대 애니메이션을 예약해 다음 범위 맞춤이 무시되므로 현재 배율까지만 올린다
   campusMap.options.minZoom = pendingRoute ? 13 : Math.min(15, campusMap.getZoom());
   campusMap.getContainer().classList.toggle('route-active', !!pendingRoute);
-  // 경로 맞춤에 쓴 소수 배율이 남아 있을 때 바로 1로 되돌리면 위와 같은 이유로 확대가 예약되므로 정수 배율일 때만 되돌린다
-  if(!pendingRoute && Number.isInteger(campusMap.getZoom())) campusMap.options.zoomSnap = 1;
+  refreshLabels();
   if(!pendingRoute) return;
   if(currentView !== 'map'){ routeNeedsFit = true; return; } // 숨겨진 지도에서는 범위를 맞출 수 없다
   routeNeedsFit = false;
   mapRouteLayer = createRouteGroup(pendingRoute.result, pendingRoute.from, pendingRoute.to).addTo(campusMap);
-  fitMapRoute();
+  if(!keepView){ setFollowing(false); fitMapRoute(); }
+  mapRouteLayer.layoutArrows();
+  showProgress();
 }
 let routeFitKey = '';
 function mapSizeKey(){
@@ -1766,22 +1995,22 @@ function fitMapRoute(){
   campusMap.invalidateSize({animate:false});
   const box = campusMap.getContainer().getBoundingClientRect();
   if(!box.width) return;
-  const GAP = 14; // 출발·도착 점의 반지름 + 여유
+  const GAP = 26, PIN = 34; // 핀 반폭 + 여유, 핀 높이(지점 위로 솟는다)
   const search = document.querySelector(trip ? '#route-panel' : '#map-search .map-search-bar').getBoundingClientRect();
   const controls = document.querySelector('.map-controls').getBoundingClientRect();
   const card = document.getElementById('map-popover');
-  const top = Math.max(30, search.bottom - box.top + GAP);
+  const top = search.bottom - box.top + PIN + 8;
   const right = Math.max(30, box.right - controls.left + GAP);
   // 정보창은 접힌 높이로 계산한다(펼침·이동 애니메이션과 무관). 그 위의 저작권 표시 높이까지 비운다
   // 정보창이 없으면 저작권 표시(아래 안전 영역만큼 올라가 있다) 위까지 비운다
   const attr = document.querySelector('#campus-leaflet .leaflet-control-attribution').getBoundingClientRect();
   const bottom = card.hidden ? Math.max(36, box.bottom - attr.top + 20) : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight + 28;
-  campusMap.options.zoomSnap = 0.25; // 정수 배율로 내림하면 경로가 빈 공간의 절반도 못 채울 수 있다
-  campusMap.fitBounds(mapRouteLayer.getBounds(), {paddingTopLeft:[24, top], paddingBottomRight:[right, bottom], maxZoom:18, animate:false});
+  campusMap.fitBounds(mapRouteLayer.bounds, {paddingTopLeft:[28, top], paddingBottomRight:[right, bottom], maxZoom:18, animate:false});
   routeFitKey = mapSizeKey();
 }
 function refitRouteIfResized(){
   if(trip && selectedBuilding != null) return; // 길찾기 위에 건물 정보창을 연 동안은 지도를 옮기지 않는다
+  if(following){ routeFitKey = mapSizeKey(); return; } // 나를 따라가는 중에는 전체 보기로 되돌리지 않는다
   if(mapRouteLayer && currentView === 'map' && mapSizeKey() !== routeFitKey) fitMapRoute();
 }
 function renderRouteOnMap(result, fromPoint, toPoint){
@@ -1820,11 +2049,62 @@ function looksLikeRoomQuery(q){
 /* ---------------- 검색 매칭: 이름·번호·부가설명·학과·별칭, 공백/하이픈 무시 ---------------- */
 function normQ(s){ return String(s).toLowerCase().replace(/[\s\-_·.]/g,''); }
 
+function subText(b){ return normQ(b.sub) === normQ(b.name) ? '' : b.sub; }
 /* 시설 키워드는 검증된 시설 위치 데이터가 아직 없어서 안내만 한다(위치를 지어내지 않음). */
 const FACILITY_WORDS = ['화장실','편의점','매점','카페','atm','은행','프린터','프린트','복사','인쇄','주차장','셔틀','흡연','엘리베이터','승강기'];
 function facilityWordIn(q){
   const n = normQ(q);
   return FACILITY_WORDS.find(w=> n.includes(w)) || null;
+}
+
+/* ---- 한글을 낱자로 풀어 초성·입력 중인 글자·오타를 맞춘다 ---- */
+const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const SPLIT = {'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ',
+  'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ'};
+function splitHangul(s, choOnly){
+  return [...s].map(ch=>{
+    const c = ch.charCodeAt(0) - 0xAC00;
+    if(c < 0 || c > 11171) return SPLIT[ch] || ch;
+    const cho = CHO[Math.floor(c/588)];
+    if(choOnly) return cho;
+    const jung = JUNG[Math.floor(c%588/28)], jong = JONG[c%28];
+    return cho + (SPLIT[jung] || jung) + (SPLIT[jong] || jong);
+  }).join('');
+}
+function searchTerms(b){ return [b.name, b.sub, b.dept || '', ...(b.alias || [])].map(normQ).filter(Boolean); }
+/* q가 text 안의 어느 부분과 몇 글자 다른지(앞뒤는 무시) */
+function fuzzyDistance(q, text){
+  let row = new Array(text.length + 1).fill(0);
+  for(let i=1; i<=q.length; i++){
+    const next = [i];
+    for(let j=1; j<=text.length; j++) next[j] = Math.min(row[j] + 1, next[j-1] + 1, row[j-1] + (q[i-1] === text[j-1] ? 0 : 1));
+    row = next;
+  }
+  return Math.min(...row);
+}
+/* 그대로는 결과가 없을 때: 초성 → 여러 낱말 → 입력 중인 글자 → 비슷한 이름 순으로 찾는다 */
+function searchLoosely(raw){
+  const nq = normQ(raw), cho = splitHangul(nq);
+  if(/^[ㄱ-ㅎ]+$/.test(cho)){
+    const hit = BUILDINGS.filter(b=> searchTerms(b).some(t=> splitHangul(t, true).includes(cho)));
+    const first = (b)=> splitHangul(normQ(b.name), true).startsWith(cho) ? 0 : 1;
+    return {list:hit.sort((x, y)=> first(x) - first(y))};
+  }
+  const words = raw.trim().split(/\s+/);
+  if(words.length > 1){
+    const list = BUILDINGS.filter(b=> words.every(w=> buildingMatches(b, w)));
+    if(list.length) return {list};
+  }
+  if(!/[가-힣]/.test(nq) || /\d/.test(nq) || facilityWordIn(raw)) return {list:[]};
+  const jq = splitHangul(nq);
+  const typing = BUILDINGS.filter(b=> searchTerms(b).some(t=> splitHangul(t).includes(jq)));
+  if(typing.length || jq.length < 6) return {list:typing};
+  const limit = jq.length >= 9 ? 2 : 1;
+  const near = BUILDINGS.map(b=>({b, d:Math.min(...searchTerms(b).map(t=> fuzzyDistance(jq, splitHangul(t))))}))
+    .filter(x=> x.d <= limit).sort((x, y)=> x.d - y.d);
+  return {list:near.filter(x=> x.d === near[0].d).slice(0, 6).map(x=>x.b), note:'혹시 이 건물을 찾으셨나요?'};
 }
 
 function buildingMatches(b, rawQ){
@@ -1868,6 +2148,11 @@ function searchBuildings(rawQ){
       }
     }
   }
+  if(list.length === 0 && raw){
+    const loose = searchLoosely(raw);
+    list = loose.list;
+    if(list.length && loose.note) note = loose.note;
+  }
   let empty = '';
   if(list.length === 0){
     if(facilityWordIn(raw)){
@@ -1888,6 +2173,7 @@ function renderBuildings(){
   const emptyNote = document.getElementById('bldg-empty');
   const legend = document.getElementById('bldg-dist-legend');
   const result = searchBuildings(bldgQuery);
+  document.getElementById('search-clear').hidden = !bldgQuery;
   let filtered = result.list;
   const q = normQ(result.matchText);                                  // 이름 하이라이트용
   const qId = result.matchText.trim().toLowerCase().replace(/\s/g,''); // 번호 하이라이트용(하이픈 유지)
@@ -1925,7 +2211,7 @@ function renderBuildings(){
         <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${highlightMatch(b.id, qId)}</div>
         <div class="bldg-info">
           <div class="name">${highlightMatch(b.name, q)}</div>
-          <div class="sub">${b.sub}${aliasHit ? ` · ${aliasHit}` : ''}</div>
+          <div class="sub">${[subText(b), aliasHit].filter(Boolean).join(' · ')}</div>
         </div>
         <div class="bldg-dist">${distTxt}</div>
       </div>`;
@@ -1956,7 +2242,7 @@ function renderHomeNearby(){
   document.getElementById('home-nearby-list').innerHTML = near.map(({b,d})=>`
     <div class="bldg-row" data-id="${b.id}" role="button" tabindex="0">
       <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${b.id}</div>
-      <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${b.sub}</div></div>
+      <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${subText(b)}</div></div>
       <div class="bldg-dist">${formatStraightDistance(d).replace('약 ','≈')}</div>
     </div>`).join('');
   document.querySelectorAll('#home-nearby-list .bldg-row').forEach(el=>{
@@ -1977,6 +2263,12 @@ document.getElementById('bldg-search-input').addEventListener('keydown', (e)=>{
   const first = document.querySelector('#bldg-list .bldg-row:not([aria-disabled="true"])');
   if(first) openBuilding(first.dataset.id);
 });
+document.getElementById('search-clear').addEventListener('click', ()=>{
+  const input = document.getElementById('bldg-search-input');
+  input.value = ''; bldgQuery = '';
+  renderBuildings();
+  input.focus();
+});
 document.getElementById('search-back').addEventListener('click', goBack);
 document.getElementById('search-open').addEventListener('click', ()=>{
   const input = document.getElementById('bldg-search-input');
@@ -1986,6 +2278,7 @@ document.getElementById('search-open').addEventListener('click', ()=>{
   syncPicker();
   renderBuildings();
   renderRecentSearches();
+  renderHomeNearby(); // 걸어서 위치가 바뀌었을 수 있다
   switchView('search');
   input.focus();
 });
@@ -2154,6 +2447,26 @@ const infoSheet = document.getElementById('sheet');
 const sheetGrip = document.getElementById('sheet-toggle');
 const sheetMore = document.getElementById('sheet-more');
 let sheetExpanded = false;
+let viewBeforeSheet = null; // 펼치느라 지도를 옮기기 전의 자리
+/* 펼친 정보창에 건물이 가려지지 않게 남은 지도의 가운데로 옮기고, 접으면 원래 자리로 돌아간다 */
+function shiftMapForSheet(){
+  if(!campusMap || sheetExpanded === !!viewBeforeSheet) return;
+  if(sheetExpanded){
+    const b = findBuilding(document.getElementById('map-popover').dataset.id);
+    if(!b || b.lat == null || currentView !== 'map') return;
+    setFollowing(false);
+    const z = campusMap.getZoom();
+    viewBeforeSheet = {c:campusMap.getCenter(), z};
+    campusMap.options.maxBounds = L.latLngBounds(CAMPUS_BBOX).pad(3); // 캠퍼스 가장자리 건물도 위로 올릴 수 있게
+    campusMap.setView(shiftedCenter([b.lat, b.lng], z), z, {animate:false});
+    viewBeforeSheet.moved = campusMap.getCenter();
+  } else {
+    const v = viewBeforeSheet;
+    viewBeforeSheet = null;
+    campusMap.options.maxBounds = L.latLngBounds(CAMPUS_BBOX).pad(pendingRoute ? 3 : 0.15);
+    if(campusMap.getZoom() === v.z && campusMap.getCenter().distanceTo(v.moved) < 2) campusMap.setView(v.c, v.z, {animate:false});
+  }
+}
 
 function syncSheet(){
   const card = document.getElementById('map-popover');
@@ -2161,6 +2474,7 @@ function syncSheet(){
   const infoOnly = !card.dataset.id; // 이름만 있는 OSM 건물은 펼칠 내용이 없다
   infoSheet.hidden = card.hidden;
   if(card.hidden || infoOnly) sheetExpanded = false;
+  if(!sheetExpanded) shiftMapForSheet();
   infoSheet.classList.toggle('info-only', infoOnly);
   infoSheet.classList.toggle('expanded', sheetExpanded);
   outer.classList.toggle('sheet-expanded', sheetExpanded);
@@ -2172,6 +2486,7 @@ function syncSheet(){
   const peek = sheetGrip.offsetHeight + card.offsetHeight;
   infoSheet.style.setProperty('--peek', peek + 'px');
   outer.style.setProperty('--sheet-h', (sheetExpanded ? infoSheet.offsetHeight : peek) + 'px');
+  if(sheetExpanded) shiftMapForSheet();
 }
 function setSheet(on){
   if(on && !sheetExpanded) sheetMore.scrollTop = 0;
@@ -2319,6 +2634,7 @@ if(window.ResizeObserver){
 
 /* ---------------- Map popover (marker tap info card) ---------------- */
 function onPinTap(id){
+  setFollowing(false);
   if(trip){ tapDuringTrip(id); return; }
   const wasSelected = selectedBuilding === id;
   clearRouteOnMap();
@@ -2329,9 +2645,17 @@ function onPinTap(id){
 const CAMPUS_CENTER = {lat:35.9695, lng:126.9585};
 const FAR_FROM_CAMPUS_M = 1500; // 이보다 멀면 캠퍼스 도보 안내 대신 출발 건물을 고르게 한다
 
+/* msg: 문장 또는 {pre, big, small} (live: 걷는 동안 계속 바뀌는 값이라 화면낭독기가 매번 읽지 않게) */
 function setCardInfo(msg){
   const el = document.getElementById('map-popover-info');
-  el.textContent = msg;
+  const rich = !!msg && typeof msg === 'object';
+  el.setAttribute('aria-live', rich && msg.live ? 'off' : 'polite');
+  el.classList.toggle('has-big', rich);
+  if(rich){
+    el.replaceChildren(...['pre','big','small'].filter(k=> msg[k]).map(k=>{
+      const s = document.createElement('span'); s.className = k; s.textContent = msg[k]; return s;
+    }).flatMap((s, i)=> i ? [' ', s] : [s]));
+  } else el.textContent = msg;
   el.hidden = !msg;
 }
 function resetCard(){
@@ -2396,7 +2720,7 @@ function presentTrip(v){
     clearOsmHighlight();
     delete card.dataset.id;
     card.classList.add('route-summary');
-    setCardInfo(v.msg);
+    setCardInfo(v.info || v.msg);
     document.getElementById('route-calc').hidden = !v.needCalc;
     if(v.links){
       for(const key of ['google','kakao','naver']) document.getElementById('card-open-' + key).href = v.links[key];
@@ -2453,8 +2777,9 @@ async function computeRoute(seq, key, from, to){
       return;
     }
     if(seq !== tripSeq) return;
-    userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
+    takePosition(pos);
     refreshAfterLocation();
+    startTracking();
     const far = haversine(userPos.lat, userPos.lng, CAMPUS_CENTER.lat, CAMPUS_CENTER.lng);
     if(far > FAR_FROM_CAMPUS_M){
       locationFailed(`캠퍼스에서 약 ${(far/1000).toFixed(1)}km 떨어져 있어 길을 그리지 않았어요.`);
@@ -2471,8 +2796,77 @@ async function computeRoute(seq, key, from, to){
   const prefix = from === 'me' ? '내 위치에서 ' : to === 'me' ? '내 위치까지 ' : '';
   // 지도 앱 링크에는 내 좌표를 넣지 않는다. 내 위치가 도착지면 링크를 만들지 않는다.
   const links = to === 'me' ? null : from === 'me' ? destinationLinks(findBuilding(to)) : buildRouteMapLinks(findBuilding(from), findBuilding(to));
-  tripDone = {key, msg:`${prefix}${formatRouteText(result)}${accNote}`, links, route:{result, from:a, to:z}};
+  tripDone = {key, links, route:{result, from:a, to:z}, walk:from === 'me' ? createWalk(result, z) : null,
+    info:{pre:'도보 약', big:`${result.walkMinutes}분`, small:`${prefix}${formatMeters(result.distance)}${result.isReal ? '' : ' (직선거리 추정)'}${accNote}`}};
   presentTrip(tripDone);
+  syncWakeLock();
+}
+
+/* ---- 내 위치에서 걷는 동안: 남은 거리·시간을 줄이고, 길을 벗어나면 다시 찾는다 ---- */
+function formatMeters(m){ return m < 1000 ? `${Math.round(m)}m` : `${(m/1000).toFixed(2)}km`; }
+function createWalk(result, to){
+  if(!result.isReal) return null;
+  const pts = result.geometry.map(([lng, lat])=>[lat, lng]), cum = [0];
+  for(let i=1; i<pts.length; i++) cum.push(cum[i-1] + haversine(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1]));
+  const tail = haversine(pts[pts.length-1][0], pts[pts.length-1][1], to.lat, to.lng); // 길에서 도착 건물까지
+  return {pts, cum, total:cum[cum.length-1], tail, at:0, seg:0, here:pts[0], off:0, joined:false, arrived:false};
+}
+/* 경로에서 나와 가장 가까운 지점. 되돌아가거나 멀리 건너뛰는 쪽은 덜 고른다(나란한 길에서 튀지 않게) */
+function nearestOnWalk(w, p){
+  const ky = 111195, kx = ky*Math.cos(toRad(p.lat));
+  let best = null, bestCost = Infinity;
+  for(let i=1; i<w.pts.length; i++){
+    const [a, b] = [w.pts[i-1], w.pts[i]];
+    const ax = (a[1]-p.lng)*kx, ay = (a[0]-p.lat)*ky, dx = (b[1]-a[1])*kx, dy = (b[0]-a[0])*ky, l2 = dx*dx + dy*dy;
+    const k = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0;
+    const gap = Math.hypot(ax + k*dx, ay + k*dy), at = w.cum[i-1] + (w.cum[i]-w.cum[i-1])*k;
+    const cost = gap + (at < w.at - 20 || at > w.at + 200 ? 15 : 0);
+    if(cost < bestCost){ bestCost = cost; best = {gap, at, seg:i, here:[a[0] + (b[0]-a[0])*k, a[1] + (b[1]-a[1])*k]}; }
+  }
+  return best;
+}
+function currentWalk(){
+  return trip && trip.from === 'me' && tripDone && tripDone.key === tripKey(trip) ? tripDone.walk : null;
+}
+function updateProgress(){
+  const w = currentWalk();
+  if(!w) return;
+  const n = nearestOnWalk(w, userPos), acc = userPos.acc || 0;
+  if(n.gap > 25 + Math.min(acc, 35)){
+    const start = tripDone.route.from;
+    if(acc <= 60 && ++w.off >= 3 && haversine(start.lat, start.lng, userPos.lat, userPos.lng) > 20) rerouteFromHere();
+    return;
+  }
+  w.off = 0; w.joined = true; w.at = n.at; w.seg = n.seg; w.here = n.here;
+  const left = w.total - w.at, to = tripDone.route.to;
+  if(left <= 15 || haversine(userPos.lat, userPos.lng, to.lat, to.lng) <= 20) w.arrived = true;
+  else if(left > 45) w.arrived = false;
+  showProgress();
+}
+function showProgress(){
+  const w = currentWalk();
+  if(!w || !w.at || !mapRouteLayer) return;
+  mapRouteLayer.setProgress([...w.pts.slice(0, w.seg), w.here], [w.here, ...w.pts.slice(w.seg)]);
+  const left = w.total - w.at + w.tail;
+  if(w.arrived) tripDone.info = {big:'도착지 근처예요', small:slotLabel(trip.to)};
+  else if(w.at > 10) tripDone.info = {pre:'도보 약', big:`${estimateWalkMinutes(left)}분`, small:`${formatMeters(left)} 남음`, live:true};
+  else return;
+  const card = document.getElementById('map-popover');
+  if(selectedBuilding == null && card.classList.contains('route-summary')) setCardInfo(tripDone.info);
+}
+async function rerouteFromHere(){
+  const seq = tripSeq, done = tripDone, from = {lat:userPos.lat, lng:userPos.lng};
+  const left = done.walk.joined; // 아직 길에 들어서기 전이면(처음 위치가 부정확했거나 길로 걸어가는 중) 조용히 다시 잡는다
+  done.walk.off = 0;
+  const result = await getWalkingRoute(from, done.route.to);
+  if(seq !== tripSeq || tripDone !== done || !result.isReal) return;
+  done.route = {result, from, to:done.route.to};
+  done.walk = createWalk(result, done.route.to);
+  done.info = {pre:'도보 약', big:`${result.walkMinutes}분`, small:`${formatMeters(result.distance)} 남음`, live:true};
+  pendingRoute = done.route;
+  drawMapRoute(true); // 보고 있던 지도 위치는 그대로
+  if(selectedBuilding == null && document.getElementById('map-popover').classList.contains('route-summary')) setCardInfo(done.info);
+  if(left) showMapStatus('길을 벗어나서 지금 위치에서 다시 찾았어요.');
 }
 
 /* 현재 항목이 길찾기 자체(정보창·고르기·펼침이 아닌)일 때만 칸 내용을 고쳐 쓴다 */
@@ -2484,6 +2878,7 @@ function replaceTripEntry(){
 }
 function applyTripChange(){
   tripDone = null;
+  syncWakeLock();
   tripWhy = '';
   locateAllowed = true;
   renderRoutePanel();
@@ -2512,6 +2907,7 @@ function endTripUI(){
   if(!trip) return;
   trip = null; picking = null;
   tripSeq++; tripDone = null; tripWhy = '';
+  syncWakeLock();
   clearRouteOnMap();
   hideMapPopover();
   renderRoutePanel();
@@ -2633,7 +3029,7 @@ function showMapPopoverContent(id){
   setPopoverMode(false);
   document.getElementById('map-popover-badge').textContent = b.id;
   document.getElementById('map-popover-name').textContent = b.name;
-  document.getElementById('map-popover-sub').textContent = b.sub;
+  document.getElementById('map-popover-sub').textContent = subText(b);
   if(b.lat == null){
     document.getElementById('map-popover-from').disabled = true;
     document.getElementById('map-popover-to').disabled = true;
@@ -2666,7 +3062,7 @@ function closeInfoSheet(){
   renderMap();
   // 닫은 선택이 주소(#/building/…)에 남지 않게 현재 항목만 고친다
   if(history.state && history.state.b){
-    const st = Object.assign({}, history.state, {b:null});
+    const st = Object.assign({}, history.state, {b:null, o:null});
     history.replaceState(st, '', navHash(st));
   }
 }
@@ -2705,28 +3101,33 @@ function renderRecentSearches(){
 })();
 
 let mapStatusTimer = null; // 지도 위 위치 안내는 잠시 뒤 지운다
+function showMapStatus(msg){
+  const el = document.getElementById('map-locate-status');
+  el.textContent = msg;
+  clearTimeout(mapStatusTimer);
+  mapStatusTimer = setTimeout(()=>{ el.textContent = ''; }, 6000);
+}
 function requestUserLocation(){
   const homeStatus = document.getElementById('home-locate-status');
   const distText = document.getElementById('detail-dist-text');
-  const mapStatus = document.getElementById('map-locate-status');
   const setStatus = (msg)=>{
     if(homeStatus) homeStatus.textContent = msg;
     if(distText && selectedBuilding != null) distText.textContent = msg;
-    if(mapStatus) mapStatus.textContent = msg;
-    clearTimeout(mapStatusTimer);
-    mapStatusTimer = setTimeout(()=>{ mapStatus.textContent = ''; }, 6000);
+    showMapStatus(msg);
   };
   if(!navigator.geolocation){
     setStatus('이 브라우저는 위치 확인을 지원하지 않아요.');
     return;
   }
+  if(watchId !== null && userPos && currentView === 'map' && selectedBuilding == null){ focusUser(); return; } // 이미 따라가는 중이면 바로 내 자리로
   setStatus('현재 위치를 확인하고 있어요...');
   const locateBtn = document.getElementById('map-locate-btn');
   locateBtn.setAttribute('aria-busy', 'true');
   navigator.geolocation.getCurrentPosition(
     pos=>{
       locateBtn.removeAttribute('aria-busy');
-      userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
+      takePosition(pos);
+      startTracking();
       const acc = Math.round(pos.coords.accuracy);
       const accNote = acc > 100 ? ' (정확도가 낮을 수 있어요)' : '';
       setStatus(`현재 위치 확인 완료 (오차 약 ${acc}m)${accNote}`);
