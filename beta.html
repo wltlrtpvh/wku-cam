@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- 글꼴: Pretendard(무료, OFL). 쓰는 글자만 나눠 받고, 받는 동안에는 기기 글꼴로 먼저 보여 준다 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous" media="print" onload="this.media='all'">
 <style>
   :root{
     --ink: #16171c;
@@ -31,7 +31,6 @@
     --sage: #3f5b4d;
     --sage-tint: #e6ede9;
     --danger: #8a3a2c;
-    --accent-on-ink: #a9834a;   /* --ink 색 바탕 위의 금색 (라이트: 어두운 바탕) */
     --shadow-soft: 0 1px 2px rgba(20,20,22,0.04);
     --shadow-lift: 0 10px 30px rgba(20,20,22,0.10);
 
@@ -48,6 +47,15 @@
     --radius-md: 12px;
     --radius-lg: 20px;
     --radius-pill: 999px;
+    /* 글자 크기는 이 다섯 가지만 쓴다(큰 숫자·저작권 표시는 예외) */
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-md: 14px;
+    --text-lg: 16px;
+    --text-xl: 18px;
+    --route: #1f5fd0;   /* 지도 위 경로 */
+    --start: #1f6b45;   /* 출발 */
+    --dest: #c8322b;    /* 도착 */
     --spacing-sm: 8px;
     --spacing-md: 16px;
     --spacing-lg: 24px;
@@ -65,7 +73,6 @@
       --sage: #94b4a1;
       --sage-tint: #1c2621;
       --danger: #e59a83;
-      --accent-on-ink: #6e5427;
       --shadow-soft: 0 1px 2px rgba(0,0,0,0.3);
       --shadow-lift: 0 10px 30px rgba(0,0,0,0.45);
     }
@@ -82,17 +89,20 @@
     --sage: #94b4a1;
     --sage-tint: #1c2621;
     --danger: #e59a83;
-    --accent-on-ink: #6e5427;
     --shadow-soft: 0 1px 2px rgba(0,0,0,0.3);
     --shadow-lift: 0 10px 30px rgba(0,0,0,0.45);
   }
 
   *{box-sizing:border-box;}
+  button, input, textarea{ font-family:inherit; letter-spacing:inherit; }
+  button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
   html,body{margin:0;padding:0;height:100%;}
   body{
     background:var(--bg);
     color:var(--ink);
-    font-family:'Noto Sans KR', sans-serif;
+    font-family:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    letter-spacing:-0.01em;
+    word-break:keep-all; overflow-wrap:anywhere; /* 낱말 중간에서 줄이 끊기지 않게 */
     -webkit-font-smoothing:antialiased;
     height:100vh;
     height:100dvh;
@@ -139,24 +149,24 @@
     border-bottom:1px solid var(--line);
   }
   .side-menu-header h2{
-    font-family:'Gowun Batang', serif; font-size:16px; font-weight:700; margin:0;
+    font-size:var(--text-lg); font-weight:700; margin:0;
   }
   .side-menu-close{
     width:26px; height:26px; border-radius:50%;
     border:1px solid var(--line); background:transparent;
-    color:var(--ink-soft); font-size:11px; cursor:pointer;
+    color:var(--ink-soft); font-size:var(--text-xs); cursor:pointer;
   }
   .side-menu-body{ flex:1; overflow-y:auto; padding:18px 16px; }
   .side-menu-section{ margin-bottom:28px; }
   .side-menu-section h3{
-    font-size:12px; font-weight:600; color:var(--ink-soft); margin:0 0 10px;
+    font-size:var(--text-xs); font-weight:600; color:var(--ink-soft); margin:0 0 10px;
   }
   .side-menu-action{
     display:block; width:100%; text-align:left;
     padding:11px 12px; margin-bottom:8px;
     border-radius:var(--radius-sm);
     border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:12.5px; font-family:'Noto Sans KR', sans-serif; cursor:pointer;
+    font-size:var(--text-sm); cursor:pointer;
   }
   .feedback-type-row{
     display:grid; grid-template-columns:repeat(2,1fr); gap:6px;
@@ -165,8 +175,7 @@
   .feedback-type-btn{
     padding:8px 6px; border-radius:var(--radius-sm);
     border:1px solid var(--line); background:var(--bg); color:var(--ink-soft);
-    font-size:11.5px; font-weight:600; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-xs); font-weight:600; cursor:pointer;
   }
   .feedback-type-btn.active{
     background:var(--ink); border-color:var(--ink); color:var(--bg);
@@ -176,23 +185,22 @@
     padding:10px 12px; margin-bottom:8px;
     border-radius:var(--radius-sm);
     border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:12.5px; font-family:'Noto Sans KR', sans-serif; resize:vertical;
+    font-size:var(--text-sm); resize:vertical;
   }
   .side-menu-feedback-email{
     width:100%; box-sizing:border-box;
     padding:10px 12px; margin-bottom:10px;
     border-radius:var(--radius-sm);
     border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:12.5px; font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm);
   }
   .side-menu-send-btn{
     width:100%; padding:11px; border-radius:var(--radius-sm);
     border:none; background:var(--ink); color:var(--bg);
-    font-size:12.5px; font-weight:600; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm); font-weight:600; cursor:pointer;
   }
   .side-menu-hint{
-    font-size:11px; color:var(--ink-soft); margin:8px 0 0; text-align:center;
+    font-size:var(--text-xs); color:var(--ink-soft); margin:8px 0 0; text-align:center;
   }
 
   /* ---- Custom confirm dialog (replaces native confirm()) ---- */
@@ -211,13 +219,12 @@
   }
   .confirm-dialog[hidden]{ display:none; }
   .confirm-dialog-text{
-    font-size:13.5px; color:var(--ink); line-height:1.6; margin:0 0 18px; text-align:center;
+    font-size:var(--text-md); color:var(--ink); line-height:1.6; margin:0 0 18px; text-align:center;
   }
   .confirm-dialog-actions{ display:flex; gap:8px; }
   .confirm-dialog-btn{
     flex:1; padding:10px; border-radius:var(--radius-sm);
-    font-size:13px; font-weight:600; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm); font-weight:600; cursor:pointer;
     border:1px solid var(--line);
   }
   .confirm-dialog-btn.cancel{ background:var(--bg); color:var(--ink); }
@@ -229,7 +236,7 @@
     transform:translate(-50%, 10px);
     background:var(--ink); color:var(--bg);
     padding:10px 18px; border-radius:var(--radius-pill);
-    font-size:12.5px; z-index:80;
+    font-size:var(--text-sm); z-index:80;
     opacity:0; pointer-events:none;
     transition:opacity 0.25s ease, transform 0.25s ease;
     white-space:nowrap; max-width:80%;
@@ -275,25 +282,25 @@
   .chip{
     flex:none;
     padding:8px 16px;
-    border-radius:999px;
+    border-radius:var(--radius-pill);
     border:1px solid var(--line);
     background:transparent;
     color:var(--ink-soft);
-    font-size:13px;
+    font-size:var(--text-sm);
     font-weight:500;
     cursor:pointer;
     white-space:nowrap;
   }
-  button.chip{ font-family:'Noto Sans KR', sans-serif; }
+  button.chip{ }
   .chip.active{
     background:var(--ink);
     border-color:var(--ink);
-    color:var(--accent-on-ink);
+    color:var(--bg);
     font-weight:600;
   }
 
   .section-label{
-    font-size:12px;
+    font-size:var(--text-xs);
     font-weight:600;
     color:var(--ink-soft);
     margin:18px 0 10px;
@@ -303,7 +310,7 @@
   .map-card{
     background:var(--surface);
     border:1px solid var(--line);
-    border-radius:12px;
+    border-radius:var(--radius-md);
     padding:10px 8px 8px;
     margin:0 -12px 16px;
   }
@@ -338,45 +345,22 @@
   .map-search-bar:focus-within{ outline:2px solid var(--gold); }
   .map-search input{
     flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--ink);
-    font-size:16px; font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-lg);
   }
   .map-search input::placeholder{ color:var(--ink-soft); }
-  .map-search-clear{ flex:none; width:44px; height:42px; border:0; background:transparent; color:var(--ink-soft); font-size:13px; cursor:pointer; }
-  .map-search-results{
-    margin-top:4px; max-height:min(300px, 42vh); overflow-y:auto;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lift);
-  }
-  .map-search-item{
-    display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:6px 12px;
-    border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink);
-    text-align:left; cursor:pointer; font-family:'Noto Sans KR', sans-serif;
-  }
-  .map-search-item .num{ flex:none; min-width:34px; font-size:12px; font-weight:700; color:var(--gold-deep); }
-  .map-search-item .name{ font-size:14px; font-weight:600; }
-  .map-search-item .sub{ margin-left:auto; font-size:11.5px; color:var(--ink-soft); text-align:right; }
-  .map-search-item:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
-  .map-search-msg{ margin:0; padding:10px 12px; font-size:12.5px; line-height:1.6; color:var(--ink-soft); }
-  .map-search-clear[hidden], .map-search-results[hidden], .map-search-msg[hidden]{ display:none; }
 
   /* ---- 하단 카드 ---- */
-  #view-map .map-popover-btn{ min-height:44px; font-size:13.5px; }
+  #view-map .map-popover-btn{ min-height:44px; font-size:var(--text-md); }
   #view-map .map-popover-btn.primary{ flex:2; }
-  .map-popover-info{ width:100%; margin:0; font-size:13px; line-height:1.55; }
+  .map-popover-info{ width:100%; margin:0; font-size:var(--text-sm); line-height:1.55; }
   #map-popover .map-app-row{ width:100%; margin:0; }
   #map-popover [hidden]{ display:none !important; }
   .map-popover-btn:disabled{ opacity:0.55; cursor:default; }
 
   /* ---- 건물 상세: 길찾기 우선 ---- */
-  .detail-route-btn{
-    width:100%; min-height:52px; margin-top:14px; border:0; border-radius:var(--radius-md);
-    background:var(--ink); color:var(--bg); font-size:15.5px; font-weight:700; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
-  }
-  .detail-route-btn:disabled{ opacity:0.55; cursor:default; }
-  .detail #detail-map-btn{ margin-top:8px; min-height:44px; }
   .detail .detail-dist-line{ margin:12px 0; }
   .detail-other{ margin-top:14px; border-top:1px solid var(--line); }
-  .detail-other-title{ margin:0; padding:14px 0 8px; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .detail-other-title{ margin:0; padding:14px 0 8px; font-size:var(--text-sm); font-weight:600; color:var(--ink-soft); }
 
   /* isolation으로 Leaflet의 큰 z-index가 헤더·모달·메뉴 위로 올라오지 않게 가둔다 */
   .campus-map-wrap{ position:relative; isolation:isolate; z-index:0; }
@@ -384,7 +368,7 @@
   .map-notice{
     position:absolute; left:8px; right:8px; bottom:26px; z-index:1000; margin:0; padding:8px 10px;
     border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface); color:var(--ink);
-    font-size:12px; line-height:1.5; text-align:center;
+    font-size:var(--text-xs); line-height:1.5; text-align:center;
   }
   .map-notice[hidden]{ display:none; }
   .campus-map .leaflet-control-attribution{ font-size:10px; }
@@ -412,7 +396,7 @@
   .campus-map .leaflet-tooltip.bldg-label::before{ display:none; }
   .campus-map .bldg-label span{
     display:none; position:absolute; left:0; top:0; transform:translate(-50%, -50%); padding:1px 5px; border-radius:3px; background:rgba(255,255,255,0.9);
-    font-size:11px; font-weight:600; font-family:'Noto Sans KR', sans-serif; line-height:15px; color:#16171c; white-space:nowrap;
+    font-size:var(--text-xs); font-weight:600; line-height:16px; color:#16171c; white-space:nowrap;
   }
   .campus-map .bldg-label.leaflet-tooltip-bottom span{ transform:translate(-50%, 0); }
   .campus-map .bldg-label.lb-name .full, .campus-map .bldg-label.lb-num .num, .campus-map .bldg-label.show-name .full{ display:block; }
@@ -428,22 +412,22 @@
   .user-pin i{ display:none; position:absolute; left:14px; top:0; width:16px; height:13px; background:#2f6fd6; clip-path:polygon(50% 0, 100% 100%, 50% 75%, 0 100%); transform-origin:8px 22px; transform:rotate(var(--heading, 0deg)); }
   .user-pin.has-heading i{ display:block; }
   .campus-map path.route-casing{ fill:none; stroke:#fff; stroke-width:12; }
-  .campus-map path.route-line{ fill:none; stroke:#c0392b; stroke-width:8; }
+  .campus-map path.route-line{ fill:none; stroke:var(--route); stroke-width:8; }
   .campus-map path.route-passed{ fill:none; stroke:#8b8d94; stroke-width:8; stroke-opacity:0.75; }
   .route-arrow svg{ display:block; width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-  .campus-map path.route-line.estimated{ stroke:#8a3a2c; }
-  .campus-map path.route-link{ fill:none; stroke:#c0392b; stroke-width:4; stroke-linecap:round; } /* 길 끝에서 건물까지 */
+  .campus-map path.route-line.estimated{ stroke:#44618f; }
+  .campus-map path.route-link{ fill:none; stroke:var(--route); stroke-width:4; stroke-linecap:round; } /* 길 끝에서 건물까지 */
   .campus-map path.bldg-shape.route-dest:not(.selected){ fill:#d7372b; fill-opacity:0.4; stroke:#7a140d; stroke-width:3; }
   /* 출발·도착 핀: 글자로 구분하고, 뾰족한 끝이 실제 지점 */
   .route-pin span{
     position:absolute; left:0; right:0; top:0; height:25px; border-radius:13px; border:2px solid #fff; box-sizing:border-box;
-    background:#1f6b45; color:#fff; font-size:12px; font-weight:700; font-family:'Noto Sans KR', sans-serif; line-height:21px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,0.4);
+    background:var(--start); color:#fff; font-size:var(--text-xs); font-weight:700; line-height:21px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,0.4);
   }
-  .route-pin::after{ content:""; position:absolute; left:50%; bottom:0; margin-left:-6px; border:6px solid transparent; border-top:9px solid #1f6b45; border-bottom:0; }
-  .route-pin.end span{ background:#8a3a2c; }
-  .route-pin.end::after{ border-top-color:#8a3a2c; }
+  .route-pin::after{ content:""; position:absolute; left:50%; bottom:0; margin-left:-6px; border:6px solid transparent; border-top:9px solid var(--start); border-bottom:0; }
+  .route-pin.end span{ background:var(--dest); }
+  .route-pin.end::after{ border-top-color:var(--dest); }
   .map-locate-status{
-    font-size:11.5px; color:var(--ink-soft); text-align:center;
+    font-size:var(--text-xs); color:var(--ink-soft); text-align:center;
     margin-top:3px; min-height:14px;
   }
   .map-controls{
@@ -456,77 +440,55 @@
     border:1px solid var(--line);
     background:var(--surface);
     color:var(--ink);
-    font-size:15px; font-weight:700;
+    font-size:var(--text-lg); font-weight:700;
     cursor:pointer;
     box-shadow:var(--shadow-soft);
   }
   /* 터치 기기: 확대·축소는 핀치로 하니 숨기고, 남는 버튼은 44px. 검색창은 버튼 폭만큼 비켜 준다 */
   @media (pointer: coarse){
     .map-controls #zoom-in, .map-controls #zoom-out, .fine-only{ display:none; }
-    .map-controls button{ width:44px; height:44px; font-size:18px; }
+    .map-controls button{ width:44px; height:44px; font-size:var(--text-xl); }
     .map-search{ right:60px; }
     .map-outer.fullscreen .map-controls{ top:calc(8px + env(safe-area-inset-top,0px)); }
   }
   .bldg-search{
     display:flex; align-items:center; gap:8px;
     border:1px solid var(--line);
-    border-radius:10px;
+    border-radius:var(--radius-md);
     padding:9px 12px;
     margin-bottom:14px;
     background:var(--surface);
   }
-  .bldg-search .search-ic{ font-size:13px; opacity:0.6; }
+  .bldg-search .search-ic{ font-size:var(--text-sm); opacity:0.6; }
   .bldg-search input{
     flex:1; border:none; outline:none; background:transparent;
-    font-size:16px; color:var(--ink); font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-lg); color:var(--ink);
   }
   .bldg-search input::placeholder{ color:var(--ink-soft); }
   .hl-match{ color:var(--gold-deep); font-weight:700; }
 
   /* ---- Home ---- */
-  .home-hero{ padding:4px 0 0; text-align:center; }
-  .home-eyebrow{ font-size:12px; color:var(--gold-deep); letter-spacing:0.06em; margin:0 0 4px; }
-  .home-title{
-    font-family:'Gowun Batang', serif; font-weight:700; font-size:24px;
-    margin:0 0 14px;
-  }
-  .home-search input{ font-size:16px; }
   .home-action-btn{
     display:block; width:100%; box-sizing:border-box;
     padding:13px; margin-top:10px;
     border-radius:var(--radius-md); border:1px solid var(--line);
     background:var(--surface); color:var(--ink);
-    font-size:13.5px; font-weight:600; text-align:center; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-md); font-weight:600; text-align:center; cursor:pointer;
   }
   .home-action-btn.primary{
-    border-color:var(--ink); background:var(--ink); color:var(--accent-on-ink);
-    font-size:14.5px;
+    border-color:var(--ink); background:var(--ink); color:var(--bg);
+    font-size:var(--text-lg);
   }
-  .home-directions-btn{ margin-top:16px; }
   .home-recent{ margin-top:18px; }
   .home-recent-list{ display:flex; flex-wrap:wrap; gap:8px; }
   .home-recent-chip{
     padding:8px 14px; border-radius:var(--radius-pill);
     border:1px solid var(--line); background:var(--surface);
-    color:var(--ink-soft); font-size:12.5px; font-weight:500; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    color:var(--ink-soft); font-size:var(--text-sm); font-weight:500; cursor:pointer;
   }
-  .home-quick-grid{
-    display:grid; grid-template-columns:repeat(2,1fr); gap:10px;
-    margin-top:10px;
-  }
-  .home-quick-btn{
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    padding:18px 8px; border-radius:var(--radius-md);
-    border:1px solid var(--line); background:var(--surface);
-    color:var(--ink); font-size:13px; font-weight:600; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
-  }
-  .home-quick-btn span{ font-size:22px; }
   .home-locate-status{
     min-height:16px; text-align:center;
-    font-size:12px; color:var(--ink-soft); margin:8px 0 0;
+    font-size:var(--text-xs); color:var(--ink-soft); margin:8px 0 0;
   }
 
   /* ---- Map marker popover ---- */
@@ -542,42 +504,32 @@
     position:absolute; top:8px; right:8px;
     width:24px; height:24px; border-radius:50%;
     border:1px solid var(--line); background:transparent;
-    color:var(--ink-soft); font-size:11px; cursor:pointer;
+    color:var(--ink-soft); font-size:var(--text-xs); cursor:pointer;
   }
   .map-popover-badge{
     flex:none; width:34px; height:34px; border-radius:50%;
     border:1.3px solid var(--ink); display:flex; align-items:center; justify-content:center;
-    font-size:12px; font-weight:600;
+    font-size:var(--text-xs); font-weight:600;
   }
   .map-popover-body{ flex:1; min-width:0; padding-right:20px; }
-  .map-popover-name{ font-size:15px; font-weight:700; }
-  .map-popover-sub{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .map-popover-name{ font-size:var(--text-lg); font-weight:700; }
+  .map-popover-sub{ font-size:var(--text-xs); color:var(--ink-soft); margin-top:2px; }
   .map-popover-actions{ display:flex; flex-direction:column; gap:6px; flex:none; margin-top:16px; }
   .map-popover-btn{
     padding:7px 12px; border-radius:var(--radius-pill);
     border:1px solid var(--line); background:transparent; color:var(--ink);
-    font-size:12px; font-weight:600; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif; white-space:nowrap;
+    font-size:var(--text-xs); font-weight:600; cursor:pointer;
+    white-space:nowrap;
   }
   .map-popover-btn.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
 
-  .detail-map-btn{
-    width:100%; margin-top:14px; padding:12px;
-    border-radius:var(--radius-md); border:1px solid var(--line);
-    background:transparent; color:var(--ink); font-size:13px; font-weight:600;
-    cursor:pointer; font-family:'Noto Sans KR', sans-serif;
-  }
 
   .med-back-btn{
     position:absolute; top:0; left:8px;
     border:none; background:transparent; color:var(--ink-soft);
-    font-size:13px; font-weight:500; cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm); font-weight:500; cursor:pointer;
   }
 
-  .scale-row{
-    font-size:11px; color:var(--ink-soft); margin-top:5px;
-  }
 
   .bldg-row{
     display:flex;
@@ -601,14 +553,14 @@
     color:var(--ink);
     display:flex;align-items:center;justify-content:center;
     font-weight:600;
-    font-size:12.5px;
+    font-size:var(--text-sm);
   }
   .bldg-info{flex:1;}
-  .bldg-info .name{font-size:15px;font-weight:600;}
-  .bldg-info .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
-  .bldg-dist{font-size:13px;font-weight:700;color:var(--sage); text-align:right; min-width:56px;}
+  .bldg-info .name{font-size:var(--text-lg);font-weight:600;}
+  .bldg-info .sub{font-size:var(--text-sm);color:var(--ink-soft);margin-top:2px;}
+  .bldg-dist{font-size:var(--text-sm);font-weight:700;color:var(--sage); text-align:right; min-width:56px;}
   .bldg-dist-legend{
-    font-size:11.5px; color:var(--ink-soft); line-height:1.6;
+    font-size:var(--text-xs); color:var(--ink-soft); line-height:1.6;
     margin:0 0 12px; text-align:left;
   }
 
@@ -616,7 +568,7 @@
     position:relative;
     background:var(--surface);
     border:1px solid var(--line);
-    border-radius:12px;
+    border-radius:var(--radius-md);
     padding:18px;
     margin:2px 0 18px;
     box-shadow:var(--shadow-lift);
@@ -625,13 +577,12 @@
     position:absolute; top:12px; right:12px;
     width:28px; height:28px; border-radius:50%;
     border:1px solid var(--line); background:var(--bg);
-    color:var(--ink-soft); font-size:12px; cursor:pointer;
+    color:var(--ink-soft); font-size:var(--text-xs); cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
   .detail-name-row{ display:flex; align-items:center; gap:10px; }
   .detail h2{
-    font-family:'Gowun Batang', serif;
-    font-size:19px;
+    font-size:var(--text-xl);
     margin:0;
     padding-right:34px;
     font-weight:700;
@@ -640,19 +591,18 @@
     display:block; width:100%; text-align:left;
     border:none; background:transparent; padding:0;
     margin:5px 0 12px;
-    font-size:12.5px; color:var(--ink-soft);
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm); color:var(--ink-soft);
     cursor:default;
   }
   .detail-dist-line.clickable{ color:var(--gold-deep); font-weight:600; cursor:pointer; }
   .detail-info{
-    font-size:13px;
+    font-size:var(--text-sm);
     color:var(--ink-soft);
     line-height:1.6;
     margin:0 0 16px;
   }
   .empty-note{
-    font-size:12.5px;
+    font-size:var(--text-sm);
     color:var(--ink-soft);
     text-align:center;
     padding:16px 6px 4px;
@@ -670,17 +620,17 @@
     position:absolute; top:0; right:8px;
     width:32px; height:32px; border-radius:50%;
     border:1px solid var(--line); background:var(--surface);
-    color:var(--ink-soft); font-size:14px; cursor:pointer;
+    color:var(--ink-soft); font-size:var(--text-md); cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
   .med-settings-panel{
     width:100%; max-width:280px;
-    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
     padding:14px 16px; margin:0 0 22px;
     text-align:left;
   }
   .med-settings-panel label{
-    display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:10px; line-height:1.5;
+    display:block; font-size:var(--text-xs); color:var(--ink-soft); margin-bottom:10px; line-height:1.5;
   }
   .med-settings-panel input[type="range"]{ width:100%; accent-color:var(--gold); }
   .med-breathe{
@@ -714,19 +664,18 @@
     50%{ transform:scale(1.12); }
   }
   .med-time{
-    font-family:'Gowun Batang', serif;
     font-size:32px;
     font-weight:700;
     color:var(--ink);
     font-variant-numeric:tabular-nums;
   }
   .med-phase{
-    font-size:13px;
+    font-size:var(--text-sm);
     color:var(--ink-soft);
     margin-top:6px;
   }
   .med-endtime{
-    font-size:11.5px;
+    font-size:var(--text-xs);
     color:var(--ink-soft);
     opacity:0.75;
     margin-top:3px;
@@ -739,15 +688,14 @@
   .med-output{
     display:flex; flex-direction:column; align-items:center; gap:6px;
     background:transparent; border:none; cursor:pointer;
-    font-size:11px; color:var(--ink-soft);
-    font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-xs); color:var(--ink-soft);
     padding:2px;
   }
   .med-output-ic{
     width:44px; height:44px;
     border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    font-size:18px;
+    font-size:var(--text-xl);
     border:1.3px solid var(--line);
     background:var(--surface);
   }
@@ -761,33 +709,31 @@
   }
   .med-chip{
     padding:9px 16px;
-    border-radius:999px;
+    border-radius:var(--radius-pill);
     border:1px solid var(--line);
     background:transparent;
     color:var(--ink-soft);
-    font-size:13px; font-weight:500;
+    font-size:var(--text-sm); font-weight:500;
     cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
   }
   .med-chip.active{
     background:var(--ink); border-color:var(--ink);
-    color:var(--accent-on-ink); font-weight:600;
+    color:var(--bg); font-weight:600;
   }
   .med-main-btn{
     width:100%; max-width:280px;
-    padding:15px; border-radius:999px;
+    padding:15px; border-radius:var(--radius-pill);
     border:1px solid var(--ink);
     background:var(--ink); color:var(--bg);
-    font-size:14.5px; font-weight:600;
+    font-size:var(--text-lg); font-weight:600;
     cursor:pointer;
-    font-family:'Noto Sans KR', sans-serif;
   }
   .med-main-btn.stop{
     background:transparent; color:var(--danger); border-color:var(--danger);
   }
   .med-main-btn.ringing{
     background:var(--gold); border-color:var(--gold); color:var(--ink);
-    font-size:16px; font-weight:700;
+    font-size:var(--text-lg); font-weight:700;
     animation:medRingPulse 1s ease-in-out infinite;
   }
   @keyframes medRingPulse{
@@ -797,24 +743,24 @@
   .med-hint{
     max-width:280px;
     margin:20px 0 0;
-    font-size:12px; color:var(--ink-soft); line-height:1.6;
+    font-size:var(--text-xs); color:var(--ink-soft); line-height:1.6;
   }
 
   .bldg-illust{
     width:100%; height:150px;
-    border-radius:10px;
+    border-radius:var(--radius-md);
     margin-bottom:16px;
     background:var(--bg);
     display:flex; align-items:center; justify-content:center;
     overflow:hidden;
     position:relative;
   }
-  .bldg-illust svg{ height:80%; width:auto; }
+  .bldg-illust[hidden]{ display:none; }
   .bldg-illust img{ width:100%; height:100%; object-fit:cover; }
 
   .photo-actions{
     display:flex; gap:14px; margin:10px 0 4px;
-    font-size:12px;
+    font-size:var(--text-xs);
   }
   .photo-actions label, .photo-actions span{
     color:var(--gold-deep); font-weight:600; cursor:pointer;
@@ -827,16 +773,13 @@
     flex:1;
     text-align:center;
     text-decoration:none;
-    font-size:12.5px; font-weight:700;
+    font-size:var(--text-sm); font-weight:700;
     padding:10px 6px;
-    border-radius:10px;
+    border-radius:var(--radius-md);
     border:1px solid var(--line);
     color:var(--ink);
     background:transparent;
   }
-  .map-app-btn.google{ background:#1a66d9; border-color:#1a66d9; color:#fff; }
-  .map-app-btn.kakao{ background:#FEE500; border-color:#FEE500; color:#3c1e1e; }
-  .map-app-btn.naver{ background:#03C75A; border-color:#03C75A; color:#06240f; }
 
   /* ============ 시험판: 지도 앱형 구성 ============ */
   :root{ --safe-b:env(safe-area-inset-bottom, 0px); } /* 아래 메뉴가 없어 지도가 화면 끝까지 간다 */
@@ -849,7 +792,7 @@
   /* "시험판": 왼쪽 아래(저작권 표시 반대편), 정보창 바로 위 */
   .beta-badge{
     position:absolute; left:6px; bottom:calc(max(var(--sheet-h, 0px), var(--safe-b)) + 2px); z-index:1000; height:15px; padding:0 6px;
-    border-radius:var(--radius-pill); border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font-size:9.5px; line-height:13px; pointer-events:none;
+    border-radius:var(--radius-pill); border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font-size:10px; line-height:13px; pointer-events:none;
   }
   #app[data-view="map"] main{ padding:0; overflow:hidden; }
   #view-map .map-card{ min-height:0; padding:0; border:0; border-radius:0; }
@@ -869,7 +812,7 @@
   #view-map .map-search{ top:calc(8px + env(safe-area-inset-top,0px)); left:8px; right:8px; display:flex; gap:8px; }
   #view-map button.map-search-bar{
     flex:1; min-width:0; height:48px; padding:0 16px; cursor:pointer; text-align:left; gap:10px;
-    color:var(--ink-soft); font-size:15px; font-family:'Noto Sans KR', sans-serif;
+    color:var(--ink-soft); font-size:var(--text-lg);
     border-radius:var(--radius-pill); box-shadow:var(--float-shadow);
   }
   .map-search-bar .ic-line{ width:20px; height:20px; margin:0; }
@@ -881,7 +824,7 @@
   #view-map .map-locate-status{
     position:absolute; top:calc(64px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); z-index:1000;
     width:max-content; max-width:calc(100% - 16px); min-height:0; margin:0; padding:6px 12px;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); box-shadow:var(--float-shadow); color:var(--ink); font-size:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); box-shadow:var(--float-shadow); color:var(--ink); font-size:var(--text-xs);
   }
   #view-map .map-locate-status:empty{ display:none; }
   #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); bottom:auto; }
@@ -959,7 +902,7 @@
     background:var(--bg); border-bottom:1px solid var(--line);
   }
   .search-top .bldg-search{ flex:1; min-width:0; margin:0; }
-  .search-top .bldg-search input{ font-size:16px; }
+  .search-top .bldg-search input{ font-size:var(--text-lg); }
   .search-clear{ flex:none; position:relative; width:24px; height:24px; padding:0; border:0; border-radius:50%; background:var(--line); color:var(--ink); cursor:pointer; }
   .search-clear::before{ content:""; position:absolute; inset:-10px; } /* 누르는 영역 44px */
   .search-clear[hidden]{ display:none; }
@@ -979,7 +922,7 @@
   .map-fav{
     flex:none; position:relative; display:flex; align-items:center; gap:5px; height:34px; padding:0 13px 0 10px; cursor:pointer; white-space:nowrap;
     border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--surface); box-shadow:var(--float-shadow); color:var(--ink);
-    font-size:13px; font-weight:600; font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-sm); font-weight:600;
   }
   .map-fav::before{ content:""; position:absolute; inset:-5px -3px; } /* 누르는 높이 44px */
   .map-fav .ic-line{ width:15px; height:15px; margin:0; fill:#e0b04c; stroke:#e0b04c; }
@@ -1002,11 +945,11 @@
   #view-map .map-outer.trip .map-search{ display:none; }
   .route-field{
     display:flex; align-items:center; gap:8px; min-width:0; padding:0 14px; border:0; border-radius:20px;
-    background:var(--bg); color:var(--ink); font-size:14px; font-family:'Noto Sans KR', sans-serif; text-align:left; cursor:pointer;
+    background:var(--bg); color:var(--ink); font-size:var(--text-md); text-align:left; cursor:pointer;
   }
-  .route-dot{ flex:none; width:12px; height:12px; box-sizing:border-box; border-radius:50%; background:#1f6b45; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.2); } /* 지도의 출발·도착 핀과 같은 색 */
-  .route-dot.end{ background:#8a3a2c; }
-  .route-key{ flex:none; color:var(--ink-soft); font-size:12px; font-weight:700; }
+  .route-dot{ flex:none; width:12px; height:12px; box-sizing:border-box; border-radius:50%; background:var(--start); border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.2); } /* 지도의 출발·도착 핀과 같은 색 */
+  .route-dot.end{ background:var(--dest); }
+  .route-key{ flex:none; color:var(--ink-soft); font-size:var(--text-xs); font-weight:700; }
   .route-val{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:600; }
   .route-field.empty .route-val{ color:var(--ink-soft); font-weight:400; }
   .route-icon{ width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink); cursor:pointer; }
@@ -1015,41 +958,122 @@
   #view-map .sheet #map-popover.route-summary{ padding:2px 12px calc(10px + var(--safe-b)); gap:8px; }
   #map-popover.route-summary .map-popover-badge, #map-popover.route-summary .map-popover-body,
   #map-popover.route-summary .map-popover-actions, #map-popover.route-summary .map-popover-close{ display:none !important; }
-  #map-popover.route-summary .map-popover-info{ font-size:14px; font-weight:600; text-align:center; word-break:keep-all; }
+  #map-popover.route-summary .map-popover-info{ font-size:var(--text-md); font-weight:600; text-align:center; word-break:keep-all; }
   #map-popover.route-summary .map-popover-info.has-big{ display:flex; align-items:baseline; justify-content:center; gap:6px; line-height:30px; }
   #map-popover.route-summary .map-popover-info.has-big[hidden]{ display:none; }
   .map-popover-info .big{ font-size:24px; font-weight:700; }
-  .map-popover-info .pre, .map-popover-info .small{ color:var(--ink-soft); font-size:13px; font-weight:500; }
+  .map-popover-info .pre, .map-popover-info .small{ color:var(--ink-soft); font-size:var(--text-sm); font-weight:500; }
   .map-popover-info .small{ margin-left:4px; }
-  #map-popover.route-summary .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 2px; font-size:12.5px; }
+  #map-popover.route-summary .map-app-btn{ display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 2px; font-size:var(--text-sm); }
   #view-map #route-calc{ flex:none; width:100%; }
   /* 길 신고: 시간 오른쪽에 작게 */
   #map-popover.has-report .map-popover-info{ flex:1 1 0; width:auto; min-width:0; text-align:left; }
   #map-popover.has-report .map-popover-info.has-big{ flex-wrap:wrap; justify-content:flex-start; padding-left:6px; row-gap:0; }
   #route-report{
     flex:none; position:relative; align-self:center; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--bg); color:var(--ink);
-    font-size:12px; font-weight:600; font-family:'Noto Sans KR', sans-serif; cursor:pointer;
+    font-size:var(--text-xs); font-weight:600; cursor:pointer;
   }
   #route-report::before{ content:""; position:absolute; inset:-6px -4px; } /* 누르는 높이 44px */
   #route-report[hidden]{ display:none; }
-  .feedback-route{ display:flex; align-items:flex-start; gap:6px; margin-bottom:10px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--bg); font-size:13px; font-weight:600; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
+  .feedback-route{ display:flex; align-items:flex-start; gap:6px; margin-bottom:10px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--bg); font-size:var(--text-sm); font-weight:600; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
   .feedback-route span{ flex:1; min-width:0; }
   .feedback-route[hidden], .feedback-type-row[hidden]{ display:none; }
-  .side-menu-feedback-text, .side-menu-feedback-email{ font-size:16px; } /* 아이폰에서 누를 때 화면이 확대되지 않게 */
+  .side-menu-feedback-text, .side-menu-feedback-email{ font-size:var(--text-lg); } /* 아이폰에서 누를 때 화면이 확대되지 않게 */
 
   /* ---- 출발지·도착지 고르기 ---- */
   .pick-bar[hidden]{ display:none; }
-  .pick-title{ margin:0 0 8px; font-size:15px; font-weight:700; }
+  .pick-title{ margin:0 0 8px; font-size:var(--text-lg); font-weight:700; }
   .pick-me{
     display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 14px; cursor:pointer;
     border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); color:var(--ink);
-    font-size:14px; font-weight:700; font-family:'Noto Sans KR', sans-serif;
+    font-size:var(--text-md); font-weight:700;
   }
   .pick-me .ic-line{ width:20px; height:20px; margin:0; }
   .bldg-row[aria-disabled="true"]{ cursor:default; }
   .bldg-row[aria-disabled="true"] .bldg-info, .bldg-row[aria-disabled="true"] .bldg-badge{ opacity:0.55; }
   .bldg-row[aria-disabled="true"] .bldg-dist{ white-space:nowrap; }
   .home-recent-chip:disabled{ opacity:0.55; cursor:default; }
+
+  /* ============ 글자·색·모양 정리 ============ */
+  .campus-map.leaflet-container{ font-family:inherit; }
+
+  /* 건물 번호: 지도 위 건물과 같은 갈색 계열 면 */
+  .bldg-badge, .map-popover-badge{ width:38px; height:38px; border:0; background:var(--gold-tint); color:var(--gold-deep); font-size:var(--text-sm); font-weight:700; font-variant-numeric:tabular-nums; }
+  .bldg-info .name{ font-size:var(--text-lg); }
+  .bldg-row{ padding:12px 2px; }
+  .bldg-dist{ color:var(--ink); font-weight:600; }
+  .section-label{ font-size:var(--text-sm); color:var(--ink); }
+
+  /* 정보창: 이름을 가장 크게 */
+  .map-popover-name{ font-size:var(--text-xl); line-height:1.3; }
+  .map-popover-sub{ font-size:var(--text-sm); }
+  #view-map .map-popover-btn{ font-size:var(--text-lg); min-height:46px; }
+  #view-map .sheet .map-popover-body{ min-height:38px; }
+  .detail-info{ font-size:var(--text-md); margin-bottom:8px; }
+  .detail-dist-line{ font-size:var(--text-md); }
+
+  /* 길찾기 결과: 시간이 주인공, 다른 지도 앱은 브랜드 색 표시만 */
+  .map-popover-info .big{ font-size:26px; letter-spacing:-0.02em; }
+  .map-popover-info .pre, .map-popover-info .small{ font-size:var(--text-md); }
+  .map-app-btn, #map-popover.route-summary .map-app-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 4px;
+    background:var(--bg); border-color:var(--line); color:var(--ink); font-size:var(--text-sm); font-weight:600; white-space:nowrap;
+  }
+  .map-app-btn::before{ content:""; flex:none; width:10px; height:10px; border-radius:3px; background:var(--app); box-shadow:0 0 0 1px rgba(0,0,0,0.12); }
+  .map-app-btn.google{ --app:#1a66d9; } .map-app-btn.kakao{ --app:#fee500; } .map-app-btn.naver{ --app:#03c75a; }
+
+  /* 검색 화면: 지도 검색창과 같은 둥근 모양 */
+  .search-top .bldg-search{ height:46px; padding:0 14px; border-radius:var(--radius-pill); }
+  .search-back{ padding:0; }
+  .bldg-search input{ min-width:0; } /* 좁은 화면에서 지우기 버튼이 밀려나지 않게 */
+  .home-action-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 14px; }
+  .home-action-btn .ic-line{ width:20px; height:20px; margin:0; }
+  .home-recent-chip{ display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:0 14px; color:var(--ink); font-size:var(--text-md); }
+  .home-recent-chip .ic-line{ width:15px; height:15px; margin:0; fill:#e0b04c; stroke:#e0b04c; }
+  .home-recent-list{ margin-bottom:4px; }
+
+  /* 메뉴: 글이 읽히는 폭, 누르기 쉬운 줄 */
+  .side-menu{ width:86%; min-width:0; max-width:340px; }
+  .side-menu-header{ padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 20px; }
+  .side-menu-header h2{ font-size:var(--text-xl); }
+  .side-menu-close{ width:36px; height:36px; padding:0; background:var(--bg); color:var(--ink); }
+  .side-menu-close::before{ inset:-6px; }
+  .side-menu-close .ic-line{ width:18px; height:18px; }
+  .side-menu-body{ padding:20px 20px calc(20px + var(--safe-b)); }
+  .side-menu-section h3{ font-size:var(--text-sm); color:var(--ink); }
+  .side-menu-action{ display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border-radius:var(--radius-md); font-size:var(--text-md); font-weight:500; }
+  .side-menu-action .ic-line{ width:20px; height:20px; margin:0; color:var(--ink-soft); }
+  .side-menu-action .ic-line.end{ margin-left:auto; width:18px; height:18px; }
+  .side-menu-hint{ text-align:left; line-height:1.6; }
+  .feedback-type-btn{ min-height:42px; font-size:var(--text-sm); border-radius:var(--radius-md); }
+  .side-menu-feedback-text, .side-menu-feedback-email, .feedback-route{ border-radius:var(--radius-md); }
+  .side-menu-feedback-text{ line-height:1.5; }
+  .side-menu-send-btn{ min-height:48px; border-radius:var(--radius-md); font-size:var(--text-lg); }
+
+  /* 알림: 긴 문장도 잘리지 않고 두 줄로 */
+  .empty-note, #map-popover.route-summary .map-popover-info:not(.has-big){ text-wrap:balance; }
+  .toast{ width:max-content; max-width:calc(100% - 32px); white-space:normal; text-align:center; text-wrap:balance; line-height:1.5; border-radius:16px; font-size:var(--text-md); }
+  .confirm-dialog{ width:84%; max-width:320px; border-radius:var(--radius-lg); }
+  .confirm-dialog-text{ font-size:var(--text-lg); text-wrap:balance; }
+  .confirm-dialog-btn{ min-height:46px; border-radius:var(--radius-md); font-size:var(--text-md); }
+
+  .photo-actions label{ display:inline-flex; align-items:center; gap:6px; }
+  .photo-actions .ic-line{ width:18px; height:18px; margin:0; }
+  .photo-actions{ align-items:center; font-size:var(--text-sm); }
+
+  /* 명상냅 */
+  .med-card{ padding-top:56px; }
+  .med-back-btn{ top:-8px; left:-12px; width:44px; height:44px; padding:0; color:var(--ink); }
+  .med-settings-btn{ top:-6px; right:-4px; width:40px; height:40px; color:var(--ink); }
+  .med-settings-btn .ic-line{ width:20px; height:20px; }
+  .med-time{ font-size:44px; font-weight:600; line-height:1.1; letter-spacing:-0.02em; }
+  .med-phase{ font-size:var(--text-md); }
+  .med-endtime{ opacity:1; }
+  .med-output{ font-size:var(--text-sm); }
+  .med-output-ic{ width:48px; height:48px; color:var(--ink-soft); }
+  .med-output.active .med-output-ic{ color:var(--gold-deep); }
+  .med-presets{ gap:6px; }
+  .med-chip{ min-height:40px; padding:0 13px; }
 
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
@@ -1064,17 +1088,17 @@
   <aside class="side-menu" id="side-menu" hidden aria-label="메뉴" role="dialog" aria-modal="true">
     <div class="side-menu-header">
       <h2>메뉴</h2>
-      <button class="side-menu-close" id="side-menu-close" aria-label="닫기">✕</button>
+      <button class="side-menu-close" id="side-menu-close" aria-label="닫기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="side-menu-body">
       <section class="side-menu-section">
         <h3>더보기</h3>
-        <button class="side-menu-action" id="menu-meditation-btn">🌙 명상냅</button>
+        <button class="side-menu-action" id="menu-meditation-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>명상냅</button>
       </section>
       <section class="side-menu-section">
         <h3>학교 공지</h3>
-        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/academic-notice" target="_blank" rel="noopener">학사공지 <span aria-hidden="true">↗</span></a>
-        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/scholar-notice" target="_blank" rel="noopener">장학공지 <span aria-hidden="true">↗</span></a>
+        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/academic-notice" target="_blank" rel="noopener">학사공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/scholar-notice" target="_blank" rel="noopener">장학공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
         <p class="side-menu-hint">학교 홈페이지가 새 탭으로 열립니다.</p>
       </section>
       <section class="side-menu-section">
@@ -1184,7 +1208,7 @@
 
         <div class="bldg-illust" id="bldg-illust"></div>
         <div class="photo-actions" id="photo-actions">
-          <label for="photo-input">📷 사진 추가</label>
+          <label for="photo-input"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span id="photo-label">사진 추가</span></label>
           <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none">
           <span class="remove" id="photo-remove">사진 삭제</span>
         </div>
@@ -1208,7 +1232,7 @@
     <!-- ============ SEARCH VIEW (전체 화면 검색) ============ -->
     <section id="view-search" class="view">
       <div class="search-top">
-        <button type="button" class="search-back" id="search-back" aria-label="뒤로">←</button>
+        <button type="button" class="search-back" id="search-back" aria-label="뒤로"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="bldg-search">
           <svg class="ic-line search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
           <input id="bldg-search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="건물 이름·번호 (예: 공학관, 59)" aria-label="건물 검색">
@@ -1222,7 +1246,7 @@
       </div>
 
       <div id="search-intro">
-        <button class="home-action-btn" id="home-locate-btn">📍 가까운 건물 보기</button>
+        <button class="home-action-btn" id="home-locate-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>가까운 건물 보기</button>
         <p class="home-locate-status" id="home-locate-status" role="status"></p>
         <div class="home-recent home-favs" id="home-favs" hidden>
           <div class="section-label">즐겨찾기</div>
@@ -1235,7 +1259,6 @@
         <div class="home-nearby" id="home-nearby" hidden>
           <div class="section-label">가까운 건물</div>
           <div id="home-nearby-list"></div>
-          <p class="bldg-dist-legend">≈ 표시는 직선거리 기준 추정치입니다. (위치 정보가 확인된 건물만 표시합니다)</p>
         </div>
         <div class="section-label">전체 건물</div>
       </div>
@@ -1254,8 +1277,8 @@
     <!-- ============ MEDITATION NAP VIEW ============ -->
     <section id="view-meditation" class="view">
       <div class="med-card">
-        <button class="med-back-btn" onclick="goBack()" aria-label="뒤로 가기">← 뒤로</button>
-        <button class="med-settings-btn" id="med-settings-btn" aria-label="설정">⚙️</button>
+        <button class="med-back-btn" onclick="goBack()" aria-label="뒤로 가기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="med-settings-btn" id="med-settings-btn" aria-label="설정"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
 
         <div class="med-breathe" id="med-breathe">
           <div class="med-ring r1"></div>
@@ -1276,13 +1299,13 @@
 
         <div class="med-outputs" id="med-outputs">
           <button class="med-output active" data-mode="earphone" aria-label="이어폰">
-            <span class="med-output-ic">🎧</span>이어폰
+            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span>이어폰
           </button>
           <button class="med-output" data-mode="vibrate" aria-label="진동">
-            <span class="med-output-ic">📳</span>진동
+            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="1.5"/><path d="M4.5 9v6M19.5 9v6"/></svg></span>진동
           </button>
           <button class="med-output" data-mode="speaker" aria-label="스피커">
-            <span class="med-output-ic">🔊</span>스피커
+            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span>스피커
           </button>
         </div>
 
@@ -1294,7 +1317,7 @@
           <button class="med-chip" data-min="60">1시간</button>
         </div>
 
-        <button class="med-main-btn" id="med-start-btn">명상 냅 시작</button>
+        <button class="med-main-btn" id="med-start-btn">명상냅 시작</button>
         <p class="med-hint" id="med-hint">숨을 들이쉬고 내쉬는 원의 움직임에 맞춰 눈을 감고 천천히 호흡합니다.</p>
       </div>
     </section>
@@ -1307,111 +1330,96 @@
 /* 지도 이미지 원본 크기 */
 /* lat/lng이 있는 건물은 실측 GPS 기준 거리·방향 안내 가능, null인 건물은 지도 위치만 정확하고 GPS 거리는 준비중 */
 const BUILDINGS = [
-  {id:"1", name:"정문", sub:"캠퍼스 출입구", info:"원광대학교 캠퍼스의 정문입니다. 통학버스도 주로 이 문으로 드나듭니다.", lat:35.9667907, lng:126.9532425, illust:"gate", rooms:null},
-  {id:"2", name:"서문", sub:"캠퍼스 출입구", info:"캠퍼스 서쪽 출입구입니다.", lat:null, lng:null, illust:"gate", rooms:null},
-  {id:"3", name:"남문", sub:"캠퍼스 출입구", info:"캠퍼스 남쪽 출입구로, 의과대학·병원 방면과 가깝습니다.", lat:35.96443, lng:126.9577, illust:"gate", rooms:null},
-  {id:"4", name:"동문", sub:"캠퍼스 출입구", info:"캠퍼스 동쪽 출입구입니다.", lat:35.9714668, lng:126.9643265, illust:"gate", rooms:null},
-  {id:"5", name:"대운동장", sub:"육상트랙·축구장", info:"육상 트랙과 축구장을 갖춘 메인 운동장으로, 체육대회 등 각종 행사가 열립니다.", lat:35.9703391, lng:126.9600979, illust:"stadium", rooms:null},
-  {id:"6", name:"소운동장", sub:"보조 운동장", info:"가볍게 운동하거나 쉬어갈 수 있는 보조 운동장입니다.", lat:null, lng:null, illust:"stadium", rooms:null},
-  {id:"7", name:"자연식물원", sub:"자연 식물원", info:"다양한 식물을 관찰할 수 있는 교내 식물원입니다.", lat:35.9705000868921, lng:126.96333369676853, illust:"museum", rooms:null},
-  {id:"11", name:"산학협력2관", sub:"산학협력2관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"12", name:"대학본관", sub:"행정·민원 업무", info:"학적·증명서 발급 등 학교 행정 업무를 처리하는 중심 행정관입니다.", lat:35.969068, lng:126.953694, illust:"office", alias:["대학본부","본부"], rooms:null},
-  {id:"12-1", name:"본관물품보관소", sub:"교내 창고", info:"대학본관 옆에 있는 교내 창고입니다.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"13", name:"생활과학관", sub:"평생능력개발원", info:"평생능력개발원이 있는 건물입니다.", lat:35.970164, lng:126.953927, illust:"humanities", alias:["생활과학대학","생과대"], rooms:null},
-  {id:"14", name:"학생지원관", sub:"학생 상담·지원", info:"학생 상담, 취업 지원 등 학생 지원 업무를 담당하는 건물입니다.", lat:35.969664, lng:126.954576, illust:"office", rooms:null},
-  {id:"14-1", name:"중앙도서관", sub:"자료실·열람실", info:"책과 학습 자료를 열람하고 공부할 수 있는 중앙도서관입니다.", lat:35.970337, lng:126.955374, illust:"library", alias:["중도"], rooms:null},
-  {id:"15", name:"노천극장", sub:"노천극장", info:"야외 행사나 공연이 열리는 노천극장입니다.", lat:35.967584, lng:126.9546, illust:"hall", rooms:null},
-  {id:"16", name:"60주년기념관", sub:"WON웰니스센터", info:"개교 60주년을 기념해 지어진 건물로, WON웰니스센터가 있습니다.", lat:35.965953, lng:126.954479, illust:"hall", rooms:null},
-  {id:"17", name:"숭산기념관", sub:"대학교당·교직원식당", info:"대학교당과 교직원 식당이 있는 건물입니다.", lat:35.96683, lng:126.95476, illust:"hall", rooms:null},
-  {id:"18", name:"원체육관", sub:"실내 체육시설", info:"농구·배구 등 실내 체육 수업과 행사가 열리는 체육관입니다.", lat:35.968254, lng:126.954932, illust:"sports", rooms:null},
-  {id:"19", name:"스포츠과학관", sub:"스포츠과학관", info:"스포츠과학 관련 강의와 실습이 이뤄지는 건물입니다.", lat:35.968102, lng:126.955298, illust:"sports", rooms:null},
-  {id:"20", name:"교학관", sub:"교학관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.970841, lng:126.9552, illust:"humanities", dept:"교학대학", deptFloor:"1층", alias:["교학대학","교학대"], rooms:null},
-  {id:"21", name:"수덕호", sub:"봉황각", info:"캠퍼스 중심에 있는 연못으로, 봉황각과 함께 산책하기 좋습니다.", lat:null, lng:null, illust:"museum", rooms:null},
-  {id:"22", name:"공공정책관", sub:"공공정책관", info:"공공정책 관련 강의실이 있는 건물입니다.", lat:35.968826, lng:126.956255, illust:"humanities", alias:["공공정책대학","공공정책대"], rooms:null},
-  {id:"22-1", name:"공공정책관별관", sub:"공공정책관별관", info:"공공정책관의 별관 건물입니다.", lat:35.968646, lng:126.956426, illust:"humanities", rooms:null},
-  {id:"24", name:"학생회관", sub:"학생식당", info:"학생식당이 있어 끼니를 해결할 수 있는 건물입니다.", lat:35.967914, lng:126.956143, illust:"office", alias:["학식"], rooms:null},
-  {id:"25", name:"원광디지털대학교", sub:"원광디지털대학교", info:"원광디지털대학교 관련 시설이 있는 건물입니다.", lat:35.971306, lng:126.956223, illust:"office", rooms:null},
-  {id:"26", name:"법학전문대학원", sub:"법학전문대학원", info:"법학전문대학원 강의실과 연구실이 있는 건물입니다.", lat:35.970349, lng:126.956387, illust:"humanities", alias:["로스쿨","법대"], rooms:null},
-  {id:"30", name:"용화관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972164, lng:126.956954, illust:"student", rooms:null},
-  {id:"31", name:"개벽관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972932, lng:126.95709, illust:"student", rooms:null},
-  {id:"32", name:"삼학관", sub:"삼학관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.973603, lng:126.956868, illust:"office", rooms:null},
-  {id:"33", name:"삼동관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972402, lng:126.956986, illust:"student", rooms:null},
-  {id:"34", name:"사은관", sub:"사은관", info:"학생 생활 관련 시설이 있는 건물입니다.", lat:35.973467, lng:126.957662, illust:"student", alias:["학생생활관(기숙사)"], rooms:null},
-  {id:"35", name:"보은관", sub:"보은관", info:"학생 생활 관련 시설이 있는 건물입니다.", lat:35.97239, lng:126.957694, illust:"student", alias:["학생생활관(기숙사)"], rooms:null},
-  {id:"36", name:"어학관", sub:"어학관", info:"외국어 강의와 어학 실습이 이뤄지는 건물입니다.", lat:35.973823, lng:126.957507, illust:"humanities", alias:["학생생활관(기숙사)"], rooms:null},
-  {id:"37", name:"청운관", sub:"청운관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.973096, lng:126.957832, illust:"office", alias:["학생생활관(기숙사)"], rooms:null},
-  {id:"38", name:"익산글로벌교류센터", sub:"익산글로벌교류센터", info:"외국인 유학생 지원과 국제 교류 업무를 담당하는 곳입니다.", lat:35.972061, lng:126.957642, illust:"office", rooms:null},
-  {id:"51", name:"사회관", sub:"사회관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.971433, lng:126.957066, illust:"humanities", dept:"사회과학대학", deptFloor:"1층", alias:["사과대","사회대"], rooms:null},
-  {id:"51-1", name:"제2사회관", sub:"제2사회관", info:"사회관의 별관 건물입니다.", lat:35.971383, lng:126.957694, illust:"humanities", alias:["사회과학대학 신관","사회대","사과대"], rooms:null},
-  {id:"51-2", name:"소방행정관", sub:"소방행정관", info:"소방행정학과 관련 강의실이 있는 건물입니다.", lat:35.971838, lng:126.957147, illust:"office", rooms:null},
-  {id:"52", name:"미술관", sub:"미술관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970361, lng:126.957423, illust:"humanities", alias:["조형예술디자인대학","미대","조형대"], rooms:null},
-  {id:"53", name:"경상관", sub:"경상관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.971013, lng:126.957604, illust:"humanities", alias:["경영대학","경영대"], rooms:null},
-  {id:"53-1", name:"경상신관", sub:"경상신관", info:"경상관의 신관 건물입니다.", lat:35.970739, lng:126.957838, illust:"humanities", alias:["경영대학 신관","경영대"], rooms:null},
-  {id:"55", name:"학군단", sub:"학군단", info:"학군단(ROTC) 관련 시설이 있는 건물입니다.", lat:35.971981, lng:126.958794, illust:"office", rooms:null},
-  {id:"56", name:"인문관", sub:"인문관", info:"국어국문학과 등 인문 계열 강의실이 있는 건물입니다.", lat:35.9713, lng:126.958667, illust:"humanities", dept:"인문대학", deptFloor:"2층", alias:["인문대"], rooms:null},
-  {id:"57", name:"새천년관", sub:"새천년관", info:"각종 강의와 행사가 열리는 건물입니다.", lat:35.970554, lng:126.958577, illust:"hall", dept:"경영대학", deptFloor:"2층", alias:["경영대"], rooms:null},
-  {id:"58", name:"물품보관창고", sub:"물품보관창고", info:"교내 물품을 보관하는 창고입니다.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"59", name:"공학관", sub:"공학관", info:"공학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.967885, lng:126.958142, illust:"engineering", dept:"창의공과대학", deptFloor:"2층", alias:["공대"], rooms:null},
-  {id:"59-1", name:"공학교육혁신관", sub:"공학교육혁신관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, illust:"engineering", rooms:null},
-  {id:"59-2", name:"글로벌창업지원관", sub:"글로벌창업지원관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, illust:"engineering", rooms:null},
-  {id:"59-3", name:"자동차공학실습관", sub:"자동차공학실습관", info:"자동차공학 관련 실습이 이뤄지는 건물입니다.", lat:35.968231, lng:126.960128, illust:"engineering", rooms:null},
-  {id:"60", name:"박물관", sub:"대학 박물관·전시", info:"학교와 지역의 역사, 유물을 전시하는 박물관입니다.", lat:35.966266, lng:126.956645, illust:"museum", rooms:null},
-  {id:"61", name:"도예관", sub:"도예관", info:"도예 실습이 이뤄지는 건물입니다.", lat:35.971948, lng:126.959678, illust:"engineering", rooms:null},
-  {id:"62", name:"반려산업1관", sub:"반려산업1관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971559, lng:126.959843, illust:"engineering", rooms:null},
-  {id:"62-1", name:"조소별관", sub:"조소별관", info:"조소 실습이 이뤄지는 건물입니다.", lat:35.971758, lng:126.960246, illust:"engineering", rooms:null},
-  {id:"63", name:"자연과학관", sub:"자연과학관", info:"자연과학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.967858, lng:126.959486, illust:"medical", alias:["자연과학대학","자연대"], rooms:null},
-  {id:"64", name:"승리관", sub:"승리관", info:"체육 관련 시설이 있는 건물입니다.", lat:35.971342, lng:126.960839, illust:"office", rooms:null},
-  {id:"65", name:"문화체육관", sub:"대형 체육·행사시설", info:"각종 체육 행사와 큰 모임이 열리는 대형 체육시설입니다.", lat:35.96519, lng:126.957274, illust:"sports", rooms:null},
-  {id:"65-1", name:"문화체육관 별관", sub:"문화체육관 별관", info:"문화체육관의 별관 건물입니다.", lat:35.965576, lng:126.957782, illust:"sports", rooms:null},
-  {id:"66", name:"생명자원과학관", sub:"생명자원과학관", info:"생명자원과학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.968985, lng:126.960798, illust:"engineering", alias:["농식품융합대학","농대"], rooms:null},
-  {id:"67", name:"무빙테크노관", sub:"창업보육센터", info:"창업보육센터가 있어 학생 창업을 지원하는 건물입니다.", lat:35.969901, lng:126.961412, illust:"office", rooms:null},
-  {id:"68", name:"약학관", sub:"약학관", info:"약학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.966956, lng:126.959565, illust:"pharmacy", dept:"약학대학", deptFloor:"1층", alias:["약대"], rooms:null},
-  {id:"69", name:"의학관", sub:"의학관", info:"의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.965784, lng:126.959364, illust:"medical", alias:["의대","의과대학"], rooms:null},
-  {id:"69-1", name:"제생의세관", sub:"제생의세관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.966274, lng:126.959726, illust:"medical", rooms:null},
-  {id:"69-2", name:"산학협력1관", sub:"산학협력1관", info:"산학협력 관련 연구와 사업이 이뤄지는 건물입니다.", lat:35.966384, lng:126.959292, illust:"office", rooms:null},
-  {id:"70", name:"한의전문관", sub:"한의전문관", info:"한의학전문대학원 강의실과 연구실이 있는 건물입니다.", lat:35.965289, lng:126.958692, illust:"medical", alias:["한의대","한의학전문대학원"], rooms:null},
-  {id:"71", name:"한의관", sub:"한의관", info:"한의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.964952, lng:126.95867, illust:"medical", alias:["한의대","한의과대학"], rooms:null},
-  {id:"72", name:"사범관", sub:"사범관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.967352, lng:126.960842, illust:"humanities", dept:"사범대학", deptFloor:"1층", alias:["사범대"], rooms:null},
-  {id:"72-1", name:"사범대학 부속유치원", sub:"부속유치원", info:"사범대학이 운영하는 부속 유치원입니다.", lat:35.96721916288131, lng:126.96199598239336, illust:"humanities", rooms:null},
-  {id:"73", name:"간호과학관", sub:"간호과학관", info:"간호 계열 강의실과 실습실이 있는 건물입니다.", lat:35.966726, lng:126.961123, illust:"medical", alias:["간호대학","간호대"], rooms:null},
-  {id:"74", name:"치의관", sub:"치의학과", info:"치의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.965058, lng:126.960639, illust:"medical", alias:["치대","치과대학"], rooms:null},
-  {id:"74-1", name:"제2치학관", sub:"제2치학관", info:"치의학과의 제2 강의동입니다.", lat:35.964848, lng:126.961921, illust:"medical", rooms:null},
-  {id:"80", name:"원광문화복지센터", sub:"원광문화복지센터", info:"각종 문화 행사와 모임이 열리는 공간입니다.", lat:35.964267, lng:126.958065, illust:"hall", rooms:null},
-  {id:"81", name:"원광대학교 한방병원", sub:"한방병원", info:"한방 진료를 받을 수 있는 원광대학교 한방병원입니다.", lat:35.964633, lng:126.958714, illust:"medical", rooms:null},
-  {id:"82", name:"원광대학교병원", sub:"대학병원", info:"종합 진료를 받을 수 있는 원광대학교병원입니다.", lat:35.9647966, lng:126.9608518, illust:"medical", rooms:null},
-  {id:"83", name:"원광대학교 치과병원", sub:"치과병원", info:"치과 진료를 받을 수 있는 원광대학교 치과병원입니다.", lat:35.964404, lng:126.9617, illust:"medical", rooms:null},
-  {id:"84", name:"원광대학교병원 응급의료센터", sub:"제2의학관", info:"응급 환자를 진료하는 응급의료센터입니다.", lat:35.965911, lng:126.960597, illust:"medical", rooms:null},
-  {id:"85", name:"원광대학교병원 장례문화원", sub:"장례문화원", info:"장례 절차를 지원하는 장례문화원입니다.", lat:35.964656, lng:126.963167, illust:"hall", rooms:null},
-  {id:"86", name:"프라임관", sub:"컨퍼런스홀 외", info:"컨퍼런스홀 등 각종 행사가 열리는 건물입니다.", lat:35.968443, lng:126.958244, illust:"office", rooms:null},
-  {id:"101", name:"유일학림관", sub:"유일학림관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"102", name:"WM관", sub:"WM관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970438, lng:126.954687, illust:"office", rooms:null},
-  {id:"103", name:"보건도서관", sub:"보건계열 도서관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970916, lng:126.954719, illust:"library", rooms:null},
-  {id:"104", name:"미래관", sub:"미래관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971269, lng:126.9547, illust:"office", rooms:null},
-  {id:"105", name:"학생성공관", sub:"학생성공관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, illust:"office", rooms:null},
-  {id:"106", name:"멀티미디어센터", sub:"멀티미디어센터", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972498, lng:126.954466, illust:"office", rooms:null},
-  {id:"107", name:"보건관", sub:"보건관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97198, lng:126.955525, illust:"medical", rooms:null},
-  {id:"108", name:"문화관", sub:"문화관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97189, lng:126.956459, illust:"hall", rooms:null},
-  {id:"109", name:"행복기숙사", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972824, lng:126.954883, illust:"student", alias:["행복생활관"], rooms:null},
-  {id:"110", name:"학림관", sub:"학림관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972748, lng:126.956226, illust:"office", rooms:null},
-  {id:"111", name:"정진관", sub:"정진관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97121, lng:126.956686, illust:"office", rooms:null},
-  {id:"112", name:"창업관", sub:"창업관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971674, lng:126.956684, illust:"office", rooms:null},
-  {id:"113", name:"예능관", sub:"예능관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972301, lng:126.956327, illust:"hall", rooms:null},
+  {id:"1", name:"정문", sub:"캠퍼스 출입구", info:"원광대학교 캠퍼스의 정문입니다. 통학버스도 주로 이 문으로 드나듭니다.", lat:35.9667907, lng:126.9532425, rooms:null},
+  {id:"2", name:"서문", sub:"캠퍼스 출입구", info:"캠퍼스 서쪽 출입구입니다.", lat:null, lng:null, rooms:null},
+  {id:"3", name:"남문", sub:"캠퍼스 출입구", info:"캠퍼스 남쪽 출입구로, 의과대학·병원 방면과 가깝습니다.", lat:35.96443, lng:126.9577, rooms:null},
+  {id:"4", name:"동문", sub:"캠퍼스 출입구", info:"캠퍼스 동쪽 출입구입니다.", lat:35.9714668, lng:126.9643265, rooms:null},
+  {id:"5", name:"대운동장", sub:"육상트랙·축구장", info:"육상 트랙과 축구장을 갖춘 메인 운동장으로, 체육대회 등 각종 행사가 열립니다.", lat:35.9703391, lng:126.9600979, rooms:null},
+  {id:"6", name:"소운동장", sub:"보조 운동장", info:"가볍게 운동하거나 쉬어갈 수 있는 보조 운동장입니다.", lat:null, lng:null, rooms:null},
+  {id:"7", name:"자연식물원", sub:"자연 식물원", info:"다양한 식물을 관찰할 수 있는 교내 식물원입니다.", lat:35.9705000868921, lng:126.96333369676853, rooms:null},
+  {id:"11", name:"산학협력2관", sub:"산학협력2관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, rooms:null},
+  {id:"12", name:"대학본관", sub:"행정·민원 업무", info:"학적·증명서 발급 등 학교 행정 업무를 처리하는 중심 행정관입니다.", lat:35.969068, lng:126.953694, alias:["대학본부","본부"], rooms:null},
+  {id:"12-1", name:"본관물품보관소", sub:"교내 창고", info:"대학본관 옆에 있는 교내 창고입니다.", lat:null, lng:null, rooms:null},
+  {id:"13", name:"생활과학관", sub:"평생능력개발원", info:"평생능력개발원이 있는 건물입니다.", lat:35.970164, lng:126.953927, alias:["생활과학대학","생과대"], rooms:null},
+  {id:"14", name:"학생지원관", sub:"학생 상담·지원", info:"학생 상담, 취업 지원 등 학생 지원 업무를 담당하는 건물입니다.", lat:35.969664, lng:126.954576, rooms:null},
+  {id:"14-1", name:"중앙도서관", sub:"자료실·열람실", info:"책과 학습 자료를 열람하고 공부할 수 있는 중앙도서관입니다.", lat:35.970337, lng:126.955374, alias:["중도"], rooms:null},
+  {id:"15", name:"노천극장", sub:"노천극장", info:"야외 행사나 공연이 열리는 노천극장입니다.", lat:35.967584, lng:126.9546, rooms:null},
+  {id:"16", name:"60주년기념관", sub:"WON웰니스센터", info:"개교 60주년을 기념해 지어진 건물로, WON웰니스센터가 있습니다.", lat:35.965953, lng:126.954479, rooms:null},
+  {id:"17", name:"숭산기념관", sub:"대학교당·교직원식당", info:"대학교당과 교직원 식당이 있는 건물입니다.", lat:35.96683, lng:126.95476, rooms:null},
+  {id:"18", name:"원체육관", sub:"실내 체육시설", info:"농구·배구 등 실내 체육 수업과 행사가 열리는 체육관입니다.", lat:35.968254, lng:126.954932, rooms:null},
+  {id:"19", name:"스포츠과학관", sub:"스포츠과학관", info:"스포츠과학 관련 강의와 실습이 이뤄지는 건물입니다.", lat:35.968102, lng:126.955298, rooms:null},
+  {id:"20", name:"교학관", sub:"교학관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.970841, lng:126.9552, dept:"교학대학", deptFloor:"1층", alias:["교학대학","교학대"], rooms:null},
+  {id:"21", name:"수덕호", sub:"봉황각", info:"캠퍼스 중심에 있는 연못으로, 봉황각과 함께 산책하기 좋습니다.", lat:null, lng:null, rooms:null},
+  {id:"22", name:"공공정책관", sub:"공공정책관", info:"공공정책 관련 강의실이 있는 건물입니다.", lat:35.968826, lng:126.956255, alias:["공공정책대학","공공정책대"], rooms:null},
+  {id:"22-1", name:"공공정책관별관", sub:"공공정책관별관", info:"공공정책관의 별관 건물입니다.", lat:35.968646, lng:126.956426, rooms:null},
+  {id:"24", name:"학생회관", sub:"학생식당", info:"학생식당이 있어 끼니를 해결할 수 있는 건물입니다.", lat:35.967914, lng:126.956143, alias:["학식"], rooms:null},
+  {id:"25", name:"원광디지털대학교", sub:"원광디지털대학교", info:"원광디지털대학교 관련 시설이 있는 건물입니다.", lat:35.971306, lng:126.956223, rooms:null},
+  {id:"26", name:"법학전문대학원", sub:"법학전문대학원", info:"법학전문대학원 강의실과 연구실이 있는 건물입니다.", lat:35.970349, lng:126.956387, alias:["로스쿨","법대"], rooms:null},
+  {id:"30", name:"용화관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972164, lng:126.956954, rooms:null},
+  {id:"31", name:"개벽관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972932, lng:126.95709, rooms:null},
+  {id:"32", name:"삼학관", sub:"삼학관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.973603, lng:126.956868, rooms:null},
+  {id:"33", name:"삼동관", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972402, lng:126.956986, rooms:null},
+  {id:"34", name:"사은관", sub:"사은관", info:"학생 생활 관련 시설이 있는 건물입니다.", lat:35.973467, lng:126.957662, alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"35", name:"보은관", sub:"보은관", info:"학생 생활 관련 시설이 있는 건물입니다.", lat:35.97239, lng:126.957694, alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"36", name:"어학관", sub:"어학관", info:"외국어 강의와 어학 실습이 이뤄지는 건물입니다.", lat:35.973823, lng:126.957507, alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"37", name:"청운관", sub:"청운관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.973096, lng:126.957832, alias:["학생생활관(기숙사)"], rooms:null},
+  {id:"38", name:"익산글로벌교류센터", sub:"익산글로벌교류센터", info:"외국인 유학생 지원과 국제 교류 업무를 담당하는 곳입니다.", lat:35.972061, lng:126.957642, rooms:null},
+  {id:"51", name:"사회관", sub:"사회관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.971433, lng:126.957066, dept:"사회과학대학", deptFloor:"1층", alias:["사과대","사회대"], rooms:null},
+  {id:"51-1", name:"제2사회관", sub:"제2사회관", info:"사회관의 별관 건물입니다.", lat:35.971383, lng:126.957694, alias:["사회과학대학 신관","사회대","사과대"], rooms:null},
+  {id:"51-2", name:"소방행정관", sub:"소방행정관", info:"소방행정학과 관련 강의실이 있는 건물입니다.", lat:35.971838, lng:126.957147, rooms:null},
+  {id:"52", name:"미술관", sub:"미술관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970361, lng:126.957423, alias:["조형예술디자인대학","미대","조형대"], rooms:null},
+  {id:"53", name:"경상관", sub:"경상관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.971013, lng:126.957604, alias:["경영대학","경영대"], rooms:null},
+  {id:"53-1", name:"경상신관", sub:"경상신관", info:"경상관의 신관 건물입니다.", lat:35.970739, lng:126.957838, alias:["경영대학 신관","경영대"], rooms:null},
+  {id:"55", name:"학군단", sub:"학군단", info:"학군단(ROTC) 관련 시설이 있는 건물입니다.", lat:35.971981, lng:126.958794, rooms:null},
+  {id:"56", name:"인문관", sub:"인문관", info:"국어국문학과 등 인문 계열 강의실이 있는 건물입니다.", lat:35.9713, lng:126.958667, dept:"인문대학", deptFloor:"2층", alias:["인문대"], rooms:null},
+  {id:"57", name:"새천년관", sub:"새천년관", info:"각종 강의와 행사가 열리는 건물입니다.", lat:35.970554, lng:126.958577, dept:"경영대학", deptFloor:"2층", alias:["경영대"], rooms:null},
+  {id:"58", name:"물품보관창고", sub:"물품보관창고", info:"교내 물품을 보관하는 창고입니다.", lat:null, lng:null, rooms:null},
+  {id:"59", name:"공학관", sub:"공학관", info:"공학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.967885, lng:126.958142, dept:"창의공과대학", deptFloor:"2층", alias:["공대"], rooms:null},
+  {id:"59-1", name:"공학교육혁신관", sub:"공학교육혁신관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, rooms:null},
+  {id:"59-2", name:"글로벌창업지원관", sub:"글로벌창업지원관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, rooms:null},
+  {id:"59-3", name:"자동차공학실습관", sub:"자동차공학실습관", info:"자동차공학 관련 실습이 이뤄지는 건물입니다.", lat:35.968231, lng:126.960128, rooms:null},
+  {id:"60", name:"박물관", sub:"대학 박물관·전시", info:"학교와 지역의 역사, 유물을 전시하는 박물관입니다.", lat:35.966266, lng:126.956645, rooms:null},
+  {id:"61", name:"도예관", sub:"도예관", info:"도예 실습이 이뤄지는 건물입니다.", lat:35.971948, lng:126.959678, rooms:null},
+  {id:"62", name:"반려산업1관", sub:"반려산업1관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971559, lng:126.959843, rooms:null},
+  {id:"62-1", name:"조소별관", sub:"조소별관", info:"조소 실습이 이뤄지는 건물입니다.", lat:35.971758, lng:126.960246, rooms:null},
+  {id:"63", name:"자연과학관", sub:"자연과학관", info:"자연과학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.967858, lng:126.959486, alias:["자연과학대학","자연대"], rooms:null},
+  {id:"64", name:"승리관", sub:"승리관", info:"체육 관련 시설이 있는 건물입니다.", lat:35.971342, lng:126.960839, rooms:null},
+  {id:"65", name:"문화체육관", sub:"대형 체육·행사시설", info:"각종 체육 행사와 큰 모임이 열리는 대형 체육시설입니다.", lat:35.96519, lng:126.957274, rooms:null},
+  {id:"65-1", name:"문화체육관 별관", sub:"문화체육관 별관", info:"문화체육관의 별관 건물입니다.", lat:35.965576, lng:126.957782, rooms:null},
+  {id:"66", name:"생명자원과학관", sub:"생명자원과학관", info:"생명자원과학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.968985, lng:126.960798, alias:["농식품융합대학","농대"], rooms:null},
+  {id:"67", name:"무빙테크노관", sub:"창업보육센터", info:"창업보육센터가 있어 학생 창업을 지원하는 건물입니다.", lat:35.969901, lng:126.961412, rooms:null},
+  {id:"68", name:"약학관", sub:"약학관", info:"약학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.966956, lng:126.959565, dept:"약학대학", deptFloor:"1층", alias:["약대"], rooms:null},
+  {id:"69", name:"의학관", sub:"의학관", info:"의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.965784, lng:126.959364, alias:["의대","의과대학"], rooms:null},
+  {id:"69-1", name:"제생의세관", sub:"제생의세관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.966274, lng:126.959726, rooms:null},
+  {id:"69-2", name:"산학협력1관", sub:"산학협력1관", info:"산학협력 관련 연구와 사업이 이뤄지는 건물입니다.", lat:35.966384, lng:126.959292, rooms:null},
+  {id:"70", name:"한의전문관", sub:"한의전문관", info:"한의학전문대학원 강의실과 연구실이 있는 건물입니다.", lat:35.965289, lng:126.958692, alias:["한의대","한의학전문대학원"], rooms:null},
+  {id:"71", name:"한의관", sub:"한의관", info:"한의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.964952, lng:126.95867, alias:["한의대","한의과대학"], rooms:null},
+  {id:"72", name:"사범관", sub:"사범관", info:"강의실과 교수 연구실이 있는 건물입니다.", lat:35.967352, lng:126.960842, dept:"사범대학", deptFloor:"1층", alias:["사범대"], rooms:null},
+  {id:"72-1", name:"사범대학 부속유치원", sub:"부속유치원", info:"사범대학이 운영하는 부속 유치원입니다.", lat:35.96721916288131, lng:126.96199598239336, rooms:null},
+  {id:"73", name:"간호과학관", sub:"간호과학관", info:"간호 계열 강의실과 실습실이 있는 건물입니다.", lat:35.966726, lng:126.961123, alias:["간호대학","간호대"], rooms:null},
+  {id:"74", name:"치의관", sub:"치의학과", info:"치의학 계열 강의실과 실습실이 있는 건물입니다.", lat:35.965058, lng:126.960639, alias:["치대","치과대학"], rooms:null},
+  {id:"74-1", name:"제2치학관", sub:"제2치학관", info:"치의학과의 제2 강의동입니다.", lat:35.964848, lng:126.961921, rooms:null},
+  {id:"80", name:"원광문화복지센터", sub:"원광문화복지센터", info:"각종 문화 행사와 모임이 열리는 공간입니다.", lat:35.964267, lng:126.958065, rooms:null},
+  {id:"81", name:"원광대학교 한방병원", sub:"한방병원", info:"한방 진료를 받을 수 있는 원광대학교 한방병원입니다.", lat:35.964633, lng:126.958714, rooms:null},
+  {id:"82", name:"원광대학교병원", sub:"대학병원", info:"종합 진료를 받을 수 있는 원광대학교병원입니다.", lat:35.9647966, lng:126.9608518, rooms:null},
+  {id:"83", name:"원광대학교 치과병원", sub:"치과병원", info:"치과 진료를 받을 수 있는 원광대학교 치과병원입니다.", lat:35.964404, lng:126.9617, rooms:null},
+  {id:"84", name:"원광대학교병원 응급의료센터", sub:"제2의학관", info:"응급 환자를 진료하는 응급의료센터입니다.", lat:35.965911, lng:126.960597, rooms:null},
+  {id:"85", name:"원광대학교병원 장례문화원", sub:"장례문화원", info:"장례 절차를 지원하는 장례문화원입니다.", lat:35.964656, lng:126.963167, rooms:null},
+  {id:"86", name:"프라임관", sub:"컨퍼런스홀 외", info:"컨퍼런스홀 등 각종 행사가 열리는 건물입니다.", lat:35.968443, lng:126.958244, rooms:null},
+  {id:"101", name:"유일학림관", sub:"유일학림관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, rooms:null},
+  {id:"102", name:"WM관", sub:"WM관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970438, lng:126.954687, rooms:null},
+  {id:"103", name:"보건도서관", sub:"보건계열 도서관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.970916, lng:126.954719, rooms:null},
+  {id:"104", name:"미래관", sub:"미래관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971269, lng:126.9547, rooms:null},
+  {id:"105", name:"학생성공관", sub:"학생성공관", info:"정확한 용도 정보는 준비 중입니다.", lat:null, lng:null, rooms:null},
+  {id:"106", name:"멀티미디어센터", sub:"멀티미디어센터", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972498, lng:126.954466, rooms:null},
+  {id:"107", name:"보건관", sub:"보건관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97198, lng:126.955525, rooms:null},
+  {id:"108", name:"문화관", sub:"문화관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97189, lng:126.956459, rooms:null},
+  {id:"109", name:"행복기숙사", sub:"학생생활관(기숙사)", info:"학생들이 생활하는 기숙사 건물입니다.", lat:35.972824, lng:126.954883, alias:["행복생활관"], rooms:null},
+  {id:"110", name:"학림관", sub:"학림관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972748, lng:126.956226, rooms:null},
+  {id:"111", name:"정진관", sub:"정진관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.97121, lng:126.956686, rooms:null},
+  {id:"112", name:"창업관", sub:"창업관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.971674, lng:126.956684, rooms:null},
+  {id:"113", name:"예능관", sub:"예능관", info:"정확한 용도 정보는 준비 중입니다.", lat:35.972301, lng:126.956327, rooms:null},
 ];
-
-const ILLUSTRATIONS = {
-  office: `<svg viewBox="0 0 160 110"><rect x="30" y="20" width="100" height="80" rx="3" fill="#17284a"/><rect x="30" y="20" width="100" height="10" fill="#b8912f"/>${Array.from({length:4}).map((_,r)=>Array.from({length:5}).map((__,c)=>`<rect x="${42+c*17}" y="${40+r*15}" width="9" height="9" fill="#f6f4ef" opacity="0.85"/>`).join('')).join('')}<rect x="70" y="82" width="20" height="18" fill="#e8dcb8"/><polygon points="20,100 140,100 130,90 30,90" fill="#0f1c33"/></svg>`,
-  library: `<svg viewBox="0 0 160 110"><rect x="20" y="45" width="120" height="55" fill="#17284a"/><rect x="20" y="40" width="120" height="8" fill="#b8912f"/>${[28,50,72,94,116].map(x=>`<rect x="${x}" y="50" width="10" height="48" fill="#f6f4ef" opacity="0.9"/>`).join('')}<polygon points="10,45 150,45 130,22 30,22" fill="#0f1c33"/><rect x="70" y="80" width="20" height="20" fill="#e8dcb8"/></svg>`,
-  humanities: `<svg viewBox="0 0 160 110"><rect x="35" y="35" width="90" height="65" fill="#24365e"/><rect x="35" y="30" width="90" height="8" fill="#b8912f"/>${[45,65,85,105].map(x=>`<rect x="${x}" y="46" width="8" height="42" fill="#f6f4ef" opacity="0.85"/>`).join('')}<circle cx="80" cy="16" r="9" fill="#e8dcb8"/></svg>`,
-  engineering: `<svg viewBox="0 0 160 110"><rect x="25" y="30" width="110" height="70" fill="#17284a"/><rect x="25" y="26" width="110" height="7" fill="#b8912f"/>${Array.from({length:3}).map((_,r)=>Array.from({length:6}).map((__,c)=>`<rect x="${35+c*16}" y="${42+r*17}" width="10" height="10" fill="#f6f4ef" opacity="0.8"/>`).join('')).join('')}<circle cx="128" cy="20" r="10" fill="none" stroke="#e8dcb8" stroke-width="3"/></svg>`,
-  student: `<svg viewBox="0 0 160 110"><rect x="30" y="25" width="45" height="75" fill="#24365e"/><rect x="82" y="40" width="45" height="60" fill="#17284a"/>${[38,52,66].flatMap(x=>[30,45,60,75].map(y=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#f6f4ef" opacity="0.85"/>`)).join('')}${[90,104,118].flatMap(x=>[50,65,80].map(y=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#f6f4ef" opacity="0.85"/>`)).join('')}</svg>`,
-  museum: `<svg viewBox="0 0 160 110"><rect x="25" y="50" width="110" height="48" fill="#17284a"/><polygon points="15,50 145,50 80,15" fill="#0f1c33"/>${[38,60,82,104,120].map(x=>`<rect x="${x}" y="58" width="8" height="40" fill="#f6f4ef" opacity="0.9"/>`).join('')}<rect x="70" y="78" width="20" height="20" fill="#e8dcb8"/></svg>`,
-  pharmacy: `<svg viewBox="0 0 160 110"><rect x="30" y="28" width="100" height="72" fill="#24365e"/><rect x="30" y="24" width="100" height="8" fill="#b8912f"/>${Array.from({length:4}).map((_,r)=>Array.from({length:4}).map((__,c)=>`<rect x="${44+c*20}" y="${42+r*14}" width="12" height="9" fill="#f6f4ef" opacity="0.85"/>`).join('')).join('')}<rect x="72" y="46" width="16" height="4" fill="#e8dcb8"/><rect x="78" y="40" width="4" height="16" fill="#e8dcb8"/></svg>`,
-  hall: `<svg viewBox="0 0 160 110"><rect x="30" y="42" width="100" height="58" fill="#17284a"/><polygon points="20,42 140,42 80,12" fill="#0f1c33"/><rect x="70" y="76" width="20" height="24" fill="#e8dcb8"/>${[42,60,100,118].map(x=>`<rect x="${x}" y="55" width="10" height="18" fill="#f6f4ef" opacity="0.85"/>`).join('')}<circle cx="80" cy="27" r="6" fill="#b8912f"/></svg>`,
-  sports: `<svg viewBox="0 0 160 110"><rect x="25" y="30" width="110" height="65" fill="#24365e"/><rect x="25" y="26" width="110" height="7" fill="#b8912f"/><circle cx="80" cy="63" r="18" fill="none" stroke="#f6f4ef" stroke-width="3" opacity="0.85"/><path d="M62 63h36M80 45v36" stroke="#f6f4ef" stroke-width="2" opacity="0.6"/></svg>`,
-  medical: `<svg viewBox="0 0 160 110"><rect x="30" y="28" width="100" height="72" fill="#17284a"/><rect x="30" y="24" width="100" height="8" fill="#b8912f"/><rect x="72" y="44" width="16" height="40" fill="#e8dcb8"/><rect x="60" y="56" width="40" height="16" fill="#e8dcb8"/></svg>`,
-  stadium: `<svg viewBox="0 0 160 110"><ellipse cx="80" cy="60" rx="65" ry="35" fill="none" stroke="#17284a" stroke-width="10"/><ellipse cx="80" cy="60" rx="65" ry="35" fill="none" stroke="#b8912f" stroke-width="2"/><ellipse cx="80" cy="60" rx="38" ry="18" fill="#24365e" opacity="0.5"/></svg>`,
-  gate: `<svg viewBox="0 0 160 110"><rect x="30" y="20" width="14" height="70" fill="#17284a"/><rect x="116" y="20" width="14" height="70" fill="#17284a"/><rect x="24" y="14" width="112" height="14" fill="#b8912f"/><rect x="70" y="40" width="20" height="50" fill="#e8dcb8" opacity="0.6"/></svg>`
-};
 
 let userPos = null;
 let selectedBuilding = null;
@@ -1741,7 +1749,7 @@ let labelMeasure = null;
 function labelWidth(text){
   if(!labelMeasure){
     labelMeasure = document.createElement('canvas').getContext('2d');
-    labelMeasure.font = "600 11px 'Noto Sans KR', sans-serif";
+    labelMeasure.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
   }
   return labelMeasure.measureText(text).width + 14; // 안쪽 여백 + 글꼴 차이 여유
 }
@@ -1771,6 +1779,7 @@ function layoutLabels(){
 function refreshLabels(){
   if(campusMap) layoutLabels();
 }
+if(document.fonts) document.fonts.addEventListener('loadingdone', refreshLabels); // 글꼴이 늦게 오면 이름표 폭이 달라진다
 
 /* 학교 공식 지도의 66번 위치(대운동장 동쪽, 67번 남쪽)와 OSM '농식품융합대학' 외곽선이 같은 건물 */
 const OSM_EXTRA_ID = {'way/552357134':'66'};
@@ -2019,7 +2028,7 @@ function createRouteGroup(result, from, to){
       L.marker(campusMap.unproject(at(d)), {icon:L.divIcon({className:'route-arrow', html:`<svg viewBox="0 0 12 12" style="transform:rotate(${deg.toFixed(0)}deg)"><path d="M4.5 3l3 3-3 3"/></svg>`, iconSize:[12,12]}), interactive:false, keyboard:false, pane:'routeArrows'}).addTo(arrows);
     }
   };
-  /* 지나온 길은 회색으로, 남은 길만 빨갛게 */
+  /* 지나온 길은 회색으로, 남은 길만 파랗게 */
   group.setProgress = (done, left)=>{
     rest = left;
     passed.setLatLngs(done); line.setLatLngs(left);
@@ -2268,7 +2277,7 @@ function renderBuildings(){
     if(noPos) distTxt = '위치 준비 중';
     return `
       <div class="bldg-row ${selectedBuilding===b.id?'selected':''}" data-id="${b.id}" role="button" tabindex="0" ${noPos ? 'aria-disabled="true"' : ''}>
-        <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${highlightMatch(b.id, qId)}</div>
+        <div class="bldg-badge">${highlightMatch(b.id, qId)}</div>
         <div class="bldg-info">
           <div class="name">${highlightMatch(b.name, q)}</div>
           <div class="sub">${[subText(b), aliasHit].filter(Boolean).join(' · ')}</div>
@@ -2301,7 +2310,7 @@ function renderHomeNearby(){
     .sort((x,y)=>x.d-y.d).slice(0,5);
   document.getElementById('home-nearby-list').innerHTML = near.map(({b,d})=>`
     <div class="bldg-row" data-id="${b.id}" role="button" tabindex="0">
-      <div class="bldg-badge" style="font-size:${b.id.length>2?'10px':'12.5px'}">${b.id}</div>
+      <div class="bldg-badge">${b.id}</div>
       <div class="bldg-info"><div class="name">${b.name}</div><div class="sub">${subText(b)}</div></div>
       <div class="bldg-dist">${formatStraightDistance(d).replace('약 ','≈')}</div>
     </div>`).join('');
@@ -2351,14 +2360,15 @@ function renderIllust(b){
   const photo = getSavedPhoto(b.id);
   const box = document.getElementById('bldg-illust');
   const actions = document.getElementById('photo-actions');
+  box.hidden = !photo;
   if(photo){
     box.innerHTML = `<img src="${photo}" alt="${b.name}">`;
     actions.classList.add('has-photo');
-    document.querySelector('#photo-actions label').textContent = "📷 사진 변경";
+    document.getElementById('photo-label').textContent = '사진 변경';
   } else {
-    box.innerHTML = ILLUSTRATIONS[b.illust] || '';
+    box.innerHTML = '';
     actions.classList.remove('has-photo');
-    document.querySelector('#photo-actions label').textContent = "📷 사진 추가";
+    document.getElementById('photo-label').textContent = '사진 추가';
   }
 }
 
@@ -2418,12 +2428,12 @@ function updateDetail(){
   detailEl.hidden = false;
   const badgeEl = document.getElementById('detail-badge');
   badgeEl.textContent = b.id;
-  badgeEl.style.fontSize = b.id.length>2 ? '10px' : '12.5px';
   document.getElementById('detail-name').textContent = b.name;
   document.getElementById('detail-info').textContent = b.info || b.sub;
+  document.getElementById('detail-dept').hidden = !b.dept;
   document.getElementById('detail-dept').textContent = b.dept
     ? `관련 학과: ${b.dept}${b.deptFloor ? ` (행정실 ${b.deptFloor})` : ''}`
-    : '관련 학과 정보는 준비 중입니다.';
+    : '';
   renderIllust(b);
   updateDetailDistLine(b);
 
@@ -2431,8 +2441,6 @@ function updateDetail(){
   const links = destinationLinks(b);
   const gEl = document.getElementById('open-google'), kEl = document.getElementById('open-kakao');
   gEl.href = links.google; kEl.href = links.kakao;
-  gEl.textContent = b.lat != null ? '구글 길찾기' : '구글지도';
-  kEl.textContent = b.lat != null ? '카카오 길찾기' : '카카오맵';
   document.getElementById('open-naver').href = links.naver;
 }
 
@@ -3141,12 +3149,13 @@ function pushRecentSearch(b){
   }catch(e){}
   renderRecentSearches();
 }
-function renderBuildingChips(wrapId, list){
+const STAR_ICON = '<svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg>';
+function renderBuildingChips(wrapId, list, icon = ''){
   const wrap = document.getElementById(wrapId), listEl = document.getElementById(wrapId + '-list');
   wrap.hidden = !list.length;
   listEl.innerHTML = list.map(b=>{
     const noPos = picking && b.lat == null;
-    return `<button class="home-recent-chip" data-id="${b.id}" ${noPos ? 'disabled' : ''}>${b.name}${noPos ? ' (위치 준비 중)' : ''}</button>`;
+    return `<button class="home-recent-chip" data-id="${b.id}" ${noPos ? 'disabled' : ''}>${icon}${b.name}${noPos ? ' (위치 준비 중)' : ''}</button>`;
   }).join('');
   listEl.querySelectorAll('.home-recent-chip').forEach(el=>{
     el.addEventListener('click', ()=> openBuilding(el.dataset.id));
@@ -3156,7 +3165,7 @@ function renderRecentSearches(){
   let list = [];
   try{ list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]'); }catch(e){}
   renderBuildingChips('home-recent', list.map(x=> findBuilding(x.id)).filter(Boolean));
-  renderBuildingChips('home-favs', favs.map(findBuilding));
+  renderBuildingChips('home-favs', favs.map(findBuilding), STAR_ICON);
 }
 
 /* ---------------- 즐겨찾기: 이 기기에만 저장한다(건물 id 목록, 추가한 순서) ---------------- */
@@ -3164,7 +3173,7 @@ function renderFavs(){
   const row = document.getElementById('map-favs');
   row.hidden = !favs.length;
   document.querySelector('.map-outer').classList.toggle('has-favs', !!favs.length);
-  row.innerHTML = favs.map(id=> `<button type="button" class="map-fav" data-id="${id}"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg>${findBuilding(id).name}</button>`).join('');
+  row.innerHTML = favs.map(id=> `<button type="button" class="map-fav" data-id="${id}">${STAR_ICON}${findBuilding(id).name}</button>`).join('');
   row.querySelectorAll('.map-fav').forEach(el=> el.addEventListener('click', ()=> openBuilding(el.dataset.id)));
   renderRecentSearches();
   refreshLabels();
@@ -3679,7 +3688,7 @@ function medStopBreathing(){
 
 function medSetIdleUI(){
   const btn = document.getElementById('med-start-btn');
-  btn.textContent = '명상 냅 시작';
+  btn.textContent = '명상냅 시작';
   btn.classList.remove('stop');
   btn.classList.remove('ringing');
 }
@@ -3714,7 +3723,7 @@ function medFinish(){
   document.getElementById('med-outputs').style.visibility = 'hidden';
   document.getElementById('med-presets').style.visibility = 'hidden';
   const btn = document.getElementById('med-start-btn');
-  btn.textContent = '🔔 알람 중지하기';
+  btn.textContent = '알람 중지하기';
   btn.classList.remove('stop');
   btn.classList.add('ringing');
 
