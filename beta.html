@@ -956,6 +956,24 @@
     #view-map .map-outer::before{ top:0; height:calc(var(--safe-t) + 34px); background:#16171c; }
     #view-map .map-outer::after{ top:calc(var(--safe-t) + 34px); height:28px; background:linear-gradient(#16171c, rgba(22,23,28,0.5) 45%, rgba(22,23,28,0)); }
   }
+  /* ---- 설치 안내 카드(지도 아래쪽) ---- */
+  #view-map .install-banner{
+    position:absolute; left:10px; right:10px; bottom:calc(12px + var(--safe-b)); z-index:1003; max-width:480px; margin:0 auto;
+    display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; padding:14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--float-shadow);
+  }
+  #view-map .install-banner[hidden], #view-map .map-outer.trip .install-banner, #view-map .map-outer:has(> .sheet:not([hidden])) .install-banner{ display:none; }
+  .install-banner img{ flex:none; width:40px; height:40px; border-radius:10px; }
+  .ib-body{ flex:1; min-width:0; }
+  .ib-body strong{ display:block; font-size:var(--text-md); font-weight:700; line-height:1.4; }
+  .ib-body p{ margin:3px 0 0; font-size:var(--text-sm); color:var(--ink-soft); line-height:1.55; }
+  .ib-body .ic-line{ display:inline-block; width:16px; height:16px; margin:0 2px; vertical-align:-3px; color:var(--ink); }
+  .ib-close{ flex:none; position:relative; width:28px; height:28px; margin:-4px -4px 0 0; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .ib-close::before{ content:""; position:absolute; inset:-8px; }
+  .ib-close .ic-line{ width:18px; height:18px; margin:0 auto; display:block; }
+  .ib-action{ flex-basis:100%; min-height:44px; border:0; border-radius:var(--radius-md); background:var(--ink); color:var(--bg); font-size:var(--text-md); font-weight:700; cursor:pointer; }
+  .ib-action[hidden]{ display:none; }
+
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
     #view-map .map-controls #map-locate-btn[aria-busy="true"] .ic-line{ animation:none; opacity:0.5; }
@@ -974,7 +992,7 @@
     <div class="side-menu-body">
       <section class="side-menu-section" id="install-section" hidden>
         <h3>홈 화면에 설치</h3>
-        <button class="side-menu-action" id="install-btn" hidden><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>앱처럼 설치하기</button>
+        <button class="side-menu-action" id="install-btn" hidden><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span id="install-btn-label">앱처럼 설치하기</span></button>
         <p class="side-menu-hint" id="install-hint"></p>
       </section>
       <section class="side-menu-section">
@@ -1057,6 +1075,12 @@
           <button id="zoom-reset" class="at-home" aria-label="전체 보기" title="전체 보기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/><rect x="8.5" y="9.5" width="7" height="5" rx="1"/></svg></button>
           <!-- 내 위치: 과녁 -->
           <button id="map-locate-btn" aria-label="내 위치로 이동" title="내 위치"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle class="dot" cx="12" cy="12" r="1.4"/></svg></button>
+        </div>
+        <div class="install-banner" id="install-banner" role="dialog" aria-labelledby="install-banner-title" hidden>
+          <img src="icon-2-192.png" alt="" width="40" height="40">
+          <div class="ib-body"><strong id="install-banner-title"></strong><p id="install-banner-text"></p></div>
+          <button type="button" class="ib-close" id="install-banner-close" aria-label="닫기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button type="button" class="ib-action" id="install-banner-action" hidden></button>
         </div>
         <div class="sheet" id="sheet" hidden>
         <button type="button" class="sheet-grip" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-more" aria-label="상세 펼치기"><span aria-hidden="true"></span></button>
@@ -3388,35 +3412,103 @@ renderFavs();
 
 /* ---------------- 홈 화면 설치·인터넷 없이 열기 ---------------- */
 (function setupInstall(){
-  const section = document.getElementById('install-section'), btn = document.getElementById('install-btn'), hint = document.getElementById('install-hint');
+  const section = document.getElementById('install-section'), btn = document.getElementById('install-btn'), btnLabel = document.getElementById('install-btn-label'), hint = document.getElementById('install-hint');
   const installed = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mobile = iOS || /Android/.test(ua);
   // 카카오톡·에브리타임 같은 앱 안에서 열린 화면은 설치를 못 한다.
   // 이름이 알려진 앱은 이름으로, 나머지는 안드로이드 앱 화면(wv)·아이폰 앱 화면(Safari 표시가 없음)으로 알아본다
-  const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)/.test(ua) || (iOS && !/Safari\//.test(ua));
+  const kakao = /KAKAOTALK/i.test(ua);
+  const inApp = kakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)/.test(ua) || (iOS && !/Safari\//.test(ua));
   const iosChrome = /CriOS\//.test(ua), iosOther = /FxiOS\/|EdgiOS\/|Whale\//.test(ua);
+  const SHARE = '<svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 10.5H5.5v10h13v-10H17"/></svg>';
+  const pageUrl = location.origin + location.pathname;
   let prompt = null;
-  const sync = ()=>{
-    section.hidden = installed();
-    btn.hidden = !prompt;
-    hint.textContent = prompt ? '설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 약해도 열립니다.'
-      : inApp ? '카카오톡·에브리타임 같은 앱 안에서는 설치할 수 없습니다. 화면의 메뉴(⋮ 또는 ⋯)에서 "다른 브라우저로 열기"를 고르거나 주소를 복사해 Chrome·Safari에서 연 뒤 설치해 주십시오.'
-      : iOS && iosChrome ? 'Chrome 주소창 오른쪽의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
-      : iOS && iosOther ? '브라우저 메뉴의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
-      : iOS ? 'Safari의 공유 버튼(⋯ 메뉴 안에 있을 수 있습니다)을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
-      : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르면 앱처럼 쓸 수 있습니다.';
-  };
-  window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); prompt = e; sync(); });
-  window.addEventListener('appinstalled', ()=>{ prompt = null; sync(); showToast('홈 화면에 설치했습니다.'); });
-  btn.addEventListener('click', async ()=>{
+
+  // 카카오톡 안의 화면을 바깥 브라우저(Chrome·Safari)로 넘긴다
+  const openOutside = ()=>{ location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(pageUrl); };
+  async function copyUrl(){
+    try{ await navigator.clipboard.writeText(pageUrl); return true; }catch(e){}
+    try{
+      const ta = document.createElement('textarea'); ta.value = pageUrl; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }catch(e){ return false; }
+  }
+  async function copyAndTell(){
+    showToast(await copyUrl() ? '주소를 복사했습니다. Chrome이나 Safari 주소창에 붙여 넣어 주십시오.' : '복사하지 못했습니다. 화면의 메뉴(⋮ 또는 ⋯)에서 "다른 브라우저로 열기"를 골라 주십시오.');
+  }
+  async function runPrompt(){
     if(!prompt) return;
     const p = prompt; prompt = null;
     p.prompt();
     try{ await p.userChoice; }catch(e){}
     sync();
+  }
+
+  const sync = ()=>{
+    section.hidden = installed();
+    btn.hidden = !(prompt || inApp);
+    btnLabel.textContent = prompt ? '앱처럼 설치하기' : kakao ? 'Chrome·Safari로 열기' : '주소 복사하기';
+    hint.textContent = prompt ? '설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 약해도 열립니다.'
+      : kakao ? '카카오톡 안에서는 설치할 수 없습니다. 위 버튼으로 Chrome·Safari에서 연 뒤 설치해 주십시오.'
+      : inApp ? '에브리타임 같은 앱 안에서는 설치할 수 없습니다. 주소를 복사해 Chrome·Safari에 붙여 넣어 연 뒤 설치해 주십시오.'
+      : iOS && iosChrome ? 'Chrome 주소창 오른쪽의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : iOS && iosOther ? '브라우저 메뉴의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : iOS ? 'Safari의 공유 버튼(⋯ 메뉴 안에 있을 수 있습니다)을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르면 앱처럼 쓸 수 있습니다.';
+  };
+  btn.addEventListener('click', ()=>{ if(prompt) runPrompt(); else if(kakao) openOutside(); else if(inApp) copyAndTell(); });
+
+  /* ---- 지도 위 안내 카드: 다시 온 사람(두 번째 방문부터)에게, 앱 안 화면이면 처음부터. 닫으면 2주 동안 안 띄운다 ---- */
+  const banner = document.getElementById('install-banner'), bTitle = document.getElementById('install-banner-title'), bText = document.getElementById('install-banner-text'), bAction = document.getElementById('install-banner-action');
+  const SNOOZE_KEY = 'wku_install_snooze';
+  let visits = 0, mode = null;
+  try{
+    visits = Number(localStorage.getItem('wku_visits')) || 0;
+    if(!sessionStorage.getItem('wku_seen')){ visits++; localStorage.setItem('wku_visits', String(visits)); sessionStorage.setItem('wku_seen', '1'); }
+  }catch(e){}
+  const snoozed = ()=>{ try{ return Date.now() < (Number(localStorage.getItem(SNOOZE_KEY)) || 0); }catch(e){ return true; } };
+  function showBanner(m){
+    if(installed() || !mobile || snoozed() || !banner.hidden) return;
+    mode = m;
+    const c = {
+      prompt:[ '홈 화면에 설치하기', '아이콘을 누르면 앱처럼 바로 열리고, 인터넷이 약해도 열립니다.', '설치' ],
+      kakao: [ 'Chrome·Safari로 열면 앱처럼 쓸 수 있습니다', '카카오톡 안에서는 홈 화면에 설치할 수 없습니다.', 'Chrome·Safari로 열기' ],
+      copy:  [ 'Chrome·Safari로 열면 앱처럼 쓸 수 있습니다', '에브리타임 같은 앱 안에서는 설치할 수 없습니다. 주소를 복사해 브라우저에 붙여 넣어 주십시오.', '주소 복사하기' ],
+      ios:   [ '홈 화면에 추가하면 앱처럼 쓸 수 있습니다',
+               iosChrome ? `주소창 오른쪽의 공유 버튼${SHARE}을 누르고 "홈 화면에 추가"를 골라 주십시오.`
+               : iosOther ? `공유 버튼${SHARE}을 누르고 "홈 화면에 추가"를 골라 주십시오.`
+               : `공유 버튼${SHARE}을 누르고 "홈 화면에 추가"를 골라 주십시오. 공유 버튼이 안 보이면 ⋯을 먼저 눌러 주십시오.`, '' ],
+    }[m];
+    bTitle.textContent = c[0];
+    bText.innerHTML = c[1]; // 이 파일 안의 고정 문구만 넣는다
+    bAction.textContent = c[2];
+    bAction.hidden = !c[2];
+    banner.hidden = false;
+  }
+  function hideBanner(snooze){
+    banner.hidden = true;
+    if(snooze){ try{ localStorage.setItem(SNOOZE_KEY, String(Date.now() + 14*24*60*60*1000)); }catch(e){} }
+  }
+  document.getElementById('install-banner-close').addEventListener('click', ()=> hideBanner(true));
+  bAction.addEventListener('click', async ()=>{
+    if(mode === 'prompt'){ hideBanner(true); await runPrompt(); }
+    else if(mode === 'kakao') openOutside();
+    else if(mode === 'copy') copyAndTell();
   });
+
+  window.addEventListener('beforeinstallprompt', (e)=>{
+    e.preventDefault(); prompt = e; sync();
+    if(visits >= 2) showBanner('prompt');
+  });
+  window.addEventListener('appinstalled', ()=>{ prompt = null; sync(); hideBanner(false); showToast('홈 화면에 설치했습니다.'); });
   sync();
+  // 첫 화면을 다 그린 뒤에 띄운다(지도를 먼저 보게)
+  setTimeout(()=>{
+    if(inApp) showBanner(kakao ? 'kakao' : 'copy');
+    else if(iOS && visits >= 2) showBanner('ios');
+  }, 1500);
 
   // 페이지를 다 띄운 뒤에 등록한다(첫 화면 속도에 끼어들지 않게). 본 주소는 사이트 전체, 그 밖의 페이지는 그 페이지만 맡는다
   if('serviceWorker' in navigator && window.isSecureContext){
