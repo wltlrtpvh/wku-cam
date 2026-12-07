@@ -953,6 +953,9 @@
   @media (display-mode: standalone){
     :root{ --top-x: 28px; }
   }
+  /* 아이폰 홈 화면 앱은 시계 줄 자리를 페이지 바탕색으로 거의 덮는다(캡처에서 잰 색이 어두운 바탕색과 같았다).
+     지도 화면에서는 바탕색을 지도 색으로 맞춰 밝은 지도 위에 어두운 얼룩이 생기지 않게 한다. */
+  html.chrome-map, html.chrome-map body{ background:#f2efe9; }
 
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
@@ -3108,6 +3111,16 @@ document.getElementById('map-locate-btn').addEventListener('click', requestUserL
 /* ---------------- View switching (tabs + programmatic navigation) ---------------- */
 let currentView = 'map';
 
+/* 지도 화면(메뉴가 닫혀 있을 때)만 바탕색·theme-color를 지도 색으로 */
+const MAP_CHROME = '#f2efe9';
+let chromeMenuOpen = false;
+function syncChrome(menu){
+  if(typeof menu === 'boolean') chromeMenuOpen = menu;
+  const light = currentView === 'map' && !chromeMenuOpen;
+  document.documentElement.classList.toggle('chrome-map', light);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = light ? MAP_CHROME : getComputedStyle(document.body).backgroundColor;
+}
 function switchView(v){
   if(v === currentView) return;
   document.querySelectorAll('.view').forEach(sec=>sec.classList.remove('active'));
@@ -3119,6 +3132,7 @@ function switchView(v){
   if(v !== 'search') picking = null;
   syncPicker();
   if(v === 'map'){ setSheet(false); showCampusMap(); }
+  syncChrome();
   navPush();
 }
 
@@ -3279,6 +3293,7 @@ function openSideMenu(){
     sideMenu.classList.add('open');
     sideMenuBackdrop.classList.add('open');
   });
+  syncChrome(true);
   document.getElementById('side-menu-close').focus({preventScroll:true}); // 아직 화면 밖이라 그냥 focus하면 화면이 옆으로 밀린다
   navPush('menu');
 }
@@ -3286,6 +3301,7 @@ function closeSideMenu(){
   navCloseOverlay('menu', hideSideMenu);
 }
 function hideSideMenu(){
+  syncChrome(false);
   sideMenu.classList.remove('open');
   sideMenuBackdrop.classList.remove('open');
   document.querySelector('main').style.overflow = '';
@@ -3391,6 +3407,7 @@ document.getElementById('feedback-send-btn').addEventListener('click', async ()=
 
 
 /* ---------------- Init ---------------- */
+syncChrome();
 renderBuildings();
 renderMap();
 renderFavs();
