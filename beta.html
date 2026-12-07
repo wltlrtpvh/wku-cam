@@ -386,7 +386,7 @@
   .map-popover-badge[hidden], .map-popover-actions[hidden]{ display:none !important; }
   .campus-map path.bldg-shape{ fill:#a9834a; fill-opacity:0.3; stroke:#6e5427; stroke-width:1.5; }
   .campus-map path.bldg-shape.matched{ fill:#e0a83e; fill-opacity:0.8; stroke:#16171c; stroke-width:3; }
-  .campus-map path.bldg-shape.selected{ fill:#d7372b; fill-opacity:0.9; stroke:#7a140d; stroke-width:3.5; }
+  .campus-map path.bldg-shape.selected{ fill:#d7372b; fill-opacity:0.6; stroke:#7a140d; stroke-width:3.5; }
   .campus-map path.bldg-shape:focus{ outline:none; }
   .campus-map path.bldg-shape:focus-visible{ stroke:#2f6fd6; stroke-width:4; }
   .campus-map .bldg-dot::before{
@@ -530,13 +530,6 @@
   .map-popover-btn.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
 
 
-  .med-back-btn{
-    position:absolute; top:0; left:8px;
-    border:none; background:transparent; color:var(--ink-soft);
-    font-size:var(--text-sm); font-weight:500; cursor:pointer;
-  }
-
-
   .bldg-row{
     display:flex;
     align-items:center;
@@ -613,143 +606,6 @@
     text-align:center;
     padding:16px 6px 4px;
     line-height:1.6;
-  }
-
-  /* ---- Meditation nap ---- */
-  .med-card{
-    position:relative;
-    display:flex; flex-direction:column; align-items:center;
-    padding:28px 8px 8px;
-    text-align:center;
-  }
-  .med-settings-btn{
-    position:absolute; top:0; right:8px;
-    width:32px; height:32px; border-radius:50%;
-    border:1px solid var(--line); background:var(--surface);
-    color:var(--ink-soft); font-size:var(--text-md); cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .med-settings-panel{
-    width:100%; max-width:280px;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
-    padding:14px 16px; margin:0 0 22px;
-    text-align:left;
-  }
-  .med-settings-panel label{
-    display:block; font-size:var(--text-xs); color:var(--ink-soft); margin-bottom:10px; line-height:1.5;
-  }
-  .med-settings-panel input[type="range"]{ width:100%; accent-color:var(--gold); }
-  .med-breathe{
-    position:relative;
-    width:180px; height:180px;
-    display:flex; align-items:center; justify-content:center;
-    margin-bottom:26px;
-  }
-  .med-ring{
-    position:absolute; inset:0;
-    border-radius:50%;
-    border:1px solid var(--sage);
-    opacity:0.3;
-  }
-  .med-ring.r2{ inset:20px; opacity:0.45; }
-  .med-orb{
-    position:absolute; inset:40px;
-    border-radius:50%;
-    background:radial-gradient(circle at 34% 28%, var(--sage-tint), var(--sage) 145%);
-    transition:transform 0.6s ease;
-  }
-  .med-breathe.active .med-ring{ animation:medPulse 8s ease-in-out infinite; }
-  .med-breathe.active .med-ring.r2{ animation-delay:0.25s; }
-  .med-breathe.active .med-orb{ animation:medOrb 8s ease-in-out infinite; }
-  @keyframes medPulse{
-    0%,100%{ transform:scale(1); opacity:0.25; }
-    50%{ transform:scale(1.16); opacity:0.55; }
-  }
-  @keyframes medOrb{
-    0%,100%{ transform:scale(1); }
-    50%{ transform:scale(1.12); }
-  }
-  .med-time{
-    font-size:32px;
-    font-weight:700;
-    color:var(--ink);
-    font-variant-numeric:tabular-nums;
-  }
-  .med-phase{
-    font-size:var(--text-sm);
-    color:var(--ink-soft);
-    margin-top:6px;
-  }
-  .med-endtime{
-    font-size:var(--text-xs);
-    color:var(--ink-soft);
-    opacity:0.75;
-    margin-top:3px;
-    min-height:15px;
-  }
-  .med-outputs{
-    display:flex; justify-content:center; gap:22px;
-    margin:26px 0 4px;
-  }
-  .med-output{
-    display:flex; flex-direction:column; align-items:center; gap:6px;
-    background:transparent; border:none; cursor:pointer;
-    font-size:var(--text-xs); color:var(--ink-soft);
-    padding:2px;
-  }
-  .med-output-ic{
-    width:44px; height:44px;
-    border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:var(--text-xl);
-    border:1.3px solid var(--line);
-    background:var(--surface);
-  }
-  .med-output.active{ color:var(--gold-deep); font-weight:600; }
-  .med-output.active .med-output-ic{
-    border-color:var(--gold); background:var(--gold-tint);
-  }
-  .med-presets{
-    display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
-    margin:24px 0 22px;
-  }
-  .med-chip{
-    padding:9px 16px;
-    border-radius:var(--radius-pill);
-    border:1px solid var(--line);
-    background:transparent;
-    color:var(--ink-soft);
-    font-size:var(--text-sm); font-weight:500;
-    cursor:pointer;
-  }
-  .med-chip.active{
-    background:var(--ink); border-color:var(--ink);
-    color:var(--bg); font-weight:600;
-  }
-  .med-main-btn{
-    width:100%; max-width:280px;
-    padding:15px; border-radius:var(--radius-pill);
-    border:1px solid var(--ink);
-    background:var(--ink); color:var(--bg);
-    font-size:var(--text-lg); font-weight:600;
-    cursor:pointer;
-  }
-  .med-main-btn.stop{
-    background:transparent; color:var(--danger); border-color:var(--danger);
-  }
-  .med-main-btn.ringing{
-    background:var(--gold); border-color:var(--gold); color:var(--ink);
-    font-size:var(--text-lg); font-weight:700;
-    animation:medRingPulse 1s ease-in-out infinite;
-  }
-  @keyframes medRingPulse{
-    0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(169,131,74,0.4); }
-    50%{ transform:scale(1.03); box-shadow:0 0 0 10px rgba(169,131,74,0); }
-  }
-  .med-hint{
-    max-width:280px;
-    margin:20px 0 0;
-    font-size:var(--text-xs); color:var(--ink-soft); line-height:1.6;
   }
 
   .bldg-illust{
@@ -1068,19 +924,28 @@
   .photo-actions .ic-line{ width:18px; height:18px; margin:0; }
   .photo-actions{ align-items:center; font-size:var(--text-sm); }
 
-  /* 명상냅 */
-  .med-card{ padding-top:56px; }
-  .med-back-btn{ top:-8px; left:-12px; width:44px; height:44px; padding:0; color:var(--ink); }
-  .med-settings-btn{ top:-6px; right:-4px; width:40px; height:40px; color:var(--ink); }
-  .med-settings-btn .ic-line{ width:20px; height:20px; }
-  .med-time{ font-size:44px; font-weight:600; line-height:1.1; letter-spacing:-0.02em; }
-  .med-phase{ font-size:var(--text-md); }
-  .med-endtime{ opacity:1; }
-  .med-output{ font-size:var(--text-sm); }
-  .med-output-ic{ width:48px; height:48px; color:var(--ink-soft); }
-  .med-output.active .med-output-ic{ color:var(--gold-deep); }
-  .med-presets{ gap:6px; }
-  .med-chip{ min-height:40px; padding:0 13px; }
+  /* ---- 메뉴: 같은 묶음은 한 카드 안에 줄로 ---- */
+  .side-menu-section{ margin-bottom:26px; }
+  .side-menu-section h3{ margin:0 0 8px 2px; }
+  .menu-group{ border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg); overflow:hidden; }
+  .menu-group .side-menu-action{ margin:0; border:0; border-radius:0; background:transparent; min-height:52px; }
+  .menu-group .side-menu-action + .side-menu-action{ border-top:1px solid var(--line); }
+  .side-menu-action:active{ background:var(--gold-tint); }
+  .side-menu-action.danger, .side-menu-action.danger .ic-line{ color:var(--danger); }
+  #install-btn{ border-color:var(--gold); background:var(--gold-tint); color:var(--gold-deep); font-weight:600; }
+  #install-btn .ic-line{ color:var(--gold-deep); }
+  .side-menu-section > .side-menu-hint{ margin:8px 2px 0; }
+  .feedback-type-btn{ color:var(--ink-soft); }
+  .feedback-type-btn.active{ background:var(--gold-tint); border-color:var(--gold); color:var(--gold-deep); }
+  .side-menu-disclaimer{ font-size:var(--text-xs); }
+
+  /* ---- 검색 화면 ---- */
+  .section-label-row{ display:flex; align-items:center; justify-content:space-between; }
+  .section-label-action{ position:relative; border:0; background:transparent; padding:0 2px; color:var(--ink-soft); font-size:var(--text-sm); font-weight:500; cursor:pointer; }
+  .section-label-action::before{ content:""; position:absolute; inset:-12px -10px; } /* 누르는 영역 44px */
+  .home-recent-chip .ic-clock{ fill:none; stroke:var(--ink-soft); }
+  .fav-mark{ margin-left:5px; color:#e0b04c; font-size:var(--text-sm); }
+  .bldg-dist.no-pos{ color:var(--ink-soft); font-size:var(--text-xs); white-space:nowrap; }
 
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
@@ -1104,19 +969,20 @@
         <p class="side-menu-hint" id="install-hint"></p>
       </section>
       <section class="side-menu-section">
-        <h3>더보기</h3>
-        <button class="side-menu-action" id="menu-meditation-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>명상냅</button>
-      </section>
-      <section class="side-menu-section">
         <h3>학교 공지</h3>
-        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/academic-notice" target="_blank" rel="noopener">학사공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/scholar-notice" target="_blank" rel="noopener">장학공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <div class="menu-group">
+          <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/academic-notice" target="_blank" rel="noopener"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/></svg>학사공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a class="side-menu-action" href="https://www.wku.ac.kr/category/notice/scholar-notice" target="_blank" rel="noopener"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.5 3 2 5 2s3.5-.5 5-2v-4.5"/></svg>장학공지<svg class="ic-line end" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
         <p class="side-menu-hint">학교 홈페이지가 새 탭으로 열립니다.</p>
       </section>
       <section class="side-menu-section">
-        <h3>설정</h3>
-        <button class="side-menu-action" id="clear-recent-btn">최근 검색 기록 삭제</button>
-        <button class="side-menu-action" id="clear-photos-btn">저장된 건물 사진 전체 삭제</button>
+        <h3>이 기기에 저장된 정보</h3>
+        <div class="menu-group">
+          <button class="side-menu-action danger" id="clear-recent-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>최근 검색 기록 지우기</button>
+          <button class="side-menu-action danger" id="clear-photos-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>추가한 건물 사진 모두 지우기</button>
+        </div>
+        <p class="side-menu-hint">즐겨찾기·최근 검색·사진은 이 기기에만 저장됩니다.</p>
       </section>
       <section class="side-menu-section">
         <h3 id="feedback-title">피드백 보내기</h3>
@@ -1265,7 +1131,7 @@
           <div class="home-recent-list" id="home-favs-list"></div>
         </div>
         <div class="home-recent" id="home-recent" hidden>
-          <div class="section-label">최근 검색</div>
+          <div class="section-label section-label-row">최근 검색<button type="button" class="section-label-action" id="recent-clear-inline">지우기</button></div>
           <div class="home-recent-list" id="home-recent-list"></div>
         </div>
         <div class="home-nearby" id="home-nearby" hidden>
@@ -1286,53 +1152,6 @@
       <div class="empty-note" id="bldg-empty">건물을 누르면 지도에서 보여 줍니다.</div>
     </section>
 
-    <!-- ============ MEDITATION NAP VIEW ============ -->
-    <section id="view-meditation" class="view">
-      <div class="med-card">
-        <button class="med-back-btn" onclick="goBack()" aria-label="뒤로 가기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="med-settings-btn" id="med-settings-btn" aria-label="설정"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
-
-        <div class="med-breathe" id="med-breathe">
-          <div class="med-ring r1"></div>
-          <div class="med-ring r2"></div>
-          <div class="med-orb"></div>
-        </div>
-
-        <div class="med-core">
-          <div class="med-time" id="med-time">10:00</div>
-          <div class="med-phase" id="med-phase">시간을 선택해 주십시오</div>
-          <div class="med-endtime" id="med-endtime"></div>
-        </div>
-
-        <div class="med-settings-panel" id="med-settings-panel" hidden>
-          <label for="med-volume-slider">알람 볼륨 (처음엔 작게 시작해서 점점 커집니다)</label>
-          <input type="range" id="med-volume-slider" min="0" max="100" value="70">
-        </div>
-
-        <div class="med-outputs" id="med-outputs">
-          <button class="med-output active" data-mode="earphone" aria-label="이어폰">
-            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span>이어폰
-          </button>
-          <button class="med-output" data-mode="vibrate" aria-label="진동">
-            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="1.5"/><path d="M4.5 9v6M19.5 9v6"/></svg></span>진동
-          </button>
-          <button class="med-output" data-mode="speaker" aria-label="스피커">
-            <span class="med-output-ic"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span>스피커
-          </button>
-        </div>
-
-        <div class="med-presets" id="med-presets">
-          <button class="med-chip active" data-min="1">1분</button>
-          <button class="med-chip" data-min="5">5분</button>
-          <button class="med-chip" data-min="10">10분</button>
-          <button class="med-chip" data-min="30">30분</button>
-          <button class="med-chip" data-min="60">1시간</button>
-        </div>
-
-        <button class="med-main-btn" id="med-start-btn">명상냅 시작</button>
-        <p class="med-hint" id="med-hint">숨을 들이쉬고 내쉬는 원의 움직임에 맞춰 눈을 감고 천천히 호흡합니다.</p>
-      </div>
-    </section>
   </main>
 
 </div>
@@ -1931,7 +1750,7 @@ function focusBuilding(id){
   if(!campusMap){ pendingFocusId = id; return; }
   pendingFocusId = null;
   setFollowing(false);
-  campusMap.setView([b.lat, b.lng], 18, {animate:false});
+  campusMap.setView([b.lat, b.lng], 17.5, {animate:false});
 }
 
 function focusUser(){
@@ -2290,15 +2109,15 @@ function renderBuildings(){
     const direct = [b.name, b.sub, b.dept || ''].some(t=> normQ(t).includes(q)) || b.id.toLowerCase().includes(qId);
     const aliasHit = (!direct && q) ? (b.alias || []).find(a=> normQ(a).includes(q)) : null;
     const noPos = picking && b.lat == null; // 좌표 없는 건물은 출발·도착으로 고를 수 없다
-    if(noPos) distTxt = '위치 준비 중';
+    if(b.lat == null) distTxt = '위치 준비 중';
     return `
       <div class="bldg-row ${selectedBuilding===b.id?'selected':''}" data-id="${b.id}" role="button" tabindex="0" ${noPos ? 'aria-disabled="true"' : ''}>
         <div class="bldg-badge">${highlightMatch(b.id, qId)}</div>
         <div class="bldg-info">
-          <div class="name">${highlightMatch(b.name, q)}</div>
+          <div class="name">${highlightMatch(b.name, q)}${favs.includes(b.id) ? '<span class="fav-mark" aria-label="즐겨찾기">★</span>' : ''}</div>
           <div class="sub">${[subText(b), aliasHit].filter(Boolean).join(' · ')}</div>
         </div>
-        <div class="bldg-dist">${distTxt}</div>
+        <div class="bldg-dist${b.lat == null ? ' no-pos' : ''}">${distTxt}</div>
       </div>`;
   }).join('');
   list.querySelectorAll('.bldg-row').forEach(el=>{
@@ -3166,6 +2985,7 @@ function pushRecentSearch(b){
   }catch(e){}
   renderRecentSearches();
 }
+const CLOCK_ICON = '<svg class="ic-line ic-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.3l2.8 1.7"/></svg>';
 const STAR_ICON = '<svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg>';
 function renderBuildingChips(wrapId, list, icon = ''){
   const wrap = document.getElementById(wrapId), listEl = document.getElementById(wrapId + '-list');
@@ -3181,7 +3001,7 @@ function renderBuildingChips(wrapId, list, icon = ''){
 function renderRecentSearches(){
   let list = [];
   try{ list = JSON.parse(localStorage.getItem('wku_recent_searches') || '[]'); }catch(e){}
-  renderBuildingChips('home-recent', list.map(x=> findBuilding(x.id)).filter(Boolean));
+  renderBuildingChips('home-recent', list.map(x=> findBuilding(x.id)).filter(Boolean), CLOCK_ICON);
   renderBuildingChips('home-favs', favs.map(findBuilding), STAR_ICON);
 }
 
@@ -3194,6 +3014,7 @@ function renderFavs(){
   row.querySelectorAll('.map-fav').forEach(el=> el.addEventListener('click', ()=> openBuilding(el.dataset.id)));
   renderRecentSearches();
   refreshLabels();
+  if(typeof renderBuildings === 'function' && document.getElementById('bldg-list').children.length) renderBuildings();
 }
 function syncFavButton(id){
   const btn = document.getElementById('map-popover-fav'), on = favs.includes(id);
@@ -3294,7 +3115,7 @@ function goBack(){
    n === 0 인 첫 항목에서 뒤로가기를 누르면 평소처럼 앱(사이트)을 벗어난다. */
 let navApplying = false; // popstate 복원 중에는 새 히스토리를 쌓지 않는다
 let navAfter = null;     // 오버레이를 뒤로가기로 닫은 직후 이어서 실행할 동작
-const NAV_VIEWS = ['map','search','meditation']; // 없는 화면(예전 #/notice 등)은 지도로
+const NAV_VIEWS = ['map','search']; // 없는 화면(예전 #/notice 등)은 지도로
 
 function navHash(s){
   const seg = (v)=> v ? encodeURIComponent(v) : '-';
@@ -3483,17 +3304,18 @@ document.addEventListener('keydown', (e)=>{
   if(e.key === 'Escape' && !sideMenu.hidden) closeSideMenu();
 });
 
-document.getElementById('menu-meditation-btn').addEventListener('click', ()=>{
-  // 메뉴 항목을 쌓은 히스토리를 먼저 되돌린 뒤에 화면을 이동해야 뒤로가기가 꼬이지 않는다.
-  navCloseOverlay('menu', hideSideMenu, ()=> switchView('meditation'));
-});
-
 document.getElementById('clear-recent-btn').addEventListener('click', async ()=>{
   const ok = await showConfirmDialog('최근 검색 기록을 모두 삭제하시겠습니까?');
   if(!ok) return;
   try{ localStorage.removeItem('wku_recent_searches'); }catch(e){}
   renderRecentSearches();
   showToast('최근 검색 기록을 삭제했습니다.');
+});
+
+document.getElementById('recent-clear-inline').addEventListener('click', ()=>{
+  try{ localStorage.removeItem('wku_recent_searches'); }catch(e){}
+  renderRecentSearches();
+  showToast('최근 검색 기록을 지웠습니다.');
 });
 
 document.getElementById('clear-photos-btn').addEventListener('click', async ()=>{
@@ -3549,242 +3371,6 @@ document.getElementById('feedback-send-btn').addEventListener('click', async ()=
   }
 });
 
-
-/* ---------------- Meditation nap ---------------- */
-let medDurationSec = 1*60;
-let medRemainingSec = medDurationSec;
-let medEndAt = null;
-let medTimerId = null;
-let medBreathTimerId = null;
-let medFeedbackTimerId = null;
-let medRunning = false;
-let medRinging = false;
-let medOutputMode = 'earphone';
-let medAudioCtx = null;
-let medRingTimerId = null;
-let medRingStartAt = 0;
-const MED_RING_FADE_MS = 20000;
-const MED_RING_INTERVAL_MS = 2200;
-
-let medAlarmVolume = 0.7;
-try{
-  const savedVol = localStorage.getItem('wku_med_volume');
-  if(savedVol != null) medAlarmVolume = Math.max(0, Math.min(1, parseFloat(savedVol)));
-}catch(e){}
-
-function medFormat(s){
-  const m = Math.floor(s/60), sec = s%60;
-  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-}
-function medUpdateDisplay(){
-  document.getElementById('med-time').textContent = medFormat(Math.max(0, medRemainingSec));
-  const endEl = document.getElementById('med-endtime');
-  if(medRunning && medEndAt){
-    const d = new Date(medEndAt);
-    endEl.textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}에 끝납니다`;
-  } else {
-    endEl.textContent = '';
-  }
-}
-
-document.querySelectorAll('.med-chip').forEach(chip=>{
-  chip.addEventListener('click', ()=>{
-    const min = Number(chip.dataset.min);
-    if(medRunning){
-      medEndAt += min*60*1000;
-      medRemainingSec += min*60;
-      medUpdateDisplay();
-      medFlashPhase(`${min}분 추가되었습니다`);
-    } else {
-      document.querySelectorAll('.med-chip').forEach(c=>c.classList.remove('active'));
-      chip.classList.add('active');
-      medDurationSec = min*60;
-      medRemainingSec = medDurationSec;
-      medUpdateDisplay();
-    }
-  });
-});
-
-document.querySelectorAll('.med-output').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.med-output').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    medOutputMode = btn.dataset.mode;
-  });
-});
-
-const medVolumeSlider = document.getElementById('med-volume-slider');
-medVolumeSlider.value = Math.round(medAlarmVolume*100);
-medVolumeSlider.addEventListener('input', (e)=>{
-  medAlarmVolume = Number(e.target.value)/100;
-  try{ localStorage.setItem('wku_med_volume', String(medAlarmVolume)); }catch(err){}
-});
-
-document.getElementById('med-settings-btn').addEventListener('click', ()=>{
-  const panel = document.getElementById('med-settings-panel');
-  panel.hidden = !panel.hidden;
-});
-
-function medUnlockAudio(){
-  try{
-    if(!medAudioCtx){
-      medAudioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    }
-    if(medAudioCtx.state === 'suspended'){ medAudioCtx.resume(); }
-    const osc = medAudioCtx.createOscillator();
-    const gain = medAudioCtx.createGain();
-    gain.gain.value = 0.0001;
-    osc.connect(gain).connect(medAudioCtx.destination);
-    osc.start();
-    osc.stop(medAudioCtx.currentTime + 0.05);
-  }catch(e){}
-}
-
-function medPlayTone(ctx, startOffset, freq, len, vol){
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0, now+startOffset);
-  gain.gain.linearRampToValueAtTime(vol, now+startOffset+0.06);
-  gain.gain.exponentialRampToValueAtTime(0.001, now+startOffset+len);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(now+startOffset);
-  osc.stop(now+startOffset+len+0.05);
-}
-
-function medPlayChime(volOverride){
-  const baseVol = (typeof volOverride === 'number') ? volOverride : medAlarmVolume;
-  const vol = medOutputMode === 'speaker' ? Math.min(1, baseVol*1.3) : baseVol;
-  if(medOutputMode !== 'vibrate' && vol > 0.01){
-    try{
-      if(!medAudioCtx){ medAudioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
-      if(medAudioCtx.state === 'suspended'){ medAudioCtx.resume(); }
-      medPlayTone(medAudioCtx, 0, 660, 0.55, vol);
-      medPlayTone(medAudioCtx, 0.55, 600, 0.55, vol);
-    }catch(e){}
-  }
-  if(navigator.vibrate){
-    navigator.vibrate(medOutputMode === 'earphone' ? [150,80,150] : [200,100,200,100,300]);
-  }
-}
-
-function medRingTick(){
-  const elapsed = Date.now() - medRingStartAt;
-  const fade = Math.min(1, elapsed / MED_RING_FADE_MS);
-  const vol = medAlarmVolume * (0.12 + 0.88*fade);
-  medPlayChime(vol);
-}
-
-function medFlashPhase(text){
-  const phaseEl = document.getElementById('med-phase');
-  clearTimeout(medFeedbackTimerId);
-  const prev = medRunning ? (document.getElementById('med-breathe').dataset.inhale === '1' ? '천천히 들이쉽니다' : '천천히 내쉽니다') : phaseEl.textContent;
-  phaseEl.textContent = text;
-  medFeedbackTimerId = setTimeout(()=>{ phaseEl.textContent = prev; }, 1400);
-}
-
-function medStartBreathing(){
-  const phaseEl = document.getElementById('med-phase');
-  const breatheEl = document.getElementById('med-breathe');
-  breatheEl.classList.add('active');
-  let inhale = true;
-  breatheEl.dataset.inhale = '1';
-  phaseEl.textContent = '천천히 들이쉽니다';
-  medBreathTimerId = setInterval(()=>{
-    inhale = !inhale;
-    breatheEl.dataset.inhale = inhale ? '1' : '0';
-    phaseEl.textContent = inhale ? '천천히 들이쉽니다' : '천천히 내쉽니다';
-  }, 4000);
-}
-function medStopBreathing(){
-  clearInterval(medBreathTimerId);
-  document.getElementById('med-breathe').classList.remove('active');
-}
-
-function medSetIdleUI(){
-  const btn = document.getElementById('med-start-btn');
-  btn.textContent = '명상냅 시작';
-  btn.classList.remove('stop');
-  btn.classList.remove('ringing');
-}
-
-function medTick(){
-  if(!medRunning) return;
-  medRemainingSec = Math.round((medEndAt - Date.now())/1000);
-  medUpdateDisplay();
-  if(medRemainingSec<=0) medFinish();
-}
-
-function medStart(){
-  medRunning = true;
-  medUnlockAudio();
-  medEndAt = Date.now() + medRemainingSec*1000;
-  const btn = document.getElementById('med-start-btn');
-  btn.textContent = '중지하기';
-  btn.classList.add('stop');
-  medStartBreathing();
-  medUpdateDisplay();
-  clearInterval(medTimerId);
-  medTimerId = setInterval(medTick, 250);
-}
-
-function medFinish(){
-  clearInterval(medTimerId);
-  medStopBreathing();
-  medRunning = false;
-  medRinging = true;
-  document.getElementById('med-phase').textContent = '일어날 시간입니다';
-  document.getElementById('med-endtime').textContent = '';
-  document.getElementById('med-outputs').style.visibility = 'hidden';
-  document.getElementById('med-presets').style.visibility = 'hidden';
-  const btn = document.getElementById('med-start-btn');
-  btn.textContent = '알람 중지하기';
-  btn.classList.remove('stop');
-  btn.classList.add('ringing');
-
-  medRingStartAt = Date.now();
-  medRingTick();
-  clearInterval(medRingTimerId);
-  medRingTimerId = setInterval(medRingTick, MED_RING_INTERVAL_MS);
-}
-
-function medDismissAlarm(){
-  clearInterval(medRingTimerId);
-  medRinging = false;
-  medRemainingSec = medDurationSec;
-  medUpdateDisplay();
-  document.getElementById('med-phase').textContent = '시간을 선택해 주십시오';
-  document.getElementById('med-outputs').style.visibility = 'visible';
-  document.getElementById('med-presets').style.visibility = 'visible';
-  medSetIdleUI();
-}
-
-function medStop(){
-  clearInterval(medTimerId);
-  medStopBreathing();
-  medRunning = false;
-  medRemainingSec = medDurationSec;
-  medUpdateDisplay();
-  document.getElementById('med-phase').textContent = '시간을 선택해 주십시오';
-  medSetIdleUI();
-}
-
-document.getElementById('med-start-btn').addEventListener('click', ()=>{
-  if(medRinging){ medDismissAlarm(); }
-  else if(medRunning){ medStop(); }
-  else { medStart(); }
-});
-
-document.addEventListener('visibilitychange', ()=>{
-  if(document.visibilityState === 'visible'){
-    if(medRunning){ medUnlockAudio(); medTick(); }
-    if(medRinging){ medUnlockAudio(); }
-  }
-});
-
-medUpdateDisplay();
 
 /* ---------------- Init ---------------- */
 renderBuildings();
