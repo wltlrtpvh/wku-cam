@@ -947,12 +947,15 @@
   .fav-mark{ margin-left:5px; color:#e0b04c; font-size:var(--text-sm); }
   .bldg-dist.no-pos{ color:var(--ink-soft); font-size:var(--text-xs); white-space:nowrap; }
 
-  /* 아이폰 홈 화면 앱: 시계·배터리 줄 밑으로 지도가 비쳐 흐리게 보이지 않게 그 자리를 단색으로 덮는다
-     (브라우저 탭에서는 그 높이가 0이라 보이지 않는다) */
+  /* 홈 화면 앱으로 열면 아이폰이 시계 줄과 그 아래 조금을 흐리게 처리해 지도가 뿌옇게 비친다.
+     그 자리(검색창 가운데 높이까지)를 단색으로 덮고 아래로 옅어지게 해 흐릴 것이 없게 한다.
+     브라우저 탭에서는 쓰지 않는다. */
   :root{ --safe-t: env(safe-area-inset-top, 0px); }
-  #view-map .map-outer::before, #view-map .map-outer::after{ content:""; position:absolute; left:0; right:0; z-index:999; pointer-events:none; }
-  #view-map .map-outer::before{ top:0; height:calc(var(--safe-t) + min(10px, var(--safe-t))); background:#16171c; }
-  #view-map .map-outer::after{ top:calc(var(--safe-t) + min(10px, var(--safe-t))); height:min(26px, var(--safe-t)); background:linear-gradient(#16171c, rgba(22,23,28,0.55) 45%, rgba(22,23,28,0)); }
+  @media (display-mode: standalone){
+    #view-map .map-outer::before, #view-map .map-outer::after{ content:""; position:absolute; left:0; right:0; z-index:999; pointer-events:none; }
+    #view-map .map-outer::before{ top:0; height:calc(var(--safe-t) + 34px); background:#16171c; }
+    #view-map .map-outer::after{ top:calc(var(--safe-t) + 34px); height:28px; background:linear-gradient(#16171c, rgba(22,23,28,0.5) 45%, rgba(22,23,28,0)); }
+  }
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
     #view-map .map-controls #map-locate-btn[aria-busy="true"] .ic-line{ animation:none; opacity:0.5; }
