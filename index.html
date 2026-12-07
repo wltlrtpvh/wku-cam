@@ -947,6 +947,24 @@
   @media (display-mode: standalone){
     :root{ --top-x: 28px; }
   }
+  /* ---- 설치 안내 카드(지도 아래쪽) ---- */
+  #view-map .install-banner{
+    position:absolute; left:10px; right:10px; bottom:calc(12px + var(--safe-b)); z-index:1003; max-width:480px; margin:0 auto;
+    display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; padding:14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--float-shadow);
+  }
+  #view-map .install-banner[hidden], #view-map .map-outer.trip .install-banner, #view-map .map-outer:has(> .sheet:not([hidden])) .install-banner{ display:none; }
+  .install-banner img{ flex:none; width:40px; height:40px; border-radius:10px; }
+  .ib-body{ flex:1; min-width:0; }
+  .ib-body strong{ display:block; font-size:var(--text-md); font-weight:700; line-height:1.4; }
+  .ib-body p{ margin:3px 0 0; font-size:var(--text-sm); color:var(--ink-soft); line-height:1.55; }
+  .ib-body .ic-line{ display:inline-block; width:16px; height:16px; margin:0 2px; vertical-align:-3px; color:var(--ink); }
+  .ib-close{ flex:none; position:relative; width:28px; height:28px; margin:-4px -4px 0 0; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .ib-close::before{ content:""; position:absolute; inset:-8px; }
+  .ib-close .ic-line{ width:18px; height:18px; margin:0 auto; display:block; }
+  .ib-action{ flex-basis:100%; min-height:44px; border:0; border-radius:var(--radius-md); background:var(--ink); color:var(--bg); font-size:var(--text-md); font-weight:700; cursor:pointer; }
+  .ib-action[hidden]{ display:none; }
+
   /* 아이폰 홈 화면 앱은 시계 줄 자리를 페이지 바탕색으로 거의 덮는다(캡처에서 잰 색이 어두운 바탕색과 같았다).
      지도 화면에서는 바탕색을 지도 색으로 맞춰 밝은 지도 위에 어두운 얼룩이 생기지 않게 한다. */
   html.chrome-map, html.chrome-map body{ background:#f2efe9; }
