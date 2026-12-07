@@ -3445,6 +3445,18 @@ function countEvent(name){
   if(gc && typeof gc.count === 'function'){ try{ gc.count({path:STATS_TAG + name, title:STATS_TAG + name, event:true}); }catch(e){} }
   else statsQueue.push(name);
 }
+/* 내 방문 빼기: 주소 끝에 #toggle-goatcounter를 붙여 열면 이 브라우저는 세지 않는다(#count-me로 되돌림).
+   GoatCounter 자체 확인 창은 브라우저에 따라 안 뜨므로 여기서 먼저 처리하고, 주소의 # 부분은 지운다(같은 처리가 두 번 되지 않게) */
+function statsSelfCheck(){
+  const h = location.hash;
+  if(h !== '#toggle-goatcounter' && h !== '#count-me') return;
+  const skip = h === '#toggle-goatcounter';
+  try{ if(skip) localStorage.setItem('skipgc', 't'); else localStorage.removeItem('skipgc'); }catch(e){}
+  try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(e){}
+  showToast(skip ? '이 브라우저의 방문은 이제 세지 않습니다.' : '이 브라우저의 방문을 다시 셉니다.');
+}
+statsSelfCheck();
+window.addEventListener('hashchange', statsSelfCheck);
 if(STATS_ON){
   window.goatcounter = {path: ()=> location.pathname};
   window.addEventListener('load', ()=>{
