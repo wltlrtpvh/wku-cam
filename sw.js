@@ -4,13 +4,14 @@
    - 지도 프로그램·글꼴(버전이 고정된 파일): 저장해 둔 것을 쓴다.
    - 배경 지도 그림(OpenStreetMap)과 피드백 전송은 건드리지 않는다(지도 그림을 미리 모아 두는 것은 OSM 이용 규칙상 하지 않는다).
    파일 목록이나 방식을 바꾸면 VERSION을 올린다. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'wku-cam-' + VERSION;
 const SHELL = self.registration.scope; // 이 일꾼을 등록한 페이지(본 주소면 ./, 시험판이면 그 페이지)
 const PRECACHE = [
   SHELL,
   'campus-osm.geojson',
   'campus-walk.json?v=2',
+  'campus-rooms.json?v=1', // 강의실 층별 안내도
   'favicon-4.png',
   'icon-4-192.png',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
