@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="원광 캠퍼스">
 <!-- 첫 화면이 지도라서, 지도 프로그램과 건물 외곽선을 먼저 받아 둔다(주소·integrity는 스크립트의 LEAFLET과 같아야 한다) -->
 <link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" fetchpriority="high">
@@ -1050,6 +1051,7 @@
   .side-menu-action .ic-line{ width:20px; height:20px; margin:0; color:var(--ink-soft); }
   .side-menu-action .ic-line.end{ margin-left:auto; width:18px; height:18px; }
   .side-menu-hint{ text-align:left; line-height:1.6; }
+  .side-menu-action[hidden], .side-menu-hint:empty{ display:none; }
   .feedback-type-btn{ min-height:42px; font-size:var(--text-sm); border-radius:var(--radius-md); }
   .side-menu-feedback-text, .side-menu-feedback-email, .feedback-route{ border-radius:var(--radius-md); }
   .side-menu-feedback-text{ line-height:1.5; }
@@ -1096,6 +1098,11 @@
       <button class="side-menu-close" id="side-menu-close" aria-label="닫기"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="side-menu-body">
+      <section class="side-menu-section" id="install-section" hidden>
+        <h3>홈 화면에 설치</h3>
+        <button class="side-menu-action" id="install-btn" hidden><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>앱처럼 설치하기</button>
+        <p class="side-menu-hint" id="install-hint"></p>
+      </section>
       <section class="side-menu-section">
         <h3>더보기</h3>
         <button class="side-menu-action" id="menu-meditation-btn"><svg class="ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>명상냅</button>
@@ -1127,7 +1134,7 @@
       </section>
       <section class="side-menu-section">
         <h3>위치 정보 안내</h3>
-        <p class="side-menu-hint side-menu-disclaimer">내 위치를 켜면 이 화면을 보는 동안 위치를 계속 확인하고, 길찾기 중에는 화면이 꺼지지 않게 합니다. 길은 이 기기 안에서 계산합니다. 내 좌표를 서버로 보내거나 저장하지 않습니다. 지도 그림은 OpenStreetMap에서 불러옵니다.</p>
+        <p class="side-menu-hint side-menu-disclaimer">내 위치를 켜면 이 화면을 보는 동안 위치를 계속 확인하고, 길찾기 중에는 화면이 꺼지지 않게 합니다. 길은 이 기기 안에서 계산합니다. 내 좌표를 서버로 보내거나 저장하지 않습니다. 지도 그림은 OpenStreetMap에서 불러옵니다. 한 번 연 화면과 건물·길 자료는 이 기기에 저장해 두어 인터넷이 약해도 열립니다.</p>
       </section>
       <p class="side-menu-hint side-menu-disclaimer">학생이 만든 비공식 서비스이며, 원광대학교 공식 서비스가 아닙니다.</p>
     </div>
@@ -3783,6 +3790,41 @@ medUpdateDisplay();
 renderBuildings();
 renderMap();
 renderFavs();
+
+/* ---------------- 홈 화면 설치·인터넷 없이 열기 ---------------- */
+(function setupInstall(){
+  const section = document.getElementById('install-section'), btn = document.getElementById('install-btn'), hint = document.getElementById('install-hint');
+  const installed = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//.test(ua); // 앱 안에서 열린 브라우저는 설치를 못 한다
+  let prompt = null;
+  const sync = ()=>{
+    section.hidden = installed();
+    btn.hidden = !prompt;
+    hint.textContent = prompt ? '설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 약해도 열립니다.'
+      : inApp ? '지금 화면에서는 설치할 수 없습니다. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 고른 뒤 설치해 주십시오.'
+      : iOS ? '사파리 아래쪽의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르면 앱처럼 쓸 수 있습니다.';
+  };
+  window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); prompt = e; sync(); });
+  window.addEventListener('appinstalled', ()=>{ prompt = null; sync(); showToast('홈 화면에 설치했습니다.'); });
+  btn.addEventListener('click', async ()=>{
+    if(!prompt) return;
+    const p = prompt; prompt = null;
+    p.prompt();
+    try{ await p.userChoice; }catch(e){}
+    sync();
+  });
+  sync();
+
+  // 페이지를 다 띄운 뒤에 등록한다(첫 화면 속도에 끼어들지 않게). 본 주소는 사이트 전체, 그 밖의 페이지는 그 페이지만 맡는다
+  if('serviceWorker' in navigator && window.isSecureContext){
+    const page = location.pathname.split('/').pop();
+    const register = ()=> navigator.serviceWorker.register('sw.js', {scope: page && page !== 'index.html' ? page : './'}).catch(()=>{});
+    if(document.readyState === 'complete') register(); else window.addEventListener('load', register);
+  }
+})();
 
 /* ---------------- 접근성: role="button"인 div(건물 행·지도 핀)를 키보드로 조작 ---------------- */
 document.addEventListener('keydown', (e)=>{
