@@ -2420,8 +2420,13 @@ function openRoom(bid, f, i, name){
   if(picking){ pickValue(bid); return; }
   fpState = {bid, f:String(f), sel:i, name};
   openBuilding(bid);
-  expandSheet();
-  requestAnimationFrame(()=> requestAnimationFrame(revealFloorplan));
+  // 검색 화면에서 지도로 막 넘어온 참이라 지도 크기가 다시 잡힌 뒤에 건물을 맞추고 정보창을 펼친다
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{
+    if(campusMap) campusMap.invalidateSize({pan:false});
+    focusBuilding(bid);
+    expandSheet();
+    requestAnimationFrame(revealFloorplan);
+  }));
 }
 function showFloorplanFor(b){
   const sec = document.getElementById('floorplan');
