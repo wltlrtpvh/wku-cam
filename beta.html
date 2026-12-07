@@ -3797,14 +3797,19 @@ renderFavs();
   const installed = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//.test(ua); // 앱 안에서 열린 브라우저는 설치를 못 한다
+  // 카카오톡·에브리타임 같은 앱 안에서 열린 화면은 설치를 못 한다.
+  // 이름이 알려진 앱은 이름으로, 나머지는 안드로이드 앱 화면(wv)·아이폰 앱 화면(Safari 표시가 없음)으로 알아본다
+  const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)/.test(ua) || (iOS && !/Safari\//.test(ua));
+  const iosChrome = /CriOS\//.test(ua), iosOther = /FxiOS\/|EdgiOS\/|Whale\//.test(ua);
   let prompt = null;
   const sync = ()=>{
     section.hidden = installed();
     btn.hidden = !prompt;
     hint.textContent = prompt ? '설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 약해도 열립니다.'
-      : inApp ? '지금 화면에서는 설치할 수 없습니다. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 고른 뒤 설치해 주십시오.'
-      : iOS ? '사파리 아래쪽의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : inApp ? '카카오톡·에브리타임 같은 앱 안에서는 설치할 수 없습니다. 화면의 메뉴(⋮ 또는 ⋯)에서 "다른 브라우저로 열기"를 고르거나 주소를 복사해 Chrome·Safari에서 연 뒤 설치해 주십시오.'
+      : iOS && iosChrome ? 'Chrome 주소창 오른쪽의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : iOS && iosOther ? '브라우저 메뉴의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
+      : iOS ? 'Safari의 공유 버튼(⋯ 메뉴 안에 있을 수 있습니다)을 누른 뒤 "홈 화면에 추가"를 고르면 앱처럼 쓸 수 있습니다.'
       : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르면 앱처럼 쓸 수 있습니다.';
   };
   window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); prompt = e; sync(); });
