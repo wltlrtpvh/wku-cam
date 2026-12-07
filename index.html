@@ -3426,16 +3426,15 @@ renderFavs();
 
 /* ---------------- 방문 숫자 세기(GoatCounter) ----------------
    쿠키를 쓰지 않고 IP도 저장하지 않는 무료 통계. 보내는 것: 페이지 주소(? 뒤는 뗀다)와 아래 이름표뿐.
-   검색어·건물 이름·위치·좌표는 보내지 않는다. 본 주소가 아닌 페이지의 이름표에는 [시험]을 붙인다. */
+   검색어·건물 이름·위치·좌표는 보내지 않는다. 본 주소에서만 센다(시험 페이지 방문은 학생 숫자를 흐리므로 세지 않는다). */
 // var: 이 아래가 실행되기 전에 불려도(길찾기 복원 등) 오류 없이 그냥 넘어가게
 var STATS_CODE = 'wku-cam';
-var STATS_ON = !!STATS_CODE && location.hostname.endsWith('.github.io');
-var STATS_TAG = /\/(index\.html)?$/.test(location.pathname) ? '' : '[시험] ';
+var STATS_ON = !!STATS_CODE && location.hostname.endsWith('.github.io') && /\/(index\.html)?$/.test(location.pathname);
 var statsQueue = [];
 function countEvent(name){
   if(!STATS_ON) return;
   const gc = window.goatcounter;
-  if(gc && typeof gc.count === 'function'){ try{ gc.count({path:STATS_TAG + name, title:STATS_TAG + name, event:true}); }catch(e){} }
+  if(gc && typeof gc.count === 'function'){ try{ gc.count({path:name, title:name, event:true}); }catch(e){} }
   else statsQueue.push(name);
 }
 /* 내 방문 빼기: 주소 끝에 #toggle-goatcounter를 붙여 열면 이 브라우저는 세지 않는다(#count-me로 되돌림).
