@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "원광대 캠퍼스 도우미",
   "short_name": "원광 캠퍼스",
   "description": "원광대학교 캠퍼스 건물 검색, 지도, 길찾기를 한곳에서 확인하는 서비스",
@@ -9,7 +10,8 @@
   "background_color": "#16171c",
   "theme_color": "#16171c",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-4-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-4-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-4-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
