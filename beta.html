@@ -671,7 +671,7 @@
   #view-map{ --float-shadow:0 2px 10px rgba(0,0,0,0.2); }
 
   /* 떠 있는 검색창 + 메뉴 */
-  #view-map .map-search{ top:calc(8px + env(safe-area-inset-top,0px)); left:8px; right:8px; display:flex; gap:8px; }
+  #view-map .map-search{ top:calc(8px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); left:8px; right:8px; display:flex; gap:8px; }
   #view-map button.map-search-bar{
     flex:1; min-width:0; height:48px; padding:0 16px; cursor:pointer; text-align:left; gap:10px;
     color:var(--ink-soft); font-size:var(--text-lg);
@@ -684,12 +684,12 @@
     background:var(--surface); border:1px solid var(--line); border-radius:50%; box-shadow:var(--float-shadow);
   }
   #view-map .map-locate-status{
-    position:absolute; top:calc(64px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); z-index:1000;
+    position:absolute; top:calc(64px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); left:50%; transform:translateX(-50%); z-index:1000;
     width:max-content; max-width:calc(100% - 16px); min-height:0; margin:0; padding:6px 12px;
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); box-shadow:var(--float-shadow); color:var(--ink); font-size:var(--text-xs);
   }
   #view-map .map-locate-status:empty{ display:none; }
-  #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); bottom:auto; }
+  #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); bottom:auto; }
 
   /* 오른쪽 아래 버튼: 정보창 높이(--sheet-h)만큼 함께 올라간다 */
   #view-map .map-controls{
@@ -776,7 +776,7 @@
 
   /* 첫 화면의 즐겨찾기 줄: 별을 누른 건물이 있을 때만 검색창 아래에 보인다 */
   #view-map .map-favs{
-    position:absolute; top:calc(58px + env(safe-area-inset-top,0px)); left:0; z-index:1000; box-sizing:border-box; width:max-content; max-width:100%;
+    position:absolute; top:calc(58px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); left:0; z-index:1000; box-sizing:border-box; width:max-content; max-width:100%;
     display:flex; gap:6px; padding:5px 8px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
   }
   #view-map .map-favs::-webkit-scrollbar{ display:none; }
@@ -792,14 +792,14 @@
   #search-intro .home-favs .home-recent-chip{ color:var(--ink); }
 
   /* 지도 위 안내는 검색창(또는 길찾기 패널) 아래 */
-  #view-map .map-locate-status, #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px)); }
-  #view-map .map-outer.trip .map-locate-status, #view-map .map-outer.trip .map-notice{ top:calc(112px + env(safe-area-inset-top,0px)); }
+  #view-map .map-locate-status, #view-map .map-notice{ top:calc(64px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); }
+  #view-map .map-outer.trip .map-locate-status, #view-map .map-outer.trip .map-notice{ top:calc(112px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); }
 
-  #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-locate-status, #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-notice{ top:calc(108px + env(safe-area-inset-top,0px)); }
+  #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-locate-status, #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-notice{ top:calc(108px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); }
 
   /* ---- 길찾기 패널: 검색창 자리, 두 줄(높이 100px) ---- */
   #view-map .route-panel{
-    position:absolute; top:calc(8px + env(safe-area-inset-top,0px)); left:8px; right:8px; z-index:1002;
+    position:absolute; top:calc(8px + env(safe-area-inset-top,0px) + var(--top-x, 0px)); left:8px; right:8px; z-index:1002;
     display:grid; grid-template-columns:minmax(0,1fr) 44px; grid-auto-rows:44px; gap:2px 4px; padding:4px;
     background:var(--surface); border:1px solid var(--line); border-radius:24px; box-shadow:var(--float-shadow);
   }
@@ -947,33 +947,12 @@
   .fav-mark{ margin-left:5px; color:#e0b04c; font-size:var(--text-sm); }
   .bldg-dist.no-pos{ color:var(--ink-soft); font-size:var(--text-xs); white-space:nowrap; }
 
-  /* 홈 화면 앱으로 열면 아이폰이 시계 줄과 그 아래 조금을 흐리게 처리해 지도가 뿌옇게 비친다.
-     그 자리(검색창 가운데 높이까지)를 단색으로 덮고 아래로 옅어지게 해 흐릴 것이 없게 한다.
-     브라우저 탭에서는 쓰지 않는다. */
-  :root{ --safe-t: env(safe-area-inset-top, 0px); }
+  /* 홈 화면 앱으로 열면 아이폰이 시계 줄과 그 아래 조금(약 35pt)을 흐리게 처리한다.
+     네이버지도처럼 지도는 시계 줄 밑까지 그대로 두고, 검색창·길찾기 칸만 그 흐린 자리 아래로 내린다.
+     브라우저 탭에서는 그대로(0). */
   @media (display-mode: standalone){
-    #view-map .map-outer::before, #view-map .map-outer::after{ content:""; position:absolute; left:0; right:0; z-index:999; pointer-events:none; }
-    /* 아이폰이 시계 줄 자리를 더 어둡게 덮어서, 띠 색이 조금이라도 밝으면 경계가 흐린 줄처럼 보인다 → 완전한 검정으로 맞춘다 */
-    #view-map .map-outer::before{ top:0; height:calc(var(--safe-t) + 34px); background:#000; }
-    #view-map .map-outer::after{ top:calc(var(--safe-t) + 34px); height:28px; background:linear-gradient(#000, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0)); }
+    :root{ --top-x: 28px; }
   }
-  /* ---- 설치 안내 카드(지도 아래쪽) ---- */
-  #view-map .install-banner{
-    position:absolute; left:10px; right:10px; bottom:calc(12px + var(--safe-b)); z-index:1003; max-width:480px; margin:0 auto;
-    display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; padding:14px;
-    background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--float-shadow);
-  }
-  #view-map .install-banner[hidden], #view-map .map-outer.trip .install-banner, #view-map .map-outer:has(> .sheet:not([hidden])) .install-banner{ display:none; }
-  .install-banner img{ flex:none; width:40px; height:40px; border-radius:10px; }
-  .ib-body{ flex:1; min-width:0; }
-  .ib-body strong{ display:block; font-size:var(--text-md); font-weight:700; line-height:1.4; }
-  .ib-body p{ margin:3px 0 0; font-size:var(--text-sm); color:var(--ink-soft); line-height:1.55; }
-  .ib-body .ic-line{ display:inline-block; width:16px; height:16px; margin:0 2px; vertical-align:-3px; color:var(--ink); }
-  .ib-close{ flex:none; position:relative; width:28px; height:28px; margin:-4px -4px 0 0; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
-  .ib-close::before{ content:""; position:absolute; inset:-8px; }
-  .ib-close .ic-line{ width:18px; height:18px; margin:0 auto; display:block; }
-  .ib-action{ flex-basis:100%; min-height:44px; border:0; border-radius:var(--radius-md); background:var(--ink); color:var(--bg); font-size:var(--text-md); font-weight:700; cursor:pointer; }
-  .ib-action[hidden]{ display:none; }
 
   @media (prefers-reduced-motion: reduce){
     .sheet, #view-map .map-controls{ transition:none; }
@@ -1558,7 +1537,7 @@ function fitCampus(){
   // 위의 검색창과 아래 정보창이 덮는 만큼은 비워 둔다
   const card = document.getElementById('map-popover');
   const sheetH = card.hidden ? 0 : document.getElementById('sheet-toggle').offsetHeight + card.offsetHeight;
-  campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6, favs.length ? 102 : 60], paddingBottomRight:[6, sheetH + 18], animate:false});
+  campusMap.fitBounds(L.latLngBounds(pts), {paddingTopLeft:[6, topUiBottom() + 6], paddingBottomRight:[6, sheetH + 18], animate:false});
   campusHome = {c:campusMap.getCenter(), z:campusMap.getZoom()};
   syncHomeButton();
 }
@@ -1683,7 +1662,7 @@ function addOsmInfoLayer(rings, name){
     if(trip) return; // 길찾기 중에는 목록에 없는 건물을 고를 수 없다
     showOsmPopover(layer.getElement());
     const h = document.getElementById('map-popover').offsetHeight;
-    campusMap.panInside(layer.getBounds().getCenter(), {paddingTopLeft:[30,70], paddingBottomRight:[30, h + 44], animate:false});
+    campusMap.panInside(layer.getBounds().getCenter(), {paddingTopLeft:[30, topUiBottom() + 14], paddingBottomRight:[30, h + 44], animate:false});
   });
   const el = layer.getElement();
   el.setAttribute('tabindex', '0');
@@ -1856,6 +1835,11 @@ function centerOnUser(animate, zoom){
   const z = zoom || campusMap.getZoom();
   campusMap.setView(shiftedCenter(here, z), z, {animate:animate && !matchMedia('(prefers-reduced-motion: reduce)').matches});
   return true;
+}
+function topUiBottom(){
+  const box = campusMap.getContainer().getBoundingClientRect();
+  const els = ['#map-search', '#map-favs:not([hidden])', '#route-panel:not([hidden])'].map(s=> document.querySelector(s)).filter(Boolean);
+  return Math.max(0, ...els.map(el=> el.getBoundingClientRect().bottom - box.top));
 }
 function shiftedCenter(latlng, z){
   const box = campusMap.getContainer().getBoundingClientRect();
@@ -2982,7 +2966,7 @@ function showMapPopoverContent(id){
   setSheet(false); // 새 건물은 접힌 상태로
   if(campusMap && currentView === 'map' && b.lat != null){
     const h = sheetGrip.offsetHeight + document.getElementById('map-popover').offsetHeight;
-    campusMap.panInside([b.lat, b.lng], {paddingTopLeft:[30,116], paddingBottomRight:[30, h + 44], animate:false});
+    campusMap.panInside([b.lat, b.lng], {paddingTopLeft:[30, topUiBottom() + 14], paddingBottomRight:[30, h + 44], animate:false});
   }
 }
 function hideMapPopover(){
