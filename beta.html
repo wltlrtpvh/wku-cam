@@ -366,7 +366,10 @@
     color:var(--ink); box-shadow:var(--float-shadow); font-size:13px; line-height:1; font-weight:650; white-space:nowrap; cursor:pointer;
   }
   #view-map .map-shortcut.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
-  #view-map .map-shortcut .ic-line{ width:15px; height:15px; flex:none; }
+  /* 공통 .ic-line의 margin:auto가 아이콘을 양끝으로 밀어내던 문제를 덮어씀 */
+  #view-map .map-shortcut .ic-line{ width:15px; height:15px; flex:none; margin:0 !important; }
+  #view-map .map-shortcut{ gap:8px; }
+  #view-map .map-shortcut > span{ flex:0 0 auto; }
   #view-map .map-shortcut:active{ transform:scale(.98); }
   #view-map .map-outer.trip .map-shortcuts, #view-map .map-outer.sheet-expanded .map-shortcuts{ display:none; }
 
@@ -385,7 +388,7 @@
   }
   @media(max-width:360px){
     #view-map .map-shortcuts{ gap:4px; }
-    #view-map .map-shortcut{ gap:3px; padding:0 3px; font-size:12px; }
+    #view-map .map-shortcut{ gap:6px; padding:0 3px; font-size:12px; }
     #view-map .map-shortcut .ic-line{ width:14px; height:14px; }
   }
 
