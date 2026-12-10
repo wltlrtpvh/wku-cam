@@ -358,17 +358,17 @@
   /* 첫 화면 주요 기능: 검색창 아래 한 줄로 압축해 지도 가시성 확보 */
   #view-map .map-shortcuts{
     position:absolute; top:calc(60px + env(safe-area-inset-top,0px) + var(--top-x,0px)); left:8px; right:8px; z-index:1001;
-    display:flex; gap:6px; align-items:center; height:34px;
+    display:flex; gap:4px; align-items:center; height:34px;
   }
   #view-map .map-shortcut{
-    flex:1 1 0; min-width:0; min-height:34px; height:34px; display:flex; align-items:center; justify-content:center; gap:5px;
+    flex:1 1 0; min-width:0; min-height:34px; height:34px; display:flex; align-items:center; justify-content:center; gap:4px;
     padding:0 5px; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--surface);
-    color:var(--ink); box-shadow:var(--float-shadow); font-size:13px; line-height:1; font-weight:650; white-space:nowrap; cursor:pointer;
+    color:var(--ink); box-shadow:var(--float-shadow); font-family:inherit; font-size:13px; line-height:1; font-weight:600; letter-spacing:-.035em; white-space:nowrap; cursor:pointer;
   }
   #view-map .map-shortcut.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
   /* 공통 .ic-line의 margin:auto가 아이콘을 양끝으로 밀어내던 문제를 덮어씀 */
-  #view-map .map-shortcut .ic-line{ width:15px; height:15px; flex:none; margin:0 !important; }
-  #view-map .map-shortcut{ gap:8px; }
+  #view-map .map-shortcut .ic-line{ display:block; width:14px; height:14px; flex:none; margin:0 !important; }
+  #view-map .map-shortcut{ gap:4px; }
   #view-map .map-shortcut > span{ flex:0 0 auto; }
   #view-map .map-shortcut:active{ transform:scale(.98); }
   #view-map .map-outer.trip .map-shortcuts, #view-map .map-outer.sheet-expanded .map-shortcuts{ display:none; }
@@ -377,7 +377,7 @@
   #view-map .map-favs{
     top:calc(100px + env(safe-area-inset-top,0px) + var(--top-x,0px));
     left:8px; right:8px; width:auto; max-width:none; height:34px; box-sizing:border-box;
-    padding:2px 0; gap:6px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+    padding:2px 0; gap:4px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
     mask-image:linear-gradient(to right,#000 0%,#000 88%,transparent 100%);
   }
   #view-map .map-fav{ height:30px; min-height:30px; padding:0 10px; font-size:12px; }
@@ -388,7 +388,7 @@
   }
   @media(max-width:360px){
     #view-map .map-shortcuts{ gap:4px; }
-    #view-map .map-shortcut{ gap:6px; padding:0 3px; font-size:12px; }
+    #view-map .map-shortcut{ gap:3px; padding:0 2px; font-size:12px; letter-spacing:-.035em; }
     #view-map .map-shortcut .ic-line{ width:14px; height:14px; }
   }
 
