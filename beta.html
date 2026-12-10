@@ -355,21 +355,39 @@
   }
   .map-search input::placeholder{ color:var(--ink-soft); }
 
-  /* 첫 화면 주요 기능 바로가기: 검색창 바로 아래, 지도 위에 배치 */
+  /* 첫 화면 주요 기능: 검색창 아래 한 줄로 압축해 지도 가시성 확보 */
   #view-map .map-shortcuts{
     position:absolute; top:calc(60px + env(safe-area-inset-top,0px) + var(--top-x,0px)); left:8px; right:8px; z-index:1001;
-    display:flex; gap:7px; align-items:center;
+    display:flex; gap:6px; align-items:center; height:34px;
   }
   #view-map .map-shortcut{
-    flex:1; min-width:0; min-height:40px; display:flex; align-items:center; justify-content:center; gap:5px;
-    padding:0 7px; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--surface);
-    color:var(--ink); box-shadow:var(--float-shadow); font-size:var(--text-sm); font-weight:650; white-space:nowrap; cursor:pointer;
+    flex:1 1 0; min-width:0; min-height:34px; height:34px; display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:0 5px; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--surface);
+    color:var(--ink); box-shadow:var(--float-shadow); font-size:13px; line-height:1; font-weight:650; white-space:nowrap; cursor:pointer;
   }
   #view-map .map-shortcut.primary{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
-  #view-map .map-shortcut .ic-line{ width:17px; height:17px; flex:none; }
+  #view-map .map-shortcut .ic-line{ width:15px; height:15px; flex:none; }
   #view-map .map-shortcut:active{ transform:scale(.98); }
   #view-map .map-outer.trip .map-shortcuts, #view-map .map-outer.sheet-expanded .map-shortcuts{ display:none; }
-  @media(max-width:360px){ #view-map .map-shortcut{ gap:3px; padding:0 4px; font-size:12px; } #view-map .map-shortcut .ic-line{ width:15px; height:15px; } }
+
+  /* 즐겨찾기는 기능 버튼 아래 한 줄만 차지하고, 오른쪽 끝까지 자연스럽게 스크롤 */
+  #view-map .map-favs{
+    top:calc(100px + env(safe-area-inset-top,0px) + var(--top-x,0px));
+    left:8px; right:8px; width:auto; max-width:none; height:34px; box-sizing:border-box;
+    padding:2px 0; gap:6px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+    mask-image:linear-gradient(to right,#000 0%,#000 88%,transparent 100%);
+  }
+  #view-map .map-fav{ height:30px; min-height:30px; padding:0 10px; font-size:12px; }
+  #view-map .map-fav::before{ inset:-6px -2px; }
+  #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-locate-status,
+  #view-map .map-outer.has-favs:not(.trip):not(.sheet-expanded) .map-notice{
+    top:calc(140px + env(safe-area-inset-top,0px) + var(--top-x,0px));
+  }
+  @media(max-width:360px){
+    #view-map .map-shortcuts{ gap:4px; }
+    #view-map .map-shortcut{ gap:3px; padding:0 3px; font-size:12px; }
+    #view-map .map-shortcut .ic-line{ width:14px; height:14px; }
+  }
 
   /* ---- 하단 카드 ---- */
   #view-map .map-popover-btn{ min-height:44px; font-size:var(--text-md); }
